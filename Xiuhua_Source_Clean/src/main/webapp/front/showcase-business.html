@@ -1054,6 +1054,8 @@ html{scroll-padding-top:106px}
  const dialog=$('dishDialog');let selected=null, previousFocus=null;
  function openDish(card){selected=card;previousFocus=document.activeElement;const title=card.querySelector('.dish-name').textContent;$('dialogTitle').textContent=title;$('dialogChinese').textContent=card.querySelector('.dish-description').textContent;renderPrice(card,$('dialogPrice'));XiuhuaShowcase.openCart(itemById.get(card.dataset.id));paintImage($('dialogImage'),null,title);if(typeof dialog.showModal==='function'){dialog.showModal();}else{dialog.setAttribute('open','');}resolveImage(card).then(url=>{if(selected===card&&dialog.open)paintImage($('dialogImage'),url,title);});}
  function closeDish(){if(typeof dialog.close==='function')dialog.close();else{dialog.removeAttribute('open');selected=null;previousFocus?.focus();}}
+ const linkedDish=new URLSearchParams(window.location.search).get('dish');
+ if(linkedDish && /^\d+$/.test(linkedDish)){const linkedCard=cards.find(card=>card.dataset.id===linkedDish);if(linkedCard)openDish(linkedCard);}
  cards.forEach(card=>card.querySelector('.dish-photo').addEventListener('click',()=>openDish(card)));$('dialogClose').addEventListener('click',closeDish);dialog.addEventListener('click',e=>{if(e.target===dialog)closeDish();});dialog.addEventListener('close',()=>{selected=null;previousFocus?.focus();});
  const toggle=document.querySelector('.mobile-menu-toggle'),nav=$('mainNav');toggle.addEventListener('click',()=>toggle.setAttribute('aria-expanded',String(nav.classList.toggle('open'))));nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}));
  $('year').textContent=new Date().getFullYear();

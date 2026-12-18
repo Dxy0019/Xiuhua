@@ -38,7 +38,7 @@
       <div class="xh-success-actions">
         <button v-if="paymentState!=='succeeded'" type="button" class="xh-primary-link" id="xh-test-pay-btn" style="border:0;font:inherit;padding:12px 19px" :disabled="paymentBusy || !validPaymentOrder" @click="startTestPayment">{{paymentBusy?'处理中 / Обработка…':'继续测试付款 / Продолжить оплату'}}</button>
         <button type="button" class="xh-secondary-link" style="border:1px solid #d5e0d9;background:white" :disabled="paymentBusy || !validPaymentOrder" @click="refreshTestPayment">查询支付状态 / Проверить оплату</button>
-        <a class="xh-primary-link" href="../order/list.jsp">查看我的订单 / Мои заказы</a><a href="../xiaochixinxi/list.jsp" class="xh-secondary-link">继续选菜 / В меню</a>
+        <a class="xh-primary-link" href="../order/list.jsp">查看我的订单 / Мои заказы</a><a href="../../index.jsp#menu" class="xh-secondary-link">继续选菜 / В меню</a>
       </div>
       <p style="font-size:11px;color:#819086;margin-top:18px">Xiuhua · V13.2 TEST</p>
     </div>
@@ -100,7 +100,7 @@
 
         <div class="xh-panel xh-dishes">
           <div class="xh-section-heading"><div><span class="xh-section-number">03</span><h2>订单明细 <small>/ Ваш заказ</small></h2></div><span class="xh-count">{{totalCount}} 件 / поз.</span></div>
-          <div v-if="!items.length" class="xh-empty-address">购物车为空。<a href="../xiaochixinxi/list.jsp">去选菜 / В меню</a></div>
+          <div v-if="!items.length" class="xh-empty-address">购物车为空。<a href="../../index.jsp#menu">去选菜 / В меню</a></div>
           <div v-for="(item,index) in items" :key="index" class="xh-dish-row">
             <div class="xh-dish-photo"><img :src="photo(item)" @error="photoError($event)" alt="" loading="lazy"></div>
             <div class="xh-dish-name"><strong>{{item.goodname}}</strong><small>{{money(item.price)}} × {{item.buynumber}}</small></div>

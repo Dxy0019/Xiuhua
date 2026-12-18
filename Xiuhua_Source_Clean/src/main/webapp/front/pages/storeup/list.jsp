@@ -51,7 +51,7 @@
 					</form>
 				</fieldset>
 				<div class="data-list layui-col-md8 layui-col-md-offset2">
-					<div @click="jump('../'+item.tablename+'/detail.jsp?id='+item.refid)" v-for="(item,index) in dataList" v-bind:key="index"
+					<div @click="jump(item.tablename === 'xiaochixinxi' ? '../../index.jsp?dish='+encodeURIComponent(item.refid)+'#menu' : '../'+item.tablename+'/detail.jsp?id='+item.refid)" v-for="(item,index) in dataList" v-bind:key="index"
 					 class="data-item layui-col-md3">
 						<img class="cover" :src="item.picture">
 						<h3 class="title">{{item.name}}</h3>

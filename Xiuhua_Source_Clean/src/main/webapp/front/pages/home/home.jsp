@@ -54,7 +54,7 @@
           <div class="picture-lists">
             <ul class="wul105">
               <li v-for="(item,index) in xiaochixinxiRecommend" v-bind:key="index">
-                <a target="_self" :href="'../xiaochixinxi/detail.jsp?id='+item.id">
+                <a target="_self" :href="'../../index.jsp?dish='+encodeURIComponent(item.id)+'#menu'">
                   <div class="posi-img">
                     <img :src="item.meishitupian?item.meishitupian.split(',')[0]:''" width="385" height="220" />
                   </div>
@@ -80,7 +80,7 @@
           <div class="picture-lists">
             <ul class="wul105">
               <li v-for="(item,index) in xiaochixinxiList" v-bind:key="index">
-                <a target="_self" :href="'../xiaochixinxi/detail.jsp?id='+item.id">
+                <a target="_self" :href="'../../index.jsp?dish='+encodeURIComponent(item.id)+'#menu'">
                   <div class="posi-img">
                     <img :src="item.meishitupian?item.meishitupian.split(',')[0]:''" width="385" height="220" />
                   </div>

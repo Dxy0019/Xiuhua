@@ -226,7 +226,7 @@
         catch (e) {this.message(e.message || '收藏加载失败 / Ошибка загрузки','error');}
         finally {this.loadingFavorites=false;}
       },
-      favoriteUrl:function (fav) {if (fav.tablename==='xiaochixinxi' && /^\d+$/.test(String(fav.refid))) return '../xiaochixinxi/detail.jsp?id='+encodeURIComponent(fav.refid);return '../../index.jsp#menu';},
+      favoriteUrl:function (fav) {if (fav.tablename==='xiaochixinxi' && /^\d+$/.test(String(fav.refid))) return '../../index.jsp?dish='+encodeURIComponent(fav.refid)+'#menu';return '../../index.jsp#menu';},
       logout:async function () {
         try {await api('yonghu/logout',{method:'POST'});} catch (e) { /* clear local session anyway */ }
         ['Token','role','sessionTable','adminName','userid','userTable'].forEach(function (key) {localStorage.removeItem(key);});

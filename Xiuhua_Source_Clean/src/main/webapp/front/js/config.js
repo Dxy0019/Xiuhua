@@ -53,7 +53,7 @@ var indexNav = [
 
 {
 	name: '菜品信息',
-	url: './pages/xiaochixinxi/list.jsp'
+	url: './index.jsp#menu'
 }
 
 ]

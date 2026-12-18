@@ -69,7 +69,7 @@
   function openDish(item) {
     var dialog = byId('dishDialog');
     if (!dialog || typeof dialog.showModal !== 'function') {
-      window.location.href = './pages/xiaochixinxi/detail.jsp?id=' + encodeURIComponent(item.id);
+      window.location.href = './index.jsp?dish=' + encodeURIComponent(item.id) + '#menu';
       return;
     }
     byId('dialogTitle').textContent = getName(item);

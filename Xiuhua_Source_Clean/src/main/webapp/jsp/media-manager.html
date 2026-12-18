@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>图片管理 / Управление фото · 秀华餐厅</title>
+  <link rel="icon" href="../front/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="../front/assets/media-manager.css?v=3">
+  <script src="../front/assets/media-manager.js?v=3" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../front/index.jsp" aria-label="秀华餐厅首页">
+        <img src="../front/assets/site-images/logo.png" width="42" height="42" alt="秀华餐厅 Logo">
+        <span><strong>秀华餐厅</strong><small>Xiuhua Restaurant</small></span>
+      </a>
+      <nav class="toplinks">
+        <a href="../front/index.jsp" target="_blank" rel="noopener">查看网站 <small>Сайт ↗</small></a>
+        <a href="../index.jsp">返回后台 <small>Админ-панель ↗</small></a>
+      </nav>
+    </div>
+  </header>
+  <main class="layout">
+    <div class="page-heading">
+      <p class="eyebrow">XIUHUA · MEDIA LIBRARY</p>
+      <h1>图片管理 <em>/</em> <span lang="ru">Управление фотографиями</span></h1>
+      <p class="subhead">上传图片即可更新网站，无需修改代码或重新启动 Docker。<span lang="ru">Загрузите фото — изменения появятся на сайте без перезапуска Docker.</span></p>
+    </div>
+    <div id="notice" class="notice" role="status" aria-live="polite">正在检查管理员身份… / Проверяем права администратора…</div>
+    <div id="loginHelp" class="login-help" hidden>
+      <p>请先使用管理员账号登录，再返回此页面。 / <span lang="ru">Войдите под учетной записью администратора.</span></p>
+      <a class="primary-link" href="./login.jsp">管理员登录 / Войти</a>
+    </div>
+    <div id="managerContent" hidden>
+      <section class="section" aria-labelledby="siteTitle">
+        <div class="section-heading"><div><p class="eyebrow">01 / HOMEPAGE</p><h2 id="siteTitle">首页展示图片 <span lang="ru">/ Фотографии главной</span></h2></div><p>每个位置独立管理，互不影响。<span lang="ru">Каждое фото редактируется отдельно.</span></p></div>
+        <div id="slotGrid" class="slot-grid"><p class="loading">正在加载… / Загрузка…</p></div>
+      </section>
+      <section class="section dish-section" aria-labelledby="dishTitle">
+        <div class="section-heading"><div><p class="eyebrow">02 / MENU</p><h2 id="dishTitle">菜品图片 <span lang="ru">/ Фотографии блюд</span></h2></div><p>替换真实菜品照片，不会修改名称或价格。<span lang="ru">Названия и цены не изменяются.</span></p></div>
+        <div class="dish-toolbar"><label for="dishSearch">搜索菜品 / Поиск</label><input id="dishSearch" type="search" placeholder="输入菜品名称 / Название блюда" autocomplete="off"><span id="dishCount" aria-live="polite"></span></div>
+        <div id="dishGrid" class="dish-grid"><p class="loading">正在加载… / Загрузка…</p></div>
+      </section>
+      <div class="footnote"><strong>图片格式：</strong>JPG 或 PNG，最大 8 MB；建议上传清晰原图。修改会立即反映到网站，重新构建 Docker 后仍会保留。<span lang="ru">Форматы JPG/PNG, до 8 МБ. Загруженные фото сохраняются после перезапуска.</span></div>
+    </div>
+  </main>
+  <footer>秀华餐厅 · Xiuhua Restaurant <span>PHOTO MANAGEMENT · LOCAL DEVELOPMENT</span></footer>
+</body>
+</html>

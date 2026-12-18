@@ -1,0 +1,12 @@
+.git
+.settings
+target
+db
+*.zip
+*.war
+*.log
+.idea
+.vscode
+README*
+
+data

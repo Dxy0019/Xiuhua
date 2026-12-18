@@ -1,0 +1,35 @@
+#showcaseCart {
+  margin: 1rem 0 .4rem;
+}
+
+#showcaseCart button {
+  background: var(--red);
+  border: 1px solid var(--red);
+  border-radius: 2px;
+  color: white;
+  min-height: 44px;
+  padding: .5rem .85rem;
+}
+
+#showcaseCart button:disabled {
+  opacity: .55;
+}
+
+#showcaseCart .action-ru {
+  margin-inline: .5rem;
+}
+
+#showcaseCart .cart-quantity-controls {
+  align-items: center;
+  display: flex;
+  gap: .75rem;
+}
+
+#showcaseCartStatus {
+  font-size: .85rem;
+  margin-block: .4rem .8rem;
+}
+
+#showcaseCartStatus:empty {
+  display: none;
+}

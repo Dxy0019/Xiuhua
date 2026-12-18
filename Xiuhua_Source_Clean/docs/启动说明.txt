@@ -1,0 +1,54 @@
+jspmh50w9 本地 Docker 启动包
+=============================
+
+注意：本包基于购买的 JSP/SSM 源码，仅用于 Windows 本机测试，不是经过安全审核的生产部署。
+卖家文档写明源码“仅供个人学习使用”；商用前应确认授权并进行安全审计。
+
+一、怎么放文件
+1. 先关闭正在测试的旧 Java/Tomcat 进程（如果有）。
+2. 在 VS Code 打开 C:\restaurant\jspmh50w9 （不是仅打开上层 restaurant）。
+3. 把本 ZIP 解压得到的以下文件和目录，复制进 C:\restaurant\jspmh50w9 ：
+   Dockerfile
+   compose.yaml
+   .dockerignore
+   docker\config.properties
+4. 确保 C:\restaurant\jspmh50w9\pom.xml 和 db\jspmh50w9.sql 已存在。
+   不要额外再套一个 jspmh50w9_docker_launch 目录。
+
+二、启动
+确认 Docker Desktop 已显示 Engine running。
+在 VS Code 终端输入：
+
+cd C:\restaurant\jspmh50w9
+docker compose up -d
+
+docker compose ps
+
+首次构建需要下载 Java、Maven、Tomcat、MySQL 镜像及依赖，可能需要数分钟甚至更久。
+compose 会自动初始化【独立的】MySQL 5.7 数据库，且不会更改 Windows 上原有 MySQL 8。
+
+三、访问（容器均健康、web 已成功启动后）
+管理员：http://localhost:18081/jspmh50w9/jsp/login.jsp
+顾客页：http://localhost:18081/jspmh50w9/front/index.jsp
+
+SQL 样例管理员是 abo / abo，仅允许本机测试，正式用途必须更换密码。
+
+四、如果打不开或者编译失败
+查看状态：docker compose ps
+查看网页日志：docker compose logs --tail=120 web
+查看数据库日志：docker compose logs --tail=120 database
+将报错完整复制给助手分析。
+
+五、停止和重新启动
+停止容器：docker compose down
+重新启动：docker compose up -d
+修改 Java 源码后重新编译：docker compose up --build -d
+
+切记：不要执行 docker compose down -v，除非明确要【删除这个项目容器里的全部数据库数据】。
+
+六、安全说明
+网站端口限制监听 127.0.0.1，仅本机访问；数据库不向 Windows 映射端口。
+数据库密码只用于本机开发演示；发布前必须重新设计密钥管理和权限配置。
+原项目依赖较老，登录账号和密码不安全，不能直接对公网开放。
+Docker 模板采用 JDK 8 + Maven 3.8.8 构建，Tomcat 9 + MySQL 5.7 运行。
+如遇 Maven 依赖下载或 Tomcat 兼容问题，需根据实际错误进行调整；本包未经你的电脑实际 Docker 运行验证。

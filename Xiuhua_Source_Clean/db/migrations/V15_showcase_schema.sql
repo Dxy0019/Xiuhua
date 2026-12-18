@@ -1,0 +1,22 @@
+SET NAMES utf8mb4;
+-- Re-runnable schema update for MySQL 5.7.
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='xiaochixinxi' AND COLUMN_NAME='russianname'), 'SELECT 1', 'ALTER TABLE xiaochixinxi ADD COLUMN russianname VARCHAR(250) NULL');
+PREPARE ddl FROM @ddl;
+EXECUTE ddl;
+DEALLOCATE PREPARE ddl;
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='xiaochixinxi' AND COLUMN_NAME='russiancategory'), 'SELECT 1', 'ALTER TABLE xiaochixinxi ADD COLUMN russiancategory VARCHAR(200) NULL');
+PREPARE ddl FROM @ddl;
+EXECUTE ddl;
+DEALLOCATE PREPARE ddl;
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='xiaochixinxi' AND COLUMN_NAME='portiontext'), 'SELECT 1', 'ALTER TABLE xiaochixinxi ADD COLUMN portiontext VARCHAR(120) NULL');
+PREPARE ddl FROM @ddl;
+EXECUTE ddl;
+DEALLOCATE PREPARE ddl;
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='xiaochixinxi' AND COLUMN_NAME='showcaseorder'), 'SELECT 1', 'ALTER TABLE xiaochixinxi ADD COLUMN showcaseorder INT NULL');
+PREPARE ddl FROM @ddl;
+EXECUTE ddl;
+DEALLOCATE PREPARE ddl;
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='xiaochixinxi' AND COLUMN_NAME='showcaseimagekeys'), 'SELECT 1', 'ALTER TABLE xiaochixinxi ADD COLUMN showcaseimagekeys TEXT NULL');
+PREPARE ddl FROM @ddl;
+EXECUTE ddl;
+DEALLOCATE PREPARE ddl;

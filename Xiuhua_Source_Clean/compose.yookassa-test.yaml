@@ -1,0 +1,9 @@
+# Explicit test-only override. Keep secrets in environment / a private env file.
+# Usage: docker compose -f compose.yaml -f compose.yookassa-test.yaml ...
+services:
+  web:
+    environment:
+      XIUHUA_YOOKASSA_TEST_ONLY: "true"
+      XIUHUA_YOOKASSA_SHOP_ID: "${XIUHUA_YOOKASSA_SHOP_ID:?Set test ShopID}"
+      XIUHUA_YOOKASSA_SECRET_KEY: "${XIUHUA_YOOKASSA_SECRET_KEY:?Set TEST Secret Key}"
+      XIUHUA_PUBLIC_BASE_URL: "${XIUHUA_PUBLIC_BASE_URL:?Set site URL}"

@@ -1,0 +1,5 @@
+# LOCAL TEST ONLY. Do not copy to a public VPS or expose via a tunnel.
+services:
+  web:
+    environment:
+      XIUHUA_OTP_TEST_ONLY: "true"

@@ -1,0 +1,64 @@
+/* XIUHUA V11 — order processing workspace. Respects V7 shared admin theme. */
+.xiuhua-orders-page .xho-workspace{padding:0 0 35px!important}
+.xho-workspace *{box-sizing:border-box}
+.xho-workspace button{cursor:pointer}
+.xho-hero{display:flex;justify-content:space-between;align-items:center;gap:22px;background:#263a32;border-radius:15px;padding:30px 34px;color:#fff;margin:0 0 18px}
+.xho-eyebrow{font-size:10px!important;letter-spacing:.21em!important;color:#e7c9a7!important;font-weight:700;margin:0 0 13px!important}
+.xho-hero h1{color:#fff;font-size:30px;line-height:1.25;font-weight:650;margin:0 0 7px}
+.xho-hero p:not(.xho-eyebrow){font-size:12px;color:#c9d3cb;margin:0}
+.xho-hero-actions{display:flex;align-items:center;gap:16px;white-space:nowrap}
+.xho-hero-actions a{font-size:12px;color:#e4ebdf}
+.xho-btn{border:1px solid transparent;border-radius:8px;min-height:39px;padding:9px 15px;font-size:12px;font-weight:650;line-height:1.4;transition:background .18s,color .18s}
+.xho-btn:disabled{opacity:.5;cursor:not-allowed}
+.xho-light{background:#f2f2eb;color:#263b30!important}
+.xho-light:hover{background:#fff}
+.xho-primary{background:#234e3c;color:#fff!important}
+.xho-primary:hover{background:#143828;color:#fff!important}
+.xho-outline{background:#fff;border-color:#dfe4dc;color:#3c5444!important}
+.xho-outline:hover{background:#f4f8f4}
+.xho-danger{background:#fff;border-color:#f0d2cf;color:#a44444!important}
+.xho-danger:hover{background:#fcf2f1}
+.xho-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.xho-metrics>div{padding:21px 25px;background:#fff;border:1px solid #eeede8;border-radius:12px}
+.xho-metrics span{font-size:12px;color:#536057;font-weight:650}
+.xho-metrics strong{display:block;font-size:34px;color:#223b31;margin:11px 0 3px;font-weight:650;line-height:1.1}
+.xho-metrics small{color:#9ca69e;font-size:11px}
+.xho-panel{background:#fff;border:1px solid #eaece6;border-radius:14px;padding:26px 28px}
+.xho-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:16px;margin-bottom:13px}
+.xho-toolbar label{display:block;color:#5b685c;font-weight:600;font-size:12px;margin-bottom:8px}
+.xho-toolbar input,.xho-toolbar select{display:block;width:100%;height:44px;border:1px solid #dfe3dc;border-radius:8px;background:#fff;padding:0 14px;color:#263a32;font-size:13px;box-shadow:none}
+.xho-toolbar input:focus,.xho-toolbar select:focus{outline:3px solid #e5eee8;border-color:#8ba896}
+.xho-helper{font-size:11px;color:#9d8775;line-height:1.6;margin:0 0 16px}
+.xho-notice{margin-bottom:15px;background:#edf5ed;border:1px solid #c8dfcf;color:#2b6246;font-size:12px;padding:12px 15px;border-radius:8px}
+.xho-notice.error{background:#fff0ee;border-color:#edc9c6;color:#a0443f}
+.xho-card{border:1px solid #e9ebe6;border-radius:11px;overflow:hidden;margin:0 0 14px;background:#fff;box-shadow:0 3px 16px rgba(30,45,35,.025)}
+.xho-card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:17px 20px;background:#fafaf8;border-bottom:1px solid #eeeee9}
+.xho-order-number{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.xho-order-number span{font-size:10px;color:#8b998c;letter-spacing:.08em}
+.xho-order-number strong{font-size:13px;color:#294336;overflow-wrap:anywhere;letter-spacing:.015em}
+.xho-order-number time{font-size:11px;color:#9aa59b}
+.xho-pill{display:inline-block;padding:6px 10px;border-radius:100px;background:#fff0df;color:#9a682f;font-size:11px;font-weight:650;white-space:nowrap}
+.xho-pill.active{background:#e7f0eb;color:#2f7350}
+.xho-pill.done{background:#e9f2ea;color:#2a7152}
+.xho-pill.cancel{background:#f7eeee;color:#a75455}
+.xho-card-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);gap:20px;padding:19px 20px}
+.xho-items{display:flex;flex-direction:column;gap:11px}
+.xho-item{display:flex;align-items:center;gap:10px;font-size:12px;color:#2e3f34;min-width:0}
+.xho-item-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.xho-quantity{color:#879186;font-size:12px;white-space:nowrap}
+.xho-item-price{font-weight:650;white-space:nowrap;color:#2b4536}
+.xho-address{border-left:1px solid #eef0ea;padding-left:20px;min-width:0}
+.xho-address h3{font-weight:650;font-size:11px;color:#899689;margin:0 0 9px}
+.xho-address p{font-size:12px;line-height:1.7;color:#4a594d;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.xho-card-foot{border-top:1px solid #eef0ea;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.xho-total{display:flex;align-items:baseline;gap:9px;font-size:12px;color:#839084}
+.xho-total strong{font-size:18px;font-weight:700;color:#263d31}
+.xho-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.xho-empty,.xho-loading{background:#fafbf8;text-align:center;border:1px dashed #e1e9e1;border-radius:11px;padding:60px 20px;color:#78877b;font-size:13px}
+.xho-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;color:#849185;font-size:12px}
+.xho-pager>div{display:flex;gap:8px}
+.xho-footer{display:flex;justify-content:space-between;gap:16px;color:#a6aca5;font-size:11px;padding:24px 0}
+@media(max-width:900px){.xho-hero{padding:23px}.xho-card-main{grid-template-columns:1fr}.xho-address{padding:13px 0 0;border-left:0;border-top:1px solid #f0f1ee}}
+@media(max-width:680px){.xho-hero{flex-direction:column;align-items:flex-start}.xho-hero h1{font-size:26px}.xho-metrics{gap:8px}.xho-metrics>div{padding:14px}.xho-metrics strong{font-size:25px}.xho-metrics span{font-size:11px}.xho-metrics small{font-size:9px}.xho-panel{padding:17px 13px}.xho-toolbar{grid-template-columns:1fr}.xho-card-main,.xho-card-head,.xho-card-foot{padding:14px}.xho-actions{width:100%}.xho-actions .xho-btn{flex:1}.xho-pager{flex-direction:column;align-items:stretch}.xho-pager>div{justify-content:space-between}.xho-footer{flex-direction:column}}
+
+.xiuhua-dashboard-accept{font-size:11px;padding:7px 11px;border-radius:6px;background:#28513e;color:white;border:none;white-space:nowrap}.xiuhua-dashboard-accept:hover{background:#1c3f2f}.xiuhua-dashboard-accept:disabled{opacity:.6}.xiuhua-order-number a{color:#9b4145;overflow-wrap:anywhere}

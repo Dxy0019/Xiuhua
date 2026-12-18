@@ -1,0 +1,24 @@
+﻿点餐系统 API 地址修复补丁（本地 Docker 测试）
+
+原因：原始源码的三个文件将后端地址写死为 http://localhost:8080/jspmh50w9/；
+现在 Docker 映射到 Windows 的 18080 端口，导致浏览器从 18080 的页面向 8080 错误请求，登录和菜品接口失败。
+
+使用步骤：
+1. 停止正在使用网站的浏览器页面，保留 Docker Desktop 运行。
+2. 将压缩包中的 src 文件夹复制到 C:\restaurant\jspmh50w9\，选择合并目录并覆盖三个同名文件。
+   * 覆盖前可备份原文件，或者使用 Git 记录更改。
+   * 不要删除项目现有 src 文件夹。不要修改 docker/config.properties 或数据库。
+3. VS Code 终端执行：
+   cd C:\restaurant\jspmh50w9
+   docker compose up -d --build
+4. 构建成功后，在浏览器按 Ctrl+Shift+R 强制刷新：
+   http://localhost:18080/jspmh50w9/front/index.jsp
+   http://localhost:18080/jspmh50w9/jsp/login.jsp
+5. 检查接口：打开 http://localhost:18080/jspmh50w9/xiaochixinxi/list
+   正常应返回 JSON（其中 code=0）；如果显示 500 错误请检查后端日志：
+   docker compose logs --tail=120 web
+   如仍有请求失败，用浏览器 F12 -> Network 查看请求 URL、HTTP 状态码。
+
+本补丁仅修复三个前端/页面 JS 的硬编码地址，不修改数据库与 Java Controller。
+数据库测试数据中的图片路径仍写着 localhost:8080，图片可能暂时无法显示，可在接口正常后再处理。
+代码依赖很旧、测试密码弱，仅限本地测试，禁止直接发布公网。

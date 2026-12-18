@@ -1,0 +1,11 @@
+/target/
+
+# Local data and personal uploads stay on this computer.
+/db/jspmh50w9.sql
+/src/main/resources/doc/sys_user.sql
+/src/main/webapp/upload/yonghu_xiangpian*.jpg
+/data/
+*.bak
+.env
+.env.*
+!.env.example

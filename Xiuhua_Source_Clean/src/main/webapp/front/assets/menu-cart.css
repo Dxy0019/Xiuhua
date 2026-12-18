@@ -1,0 +1,14 @@
+/* Scoped additions; do not overwrite the established restaurant theme. */
+.cart-control {display: flex;align-items: center;justify-content: flex-end;min-width: 155px;}
+.cart-control .dish-add {cursor: pointer;}
+.cart-quantity-controls {display:inline-flex;align-items:center;justify-content:space-between;gap:4px;min-height:46px;background:#fff8ee;border:1px solid #ead9c3;border-radius:12px;padding:4px;color:#29241f;box-shadow:0 3px 12px rgba(35,26,19,.06);}
+.cart-qty-btn {appearance:none;border:0;border-radius:9px;background:#f0e7dc;color:#3e2b1d;min-width:39px;height:38px;font-size:23px;font-weight:550;line-height:1;cursor:pointer;transition:background .15s;}
+.cart-qty-btn:hover:not(:disabled) {background:#e4d2be;}
+.cart-qty-plus {background:#aa3f2c;color:#fff;}
+.cart-qty-plus:hover:not(:disabled) {background:#85301f;}
+.cart-qty-value {display:inline-block;min-width:34px;text-align:center;font:600 18px/1.2 system-ui,sans-serif;}
+.cart-qty-btn:disabled {opacity:.52;cursor:wait;}
+.cart-qty-btn:focus-visible,.cart-control .dish-add:focus-visible {outline:3px solid #a75a37;outline-offset:3px;}
+.dialog-cart-control {justify-content:flex-start;margin-top:16px;}
+.dialog-cart-control .cart-quantity-controls {min-height:52px;}
+@media(max-width:600px) {.cart-control{min-width:0}.cart-quantity-controls{min-height:42px}.cart-qty-btn{min-width:35px;height:34px}.cart-qty-value{min-width:28px}}

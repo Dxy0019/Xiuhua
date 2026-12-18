@@ -29,9 +29,9 @@ def command(*args, stdout=None):
     return subprocess.run(args, check=True, stdout=stdout, timeout=900)
 
 
-def compose(directory, *args):
+def compose(directory, *args, stdout=None):
     file = directory / "Xiuhua_Source_Clean/compose.yaml"
-    return command("docker", "compose", "-p", PROJECT, "-f", str(file), *args)
+    return command("docker", "compose", "-p", PROJECT, "-f", str(file), *args, stdout=stdout)
 
 
 def migration_hash(directory):
@@ -126,8 +126,12 @@ def install():
             with tempfile.NamedTemporaryFile(dir=backups, prefix="mysql-", suffix=".sql", delete=False) as dump:
                 os.chmod(dump.name, 0o600)
                 compose(previous, "exec", "-T", "database", "sh", "-c",
-                        'MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump -u"$MYSQL_USER" --single-transaction "$MYSQL_DATABASE"',
+                        'MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump -u"$MYSQL_USER" --single-transaction --no-tablespaces "$MYSQL_DATABASE"',
                         stdout=dump)
+                dump.flush()
+                dump.seek(max(0, dump.tell() - 8192))
+                if b"Dump completed" not in dump.read():
+                    raise ValueError("database backup did not complete")
         try:
             compose(destination, "up", "-d", "--no-build", "--pull", "never")
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))

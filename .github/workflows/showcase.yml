@@ -1,0 +1,39 @@
+name: Prepare showcase release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['public/**', '.github/workflows/showcase.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xiuhua-showcase
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate website
+        run: |
+          test -s public/index.html
+          test -s public/legal/index.html
+          test -s public/assets/site-images/logo.png
+          node --check public/assets/showcase.js
+          node --check public/assets/site-v4.js
+      - name: Create versioned package
+        run: |
+          mkdir -p release
+          cp -a public/. release/
+          printf '%s\n' "$GITHUB_SHA" > release/.release-revision
+          tar -C release -czf showcase.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: showcase-${{ github.sha }}
+          path: showcase.tar.gz
+          retention-days: 30
+

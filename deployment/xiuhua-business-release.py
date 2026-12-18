@@ -39,7 +39,7 @@ def migration_hash(directory):
     files = sorted((directory / "Xiuhua_Source_Clean/db").rglob("*.sql"))
     for file in files:
         digest.update(str(file.relative_to(directory)).encode())
-        digest.update(file.read_bytes())
+        digest.update(file.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
 

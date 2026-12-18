@@ -19,7 +19,7 @@
     if (submit.disabled) return;
     error.textContent = '';
     var username = document.getElementById('adminUsername').value.trim();
-    var role = form.querySelector('input[name="loginRole"]:checked').value;
+    var role = 'users';
     if (!username || !password.value) { error.textContent = '请输入账号和密码 / Введите логин и пароль'; return; }
     submit.disabled = true;
     submit.firstElementChild.textContent = '正在验证 / Подождите…';
@@ -39,7 +39,7 @@
       sessionStorage.setItem('token', data.token);
       sessionStorage.setItem('accountTableName', role);
       sessionStorage.setItem('username', username);
-      sessionStorage.setItem('role', role === 'users' ? '管理员' : '用户');
+      sessionStorage.setItem('role', '管理员');
       window.location.assign(context + 'index.jsp');
     } catch (ex) {
       error.textContent = ex.message || '网络错误，请稍后重试 / Ошибка сети';

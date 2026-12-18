@@ -8,6 +8,7 @@ on:
       - 'Xiuhua_Source_Clean/**'
       - 'Xiuhua_PROJECT_KNOWLEDGE_BASE/**'
       - '.github/workflows/business-staging.yml'
+      - 'deployment/xiuhua-business-release.py'
 
 permissions:
   contents: read

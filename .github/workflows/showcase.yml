@@ -3,7 +3,7 @@ name: Prepare showcase release
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, automation/showcase-prepare]
     paths: ['public/**', '.github/workflows/showcase.yml']
 
 permissions:
@@ -25,6 +25,8 @@ jobs:
           test -s public/assets/site-images/logo.png
           node --check public/assets/showcase.js
           node --check public/assets/site-v4.js
+      - name: Check server connection
+        run: timeout 12 bash -c '</dev/tcp/212.193.11.225/22'
       - name: Create versioned package
         run: |
           mkdir -p release

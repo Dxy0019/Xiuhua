@@ -56,3 +56,4 @@ h1{margin-bottom:22px}.legal-card{padding:18px 16px}
 .footer-inner{align-items:flex-start;flex-direction:column;padding:23px 0}.footer-links{gap:14px 20px}
 }
 @media(max-width:360px){.brand img{width:35px;height:35px;flex-basis:35px}.brand-words{font-size:13px}.return-link{font-size:12px}.return-link small{font-size:11px}.legal-main{width:calc(100% - 24px)}}
+

@@ -1,0 +1,49 @@
+name: Prepare showcase release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['public/**', '.github/workflows/showcase.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xiuhua-showcase
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate website
+        run: |
+          test -s public/index.html
+          test -s public/legal/index.html
+          test -s public/assets/site-images/logo.png
+          node --check public/assets/showcase.js
+          node --check public/assets/site-v4.js
+      - name: Create versioned package
+        run: |
+          mkdir -p release
+          cp -a public/. release/
+          printf '%s\n' "$GITHUB_SHA" > release/.release-revision
+          tar -C release -czf showcase.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: showcase-${{ github.sha }}
+          path: showcase.tar.gz
+          retention-days: 30
+      - name: Deploy to server
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_KEY: ${{ secrets.XIUHUA_SHOWCASE_SSH_KEY }}
+        run: |
+          test -n "$DEPLOY_KEY"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/xiuhua_deploy"
+          chmod 600 "$HOME/.ssh/xiuhua_deploy"
+          printf '%s\n' '212.193.11.225 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAg2xhRekSswRfbximCkKbRn14asv1l/Un6LLtTP0d1' > "$HOME/.ssh/known_hosts"
+          timeout 90 ssh -i "$HOME/.ssh/xiuhua_deploy" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes xiuhua-deploy@212.193.11.225 < showcase.tar.gz

@@ -72,4 +72,4 @@
 
 登录排查：隔离数据库的 `baseline_admin` 测试账号可通过接口及浏览器登录。用户报告此前不能登录，具体原因未知；`abo` 是用户原有账号，隔离数据库使用独立合成数据，不能凭测试环境推断其在其他环境的状态；未修改该账号或密码。上一版管理员登录修复的服务器 Actions 运行 50315999230 成功。
 
-登录环境补充核对：本机 `http://localhost:18081` 是 Compose 项目 `C:\restaurant\xiuhua`，数据库中存在用户名 `abo`，登录页仍是旧版身份选择；`127.0.0.1:18094` 是 `Documents\Codex\xiuhua-menu-review\Xiuhua_Source_Clean` 的隔离副本和独立数据库，使用 `baseline_admin`，不含原环境账号。没有读取密码、迁移或修改原数据库；是否能够在 18081 使用原密码尚待用户复测。两套环境的代码和数据不能视作自动同步。
+登录环境补充核对：本机 `http://localhost:18081` 是 Compose 项目 `C:\restaurant\xiuhua`，数据库中存在用户名 `abo`，登录页仍是旧版身份选择；`127.0.0.1:18094` 是 `Documents\Codex\xiuhua-menu-review\Xiuhua_Source_Clean` 的隔离副本和独立数据库，使用 `baseline_admin`，不含原环境账号。没有读取密码、迁移或修改原数据库；用户已确认能够在 18081 使用原密码登录。两套环境的代码和数据不能视作自动同步。

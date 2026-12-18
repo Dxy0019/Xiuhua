@@ -44,10 +44,28 @@ import com.utils.CommonUtil;
  * @date 2021-03-16 10:41:17
  */
 @RestController
-@RequestMapping("/xiaochixinxi")
+@RequestMapping({"/xiaochixinxi", "/menu"})
 public class XiaochixinxiController {
     @Autowired
     private XiaochixinxiService xiaochixinxiService;
+
+    private String validateDish(XiaochixinxiEntity dish, boolean create) {
+        if (dish == null) return "缺少菜品信息 / Укажите блюдо";
+        if (create && (StringUtils.isBlank(dish.getXinxibianhao()) || StringUtils.isBlank(dish.getXiaochimingcheng()) || dish.getPrice() == null))
+            return "请填写编号、名称和价格 / Укажите код, название и цену";
+        if ((dish.getXinxibianhao() != null && (StringUtils.isBlank(dish.getXinxibianhao()) || dish.getXinxibianhao().length() > 200))
+                || (dish.getXiaochimingcheng() != null && (StringUtils.isBlank(dish.getXiaochimingcheng()) || dish.getXiaochimingcheng().length() > 200))
+                || (dish.getXiaochileixing() != null && dish.getXiaochileixing().length() > 200)
+                || (dish.getRussianname() != null && dish.getRussianname().length() > 250)
+                || (dish.getRussiancategory() != null && dish.getRussiancategory().length() > 200)
+                || (dish.getPortiontext() != null && dish.getPortiontext().length() > 120))
+            return "菜品信息无效或过长 / Проверьте данные блюда";
+        Float price = dish.getPrice();
+        if (price != null && (!Float.isFinite(price) || price < 0 || price > 10000000))
+            return "价格无效 / Некорректная цена";
+        return null;
+    }
+
     
 
 
@@ -103,7 +121,8 @@ public class XiaochixinxiController {
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
         XiaochixinxiEntity xiaochixinxi = xiaochixinxiService.selectById(id);
-		xiaochixinxi.setClicknum(xiaochixinxi.getClicknum()+1);
+		if (xiaochixinxi == null) return R.error(404, "菜品不存在 / Блюдо не найдено");
+		xiaochixinxi.setClicknum((xiaochixinxi.getClicknum() == null ? 0 : xiaochixinxi.getClicknum()) + 1);
 		xiaochixinxi.setClicktime(new Date());
 		xiaochixinxiService.updateById(xiaochixinxi);
         return R.ok().put("data", xiaochixinxi);
@@ -115,7 +134,8 @@ public class XiaochixinxiController {
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
         XiaochixinxiEntity xiaochixinxi = xiaochixinxiService.selectById(id);
-		xiaochixinxi.setClicknum(xiaochixinxi.getClicknum()+1);
+		if (xiaochixinxi == null) return R.error(404, "菜品不存在 / Блюдо не найдено");
+		xiaochixinxi.setClicknum((xiaochixinxi.getClicknum() == null ? 0 : xiaochixinxi.getClicknum()) + 1);
 		xiaochixinxi.setClicktime(new Date());
 		xiaochixinxiService.updateById(xiaochixinxi);
         return R.ok().put("data", xiaochixinxi);
@@ -129,10 +149,12 @@ public class XiaochixinxiController {
     @RequestMapping("/thumbsup/{id}")
     public R vote(@PathVariable("id") String id,String type){
         XiaochixinxiEntity xiaochixinxi = xiaochixinxiService.selectById(id);
+        if (xiaochixinxi == null) return R.error(404, "菜品不存在 / Блюдо не найдено");
+        if (!"1".equals(type) && !"2".equals(type)) return R.error(400, "无效操作 / Некорректный запрос");
         if(type.equals("1")) {
-        	xiaochixinxi.setThumbsupnum(xiaochixinxi.getThumbsupnum()+1);
+            xiaochixinxi.setThumbsupnum((xiaochixinxi.getThumbsupnum() == null ? 0 : xiaochixinxi.getThumbsupnum())+1);
         } else {
-        	xiaochixinxi.setCrazilynum(xiaochixinxi.getCrazilynum()+1);
+            xiaochixinxi.setCrazilynum((xiaochixinxi.getCrazilynum() == null ? 0 : xiaochixinxi.getCrazilynum())+1);
         }
         xiaochixinxiService.updateById(xiaochixinxi);
         return R.ok("投票成功");
@@ -143,6 +165,8 @@ public class XiaochixinxiController {
      */
     @RequestMapping("/save")
     public R save(@RequestBody XiaochixinxiEntity xiaochixinxi, HttpServletRequest request){
+        String error = validateDish(xiaochixinxi, true);
+        if (error != null) return R.error(400, error);
     	xiaochixinxi.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
     	//ValidatorUtils.validateEntity(xiaochixinxi);
 
@@ -153,9 +177,10 @@ public class XiaochixinxiController {
     /**
      * 前端保存
      */
-	@IgnoreAuth
-    @RequestMapping("/add")
+	@RequestMapping("/add")
     public R add(@RequestBody XiaochixinxiEntity xiaochixinxi, HttpServletRequest request){
+        String error = validateDish(xiaochixinxi, true);
+        if (error != null) return R.error(400, error);
     	xiaochixinxi.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
     	//ValidatorUtils.validateEntity(xiaochixinxi);
 
@@ -168,6 +193,11 @@ public class XiaochixinxiController {
      */
     @RequestMapping("/update")
     public R update(@RequestBody XiaochixinxiEntity xiaochixinxi, HttpServletRequest request){
+        String error = validateDish(xiaochixinxi, false);
+        if (error != null) return R.error(400, error);
+        if (xiaochixinxi.getId() == null) return R.error(400, "缺少菜品编号 / Укажите идентификатор");
+        if (xiaochixinxiService.selectById(xiaochixinxi.getId()) == null) return R.error(404, "菜品不存在 / Блюдо не найдено");
+
         //ValidatorUtils.validateEntity(xiaochixinxi);
         xiaochixinxiService.updateById(xiaochixinxi);//全部更新
         return R.ok();
@@ -179,6 +209,7 @@ public class XiaochixinxiController {
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
+        if (ids == null || ids.length == 0 || ids.length > 200 || Arrays.asList(ids).contains(null)) return R.error(400, "无效的菜品列表 / Некорректный список");
         xiaochixinxiService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
     }

@@ -44,7 +44,7 @@ import com.utils.CommonUtil;
  * @date 2021-03-16 10:41:17
  */
 @RestController
-@RequestMapping("/xiaochileixing")
+@RequestMapping({"/xiaochileixing", "/menu-categories"})
 public class XiaochileixingController {
     @Autowired
     private XiaochileixingService xiaochileixingService;
@@ -122,6 +122,7 @@ public class XiaochileixingController {
      */
     @RequestMapping("/save")
     public R save(@RequestBody XiaochileixingEntity xiaochileixing, HttpServletRequest request){
+        if (xiaochileixing == null || StringUtils.isBlank(xiaochileixing.getXiaochileixing()) || xiaochileixing.getXiaochileixing().length() > 200) return R.error(400, "分类名称无效 / Укажите категорию");
     	xiaochileixing.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
     	//ValidatorUtils.validateEntity(xiaochileixing);
 
@@ -134,6 +135,7 @@ public class XiaochileixingController {
      */
     @RequestMapping("/add")
     public R add(@RequestBody XiaochileixingEntity xiaochileixing, HttpServletRequest request){
+        if (xiaochileixing == null || StringUtils.isBlank(xiaochileixing.getXiaochileixing()) || xiaochileixing.getXiaochileixing().length() > 200) return R.error(400, "分类名称无效 / Укажите категорию");
     	xiaochileixing.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
     	//ValidatorUtils.validateEntity(xiaochileixing);
 
@@ -146,6 +148,8 @@ public class XiaochileixingController {
      */
     @RequestMapping("/update")
     public R update(@RequestBody XiaochileixingEntity xiaochileixing, HttpServletRequest request){
+        if (xiaochileixing == null || StringUtils.isBlank(xiaochileixing.getXiaochileixing()) || xiaochileixing.getXiaochileixing().length() > 200) return R.error(400, "分类名称无效 / Укажите категорию");
+        if (xiaochileixing.getId() == null || xiaochileixingService.selectById(xiaochileixing.getId()) == null) return R.error(404, "分类不存在 / Категория не найдена");
         //ValidatorUtils.validateEntity(xiaochileixing);
         xiaochileixingService.updateById(xiaochileixing);//全部更新
         return R.ok();
@@ -157,6 +161,7 @@ public class XiaochileixingController {
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
+        if (ids == null || ids.length == 0 || ids.length > 200 || Arrays.asList(ids).contains(null)) return R.error(400, "无效的分类列表 / Некорректный список");
         xiaochileixingService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
     }

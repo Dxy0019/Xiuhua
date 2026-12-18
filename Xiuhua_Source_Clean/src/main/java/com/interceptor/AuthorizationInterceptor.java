@@ -68,7 +68,10 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         if(tokenEntity != null) {
             String path = request.getServletPath();
             // Customer tokens cannot invoke administrative account or user-management APIs.
-            boolean adminOnly = path.startsWith("/users/")
+            boolean menuWrite = (path.startsWith("/xiaochixinxi/") || path.startsWith("/menu/")
+                    || path.startsWith("/xiaochileixing/") || path.startsWith("/menu-categories/"))
+                    && (path.endsWith("/save") || path.endsWith("/add") || path.endsWith("/update") || path.endsWith("/delete"));
+            boolean adminOnly = menuWrite || path.startsWith("/users/")
                     || path.equals("/yonghu/page") || path.equals("/yonghu/list")
                     || path.equals("/yonghu/lists") || path.equals("/yonghu/query")
                     || path.equals("/yonghu/save") || path.equals("/yonghu/add")

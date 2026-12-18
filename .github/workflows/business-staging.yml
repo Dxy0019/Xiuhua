@@ -1,0 +1,47 @@
+name: Deploy business staging
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Xiuhua_Source_Clean/**'
+      - 'Xiuhua_PROJECT_KNOWLEDGE_BASE/**'
+      - '.github/workflows/business-staging.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xiuhua-business-staging
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose configuration
+        run: docker compose -f Xiuhua_Source_Clean/compose.yaml config --quiet
+      - name: Build test application and package images
+        run: |
+          docker build -t "xiuhua-business-staging-web:$GITHUB_SHA" Xiuhua_Source_Clean
+          docker pull mysql:5.7
+          docker save "xiuhua-business-staging-web:$GITHUB_SHA" mysql:5.7 | gzip -1 > runtime-images.tar.gz
+      - name: Package source and knowledge base
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > .release-revision
+          tar -cf business-staging.tar Xiuhua_Source_Clean Xiuhua_PROJECT_KNOWLEDGE_BASE .release-revision runtime-images.tar.gz
+          gzip -1 business-staging.tar
+      - name: Deploy isolated server environment
+        env:
+          DEPLOY_KEY: ${{ secrets.XIUHUA_BUSINESS_STAGING_SSH_KEY }}
+        run: |
+          test -n "$DEPLOY_KEY"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/xiuhua_business"
+          chmod 600 "$HOME/.ssh/xiuhua_business"
+          printf '%s\n' '212.193.11.225 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAg2xhRekSswRfbximCkKbRn14asv1l/Un6LLtTP0d1' > "$HOME/.ssh/known_hosts"
+          timeout 1800 ssh -i "$HOME/.ssh/xiuhua_business" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes xiuhua-business-deploy@212.193.11.225 < business-staging.tar.gz
+

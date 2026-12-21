@@ -904,6 +904,10 @@ html{scroll-padding-top:106px}
     <button class="category-arrow" id="categoryNext" type="button" aria-label="Следующие категории / 向右查看分类" aria-controls="categoryFilters" disabled>›</button>
   </div>
 </div>
+<div id="menuAdminToolbar">
+ <a href="../index.jsp">← 返回管理后台 / В панель управления</a>
+ <button type="button" id="menuAdminAdd" hidden>添加菜品 / Добавить блюдо</button>
+</div>
 <p id="menuAdminNotice" role="status" hidden></p><div class="dish-grid" id="menuList" data-layout="double"></div><p class="menu-state" hidden="" id="emptyResults">Ничего не найдено / 没有找到匹配菜品。</p>
 <p class="menu-hint" id="menuHint">Ассортимент уточняйте в ресторане. / 菜品以餐厅实际供应为准。</p>
 </section>
@@ -974,6 +978,10 @@ html{scroll-padding-top:106px}
 .dish-card:has(.menu-admin-controls){position:relative}
 .menu-admin-controls button:last-child{position:absolute;top:12px;right:12px;z-index:1}
 .admin-menu-mode .nav-cart,.admin-menu-mode #showcaseCart,.admin-menu-mode #showcaseCartStatus{display:none!important}
+#menuAdminToolbar{display:none}
+.admin-menu-mode #siteHeader,.admin-menu-mode main > section:not(#menu),.admin-menu-mode .site-footer{display:none!important}
+.admin-menu-mode #menuAdminToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+#menuAdminToolbar a,#menuAdminToolbar button{padding:9px 14px;border:1px solid #baaaa0;border-radius:6px;background:#fff;color:#5a3024}
 #menuAdminNotice{padding:10px;background:#fff2dc;color:#5a3024}
 .menu-admin-controls{display:flex;justify-content:space-between;gap:8px;padding:8px}
 .menu-admin-controls button,#menuAdminDialog button{padding:7px 12px;border:1px solid #baaaa0;border-radius:6px;background:#fff;color:#5a3024;cursor:pointer}
@@ -992,12 +1000,14 @@ html{scroll-padding-top:106px}
   <label>份量 / Порция <input name="portiontext" maxlength="100"></label>
   <label>价格 / Цена, ₽ <input name="price" type="number" step="0.01" min="0" max="10000000" required></label>
   <div><button type="submit">保存资料 / Сохранить</button> <button type="button" name="closeEditor">关闭 / Закрыть</button></div>
-  <label>替换图片 / Заменить фото <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-  <div><button type="button" name="uploadPhoto">上传图片 / Загрузить фото</button></div>
+  <div id="menuAdminPhotoFields">
+   <label>替换图片 / Заменить фото <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+   <div><button type="button" name="uploadPhoto">上传图片 / Загрузить фото</button></div>
+  </div>
   <p role="status"></p>
  </form>
 </dialog>
-<script src="./assets/menu-admin.js?v=2"></script>
+<script src="./assets/menu-admin.js?v=3"></script>
 <script id="inline-showcase-js">
 (async function(){
  'use strict';

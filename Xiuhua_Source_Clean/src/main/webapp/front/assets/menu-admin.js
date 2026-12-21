@@ -50,7 +50,21 @@
   const form = dialog.querySelector('form');
   const status = dialog.querySelector('[role=status]');
   const fields = form.elements;
-  let activeDish;
+  let activeDish = null;
+  const addButton = document.getElementById('menuAdminAdd');
+  function openEditor(dish) {
+    activeDish = dish;
+    form.reset();
+    status.textContent = '';
+    document.getElementById('menuAdminTitle').textContent = dish
+      ? '编辑菜品 / Редактирование блюда' : '添加菜品 / Добавить блюдо';
+    document.getElementById('menuAdminPhotoFields').hidden = !dish;
+    for (const field of ['xiaochimingcheng', 'russianname', 'jianjie', 'portiontext', 'price']) {
+      fields[field].value = dish?.[field] ?? '';
+    }
+    dialog.showModal();
+  }
+  addButton.addEventListener('click', () => openEditor(null));
   let pending = false;
   function busy(value) {
     pending = value;
@@ -73,20 +87,24 @@
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (pending || !activeDish) return;
+    if (pending) return;
     const name = fields.xiaochimingcheng.value.trim();
     if (!name) {
       status.textContent = '请输入菜名 / Укажите название';
       return;
     }
-    if (!confirm('保存菜品信息？ / Сохранить изменения?')) return;
-    perform(() => api('menu/update', json({
-      id: activeDish.id, xiaochimingcheng: name,
+    const editing = activeDish !== null;
+    if (!confirm(editing ? '保存菜品信息？ / Сохранить изменения?' : '添加这道菜？ / Добавить блюдо?')) return;
+    const dish = {
+      xiaochimingcheng: name,
       russianname: fields.russianname.value.trim(),
       jianjie: fields.jianjie.value.trim(),
       portiontext: fields.portiontext.value.trim(),
       price: fields.price.valueAsNumber
-    })), '保存失败 / Ошибка сохранения');
+    };
+    if (editing) dish.id = activeDish.id;
+    else dish.xinxibianhao = 'MENU-' + Date.now() + '-' + Math.floor(Math.random() * 1000000);
+    perform(() => api(editing ? 'menu/update' : 'menu/save', json(dish)), '保存失败 / Ошибка сохранения');
   });
 
   fields.uploadPhoto.addEventListener('click', () => {
@@ -128,6 +146,7 @@
       loginRequired();
       return;
     }
+    addButton.hidden = false;
     cards.forEach((card, index) => {
       const dish = items[index];
       const controls = document.createElement('div');
@@ -135,15 +154,7 @@
       const edit = document.createElement('button');
       edit.type = 'button';
       edit.textContent = '编辑 / Изменить';
-      edit.addEventListener('click', () => {
-        activeDish = dish;
-        form.reset();
-        status.textContent = '';
-        for (const field of ['xiaochimingcheng', 'russianname', 'jianjie', 'portiontext', 'price']) {
-          fields[field].value = dish[field] ?? '';
-        }
-        dialog.showModal();
-      });
+      edit.addEventListener('click', () => openEditor(dish));
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = '×';

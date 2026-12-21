@@ -42,7 +42,7 @@
         </section>
         <aside class="xiuhua-panel xiuhua-quick" aria-labelledby="quickTitle"><span class="xiuhua-section-label">QUICK ACCESS</span><h2 id="quickTitle">快捷管理 <small>/ Быстрый доступ</small></h2>
           <a href="${pageContext.request.contextPath}/jsp/modules/orders/list.jsp"><span class="xiuhua-quick-icon ti-receipt"></span><span><strong>订单管理</strong><small>Заказы</small></span><span class="xiuhua-chevron">↗</span></a>
-          <a href="${pageContext.request.contextPath}/front/index.jsp?view=menu-admin-v2#menu"><span class="xiuhua-quick-icon ti-pencil"></span><span><strong>编辑菜品</strong><small>Редактировать меню</small></span><span class="xiuhua-chevron">↗</span></a>
+          <a href="${pageContext.request.contextPath}/front/index.jsp?view=menu-admin-v3#menu"><span class="xiuhua-quick-icon ti-pencil"></span><span><strong>编辑菜品</strong><small>Редактировать меню</small></span><span class="xiuhua-chevron">↗</span></a>
           <a href="${pageContext.request.contextPath}/jsp/modules/yonghu/list.jsp"><span class="xiuhua-quick-icon ti-user"></span><span><strong>顾客管理</strong><small>Клиенты</small></span><span class="xiuhua-chevron">↗</span></a>
         </aside>
       </div>

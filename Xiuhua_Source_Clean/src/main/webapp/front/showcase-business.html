@@ -987,9 +987,10 @@ html{scroll-padding-top:106px}
 .menu-admin-controls button,#menuAdminDialog button{padding:7px 12px;border:1px solid #baaaa0;border-radius:6px;background:#fff;color:#5a3024;cursor:pointer}
 #menuAdminDialog{width:min(32rem,calc(100% - 2rem));max-height:90vh;padding:1.25rem;border:1px solid #baaaa0;border-radius:12px;background:#fff;color:#321b16}
 #menuAdminDialog::backdrop{background:#0007}
+#menuAdminDialog [hidden]{display:none!important}
 #menuAdminDialog form,#menuAdminDialog label{display:grid;gap:6px}
 #menuAdminDialog form{gap:12px}
-#menuAdminDialog input,#menuAdminDialog textarea{width:100%;padding:6px;border:1px solid #baaaa0;border-radius:4px}
+#menuAdminDialog input,#menuAdminDialog textarea,#menuAdminDialog select{width:100%;padding:6px;border:1px solid #baaaa0;border-radius:4px}
 </style>
 <dialog id="menuAdminDialog" aria-labelledby="menuAdminTitle">
  <form>
@@ -998,16 +999,17 @@ html{scroll-padding-top:106px}
   <label>俄文菜名 / Название на русском <input name="russianname" maxlength="200"></label>
   <label>菜品介绍 / Описание <textarea name="jianjie" rows="3" maxlength="5000"></textarea></label>
   <label>份量 / Порция <input name="portiontext" maxlength="100"></label>
+  <label id="menuAdminCategoryField" hidden>菜品分类 / Категория <select name="category"><option value="">请选择分类 / Выберите категорию</option></select></label>
   <label>价格 / Цена, ₽ <input name="price" type="number" step="0.01" min="0" max="10000000" required></label>
-  <div><button type="submit">保存资料 / Сохранить</button> <button type="button" name="closeEditor">关闭 / Закрыть</button></div>
+  <div><button type="submit" name="saveDish">保存资料 / Сохранить</button> <button type="button" name="closeEditor">关闭 / Закрыть</button></div>
   <div id="menuAdminPhotoFields">
-   <label>替换图片 / Заменить фото <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-   <div><button type="button" name="uploadPhoto">上传图片 / Загрузить фото</button></div>
+   <label><span id="menuAdminPhotoLabel">替换图片 / Заменить фото</span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+   <div id="menuAdminUploadAction"><button type="button" name="uploadPhoto">上传图片 / Загрузить фото</button></div>
   </div>
   <p role="status"></p>
  </form>
 </dialog>
-<script src="./assets/menu-admin.js?v=3"></script>
+<script src="./assets/menu-admin.js?v=4"></script>
 <script id="inline-showcase-js">
 (async function(){
  'use strict';

@@ -51,26 +51,57 @@
   const status = dialog.querySelector('[role=status]');
   const fields = form.elements;
   let activeDish = null;
+  let createdDishId = null;
   const addButton = document.getElementById('menuAdminAdd');
   function openEditor(dish) {
     activeDish = dish;
+    createdDishId = null;
     form.reset();
     status.textContent = '';
     document.getElementById('menuAdminTitle').textContent = dish
       ? '编辑菜品 / Редактирование блюда' : '添加菜品 / Добавить блюдо';
-    document.getElementById('menuAdminPhotoFields').hidden = !dish;
+    document.getElementById('menuAdminCategoryField').hidden = !!dish;
+    document.getElementById('menuAdminUploadAction').hidden = !dish;
+    document.getElementById('menuAdminPhotoLabel').textContent = dish
+      ? '替换图片 / Заменить фото' : '菜品图片（可选） / Фото блюда (необязательно)';
+    fields.category.required = !dish;
+    fields.saveDish.textContent = dish ? '保存资料 / Сохранить' : '添加菜品 / Добавить блюдо';
     for (const field of ['xiaochimingcheng', 'russianname', 'jianjie', 'portiontext', 'price']) {
       fields[field].value = dish?.[field] ?? '';
     }
+    busy(false);
     dialog.showModal();
   }
-  addButton.addEventListener('click', () => openEditor(null));
+  addButton.addEventListener('click', async () => {
+    addButton.disabled = true;
+    const notice = document.getElementById('menuAdminNotice');
+    try {
+      const categories = new Set();
+      const limit = 100;
+      for (let page = 1; ; page++) {
+        const {data} = await api('menu-categories/list?page=' + page + '&limit=' + limit);
+        for (const row of data.list) if (row.xiaochileixing) categories.add(row.xiaochileixing);
+        if (data.list.length < limit || page >= data.totalPage) break;
+      }
+      if (!categories.size) throw new Error('请先在后台创建菜品分类 / Сначала создайте категорию');
+      fields.category.replaceChildren(new Option('请选择分类 / Выберите категорию', ''),
+        ...Array.from(categories, name => new Option(name, name)));
+      notice.hidden = true;
+      openEditor(null);
+    } catch (error) {
+      notice.textContent = error.message || '分类加载失败 / Не удалось загрузить категории';
+      notice.hidden = false;
+    } finally {
+      addButton.disabled = false;
+    }
+  });
   let pending = false;
   function busy(value) {
     pending = value;
-    for (const control of fields) control.disabled = value;
+    for (const control of fields) control.disabled = value || (createdDishId !== null && !['photo', 'saveDish', 'closeEditor'].includes(control.name));
   }
   dialog.addEventListener('cancel', event => { if (pending) event.preventDefault(); });
+  dialog.addEventListener('close', () => { if (createdDishId) location.reload(); });
   fields.closeEditor.addEventListener('click', () => dialog.close());
 
   async function perform(action, message) {
@@ -85,9 +116,25 @@
     }
   }
 
+  async function uploadDishPhoto(id, photo) {
+    const data = new FormData();
+    data.set('id', String(id));
+    data.set('file', photo, 'dish.jpg');
+    await api('site-media/admin/dish-upload', {method: 'POST', body: data});
+  }
+
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (pending) return;
+    if (createdDishId) {
+      const file = fields.photo.files[0];
+      if (!file) {
+        status.textContent = '菜品已保存。请选择图片重试，或关闭表单。 / Блюдо сохранено. Выберите фото или закройте окно.';
+        return;
+      }
+      perform(async () => uploadDishPhoto(createdDishId, await compressPhoto(file)), '上传失败 / Ошибка загрузки');
+      return;
+    }
     const name = fields.xiaochimingcheng.value.trim();
     if (!name) {
       status.textContent = '请输入菜名 / Укажите название';
@@ -102,9 +149,26 @@
       portiontext: fields.portiontext.value.trim(),
       price: fields.price.valueAsNumber
     };
-    if (editing) dish.id = activeDish.id;
-    else dish.xinxibianhao = 'MENU-' + Date.now() + '-' + Math.floor(Math.random() * 1000000);
-    perform(() => api(editing ? 'menu/update' : 'menu/save', json(dish)), '保存失败 / Ошибка сохранения');
+    if (editing) {
+      dish.id = activeDish.id;
+      perform(() => api('menu/update', json(dish)), '保存失败 / Ошибка сохранения');
+      return;
+    }
+    dish.xiaochileixing = fields.category.value;
+    dish.xinxibianhao = 'MENU-' + Date.now() + '-' + Math.floor(Math.random() * 1000000);
+    const file = fields.photo.files[0];
+    perform(async () => {
+      const photo = file ? await compressPhoto(file) : null;
+      const result = await api('menu/save', json(dish));
+      if (!photo) return;
+      createdDishId = result.id;
+      try {
+        await uploadDishPhoto(createdDishId, photo);
+      } catch (error) {
+        fields.saveDish.textContent = '重试上传 / Повторить загрузку';
+        throw new Error('菜品已保存，图片上传失败 / Блюдо сохранено, фото не загружено. ' + error.message);
+      }
+    }, '保存失败 / Ошибка сохранения');
   });
 
   fields.uploadPhoto.addEventListener('click', () => {
@@ -115,10 +179,7 @@
     }
     if (!confirm('上传新图片？未保存的菜品资料将丢失。 / Загрузить фото? Несохранённые изменения пропадут.')) return;
     perform(async () => {
-      const data = new FormData();
-      data.set('id', String(activeDish.id));
-      data.set('file', await compressPhoto(file), 'dish.jpg');
-      await api('site-media/admin/dish-upload', {method: 'POST', body: data});
+      await uploadDishPhoto(activeDish.id, await compressPhoto(file));
     }, '上传失败 / Ошибка загрузки');
   });
 

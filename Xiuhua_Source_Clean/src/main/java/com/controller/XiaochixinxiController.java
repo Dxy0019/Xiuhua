@@ -153,8 +153,8 @@ public class XiaochixinxiController {
         dish.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
 
 
-        xiaochixinxiService.insert(dish);
-        return R.ok();
+        if (!xiaochixinxiService.insert(dish)) return R.error(500, "菜品保存失败 / Ошибка сохранения");
+        return R.ok().put("id", String.valueOf(dish.getId()));
     }
 
     /**

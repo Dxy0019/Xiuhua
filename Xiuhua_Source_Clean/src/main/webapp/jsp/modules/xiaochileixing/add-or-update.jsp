@@ -85,7 +85,10 @@
 									<input id="updateId" name="id" type="hidden">
 									<div class="form-group col-md-6">
 										<label>菜品类型</label>
-										<input id="xiaochileixing" name="xiaochileixing" class="form-control" placeholder="菜品类型">
+										<label for="russianname">俄文分类名 / Название на русском</label>
+                                        <input id="russianname" name="russianname" class="form-control mb-2" lang="ru" maxlength="200" placeholder="Например, Напитки">
+                                        <label for="xiaochileixing">中文分类名 / Название на китайском</label>
+                                        <input id="xiaochileixing" maxlength="200" name="xiaochileixing" class="form-control" placeholder="菜品类型">
 									</div>
 										
 									<div class="form-group-1 col-md-6 mb-3" style="display: flex;flex-wrap: wrap;">
@@ -339,7 +342,8 @@
 			
 		function dataBind(){
 			$("#updateId").val(ruleForm.id);	
-			$("#xiaochileixing").val(ruleForm.xiaochileixing);	
+			$("#xiaochileixing").val(ruleForm.xiaochileixing);
+            $("#russianname").val(ruleForm.russianname || "");
 		}		
 		//图片显示
 		function showImg(){
@@ -358,6 +362,7 @@
 					if(res.data != null && res.data != '' && res.data.xiaochileixing != null && res.data.xiaochileixing != ''){
 
 					$("#xiaochileixing").val(res.data.xiaochileixing);
+                    $("#russianname").val(res.data.russianname || "");
 					}
 				}
 			});  

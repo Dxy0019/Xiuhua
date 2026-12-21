@@ -56,6 +56,12 @@ public class XiaochileixingEntity<T> implements Serializable {
 	 */
 					
 	private String xiaochileixing;
+
+    private String russianname;
+
+    public String getRussianname() { return russianname; }
+
+    public void setRussianname(String russianname) { this.russianname = russianname; }
 	
 	
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")

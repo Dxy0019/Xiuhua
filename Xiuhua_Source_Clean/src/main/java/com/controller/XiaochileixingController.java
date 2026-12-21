@@ -46,6 +46,21 @@ import com.utils.CommonUtil;
 @RestController
 @RequestMapping({"/xiaochileixing", "/menu-categories"})
 public class XiaochileixingController {
+    @com.annotation.IgnoreAuth
+    @RequestMapping(value = "/labels", method = org.springframework.web.bind.annotation.RequestMethod.GET)
+    public R labels() {
+        Map<String, String> labels = new java.util.LinkedHashMap<>();
+        for (XiaochileixingEntity row : xiaochileixingService.selectList(new EntityWrapper<XiaochileixingEntity>())) {
+            if (StringUtils.isNotBlank(row.getRussianname())) {
+                labels.put(row.getXiaochileixing(), row.getRussianname().trim());
+            }
+        }
+        return R.ok().put("data", labels);
+    }
+
+    private boolean invalidRussianName(XiaochileixingEntity category) {
+        return category.getRussianname() != null && category.getRussianname().trim().length() > 200;
+    }
     @Autowired
     private XiaochileixingService xiaochileixingService;
     
@@ -110,6 +125,8 @@ public class XiaochileixingController {
     @RequestMapping({"/save", "/add"})
     public R createCategory(@RequestBody XiaochileixingEntity category) {
         if (category == null || StringUtils.isBlank(category.getXiaochileixing()) || category.getXiaochileixing().length() > 200) return R.error(400, "分类名称无效 / Укажите категорию");
+        if (invalidRussianName(category)) return R.error(400, "俄文名称超过 200 字 / Название слишком длинное");
+        if (category.getRussianname() != null) category.setRussianname(category.getRussianname().trim());
         category.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
 
 
@@ -123,6 +140,8 @@ public class XiaochileixingController {
     @RequestMapping("/update")
     public R update(@RequestBody XiaochileixingEntity xiaochileixing, HttpServletRequest request){
         if (xiaochileixing == null || StringUtils.isBlank(xiaochileixing.getXiaochileixing()) || xiaochileixing.getXiaochileixing().length() > 200) return R.error(400, "分类名称无效 / Укажите категорию");
+        if (invalidRussianName(xiaochileixing)) return R.error(400, "俄文名称超过 200 字 / Название слишком длинное");
+        if (xiaochileixing.getRussianname() != null) xiaochileixing.setRussianname(xiaochileixing.getRussianname().trim());
         if (xiaochileixing.getId() == null || xiaochileixingService.selectById(xiaochileixing.getId()) == null) return R.error(404, "分类不存在 / Категория не найдена");
         //ValidatorUtils.validateEntity(xiaochileixing);
         xiaochileixingService.updateById(xiaochileixing);//全部更新

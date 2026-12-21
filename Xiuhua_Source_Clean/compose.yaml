@@ -14,6 +14,7 @@ services:
       - ./db/migrations/V13_yookassa_test.sql:/docker-entrypoint-initdb.d/02-payment.sql:ro
       - ./db/migrations/V15_showcase_schema.sql:/docker-entrypoint-initdb.d/03-showcase-schema.sql:ro
       - ./db/migrations/V15_showcase_menu.sql:/docker-entrypoint-initdb.d/04-showcase-menu.sql:ro
+      - ./db/migrations/V16_category_russian_name.sql:/docker-entrypoint-initdb.d/05-category-russian-name.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysql -h127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" \"$$MYSQL_DATABASE\" -e 'SELECT COUNT(*) FROM users' >/dev/null 2>&1"]
       interval: 5s

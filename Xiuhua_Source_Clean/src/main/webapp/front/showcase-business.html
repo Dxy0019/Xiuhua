@@ -1014,12 +1014,15 @@ html{scroll-padding-top:106px}
 (async function(){
  'use strict';
  const $=id=>document.getElementById(id);
- const items=await XiuhuaShowcase.menu();
+ const labelsRequest = fetch(new URL('../menu-categories/labels',location.href),{cache:'no-store'})
+   .then(response => response.ok ? response.json() : null)
+   .then(result => result?.code === 0 ? result.data : {}).catch(() => ({}));
+ const [items,categoryLabels]=await Promise.all([XiuhuaShowcase.menu(),labelsRequest]);
  const cards=items.map(item=>{
    const card=$('dishCardTemplate').content.firstElementChild.cloneNode(true);
    card.dataset.id=String(item.id);
    card.dataset.category=item.xiaochileixing||'其他';
-   card.dataset.categoryRu=item.russiancategory||card.dataset.category;
+   card.dataset.categoryRu=(Object.hasOwn(categoryLabels,card.dataset.category) && categoryLabels[card.dataset.category]) || item.russiancategory || card.dataset.category;
    card.dataset.price=String(item.price??'');
    card.dataset.imageKeys=JSON.stringify(XiuhuaShowcase.imageKeys(item));
    card.querySelector('.dish-name').textContent=item.russianname||item.xiaochimingcheng;

@@ -42,6 +42,7 @@
         </section>
         <aside class="xiuhua-panel xiuhua-quick" aria-labelledby="quickTitle"><span class="xiuhua-section-label">QUICK ACCESS</span><h2 id="quickTitle">快捷管理 <small>/ Быстрый доступ</small></h2>
           <a href="${pageContext.request.contextPath}/jsp/modules/orders/list.jsp"><span class="xiuhua-quick-icon ti-receipt"></span><span><strong>订单管理</strong><small>Заказы</small></span><span class="xiuhua-chevron">↗</span></a>
+          <a href="${pageContext.request.contextPath}/front/index.jsp?view=menu-admin#menu"><span class="xiuhua-quick-icon ti-pencil"></span><span><strong>在首页编辑菜品</strong><small>Редактировать меню на сайте</small></span><span class="xiuhua-chevron">↗</span></a>
           <a href="${pageContext.request.contextPath}/jsp/modules/xiaochixinxi/list.jsp"><span class="xiuhua-quick-icon ti-book"></span><span><strong>菜品管理</strong><small>Меню</small></span><span class="xiuhua-chevron">↗</span></a>
           <a href="${pageContext.request.contextPath}/jsp/modules/yonghu/list.jsp"><span class="xiuhua-quick-icon ti-user"></span><span><strong>顾客管理</strong><small>Клиенты</small></span><span class="xiuhua-chevron">↗</span></a>
           <a href="${pageContext.request.contextPath}/jsp/media-manager.html"><span class="xiuhua-quick-icon ti-image"></span><span><strong>图片管理</strong><small>Фотографии</small></span><span class="xiuhua-chevron">↗</span></a>

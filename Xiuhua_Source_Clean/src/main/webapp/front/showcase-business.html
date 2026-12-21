@@ -965,6 +965,32 @@ html{scroll-padding-top:106px}
 </article></template>
 <script src="./assets/cart-images.js"></script>
 <script src="./assets/showcase-business.js"></script>
+<style>
+.dish-card:has(.menu-admin-controls){position:relative}
+.menu-admin-controls button:last-child{position:absolute;top:12px;right:12px;z-index:1}
+.menu-admin-controls{display:flex;justify-content:space-between;gap:8px;padding:8px}
+.menu-admin-controls button,#menuAdminDialog button{padding:7px 12px;border:1px solid #baaaa0;border-radius:6px;background:#fff;color:#5a3024;cursor:pointer}
+#menuAdminDialog{width:min(32rem,calc(100% - 2rem));max-height:90vh;padding:1.25rem;border:1px solid #baaaa0;border-radius:12px;background:#fff;color:#321b16}
+#menuAdminDialog::backdrop{background:#0007}
+#menuAdminDialog form,#menuAdminDialog label{display:grid;gap:6px}
+#menuAdminDialog form{gap:12px}
+#menuAdminDialog input,#menuAdminDialog textarea{width:100%;padding:6px;border:1px solid #baaaa0;border-radius:4px}
+</style>
+<dialog id="menuAdminDialog" aria-labelledby="menuAdminTitle">
+ <form>
+  <h2 id="menuAdminTitle">编辑菜品 / Редактирование блюда</h2>
+  <label>中文菜名 / Название на китайском <input name="xiaochimingcheng" maxlength="200" required></label>
+  <label>俄文菜名 / Название на русском <input name="russianname" maxlength="200"></label>
+  <label>菜品介绍 / Описание <textarea name="jianjie" rows="3" maxlength="5000"></textarea></label>
+  <label>份量 / Порция <input name="portiontext" maxlength="100"></label>
+  <label>价格 / Цена, ₽ <input name="price" type="number" step="0.01" min="0" max="10000000" required></label>
+  <div><button type="submit">保存资料 / Сохранить</button> <button type="button" name="closeEditor">关闭 / Закрыть</button></div>
+  <label>替换图片 / Заменить фото <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <div><button type="button" name="uploadPhoto">上传图片 / Загрузить фото</button></div>
+  <p role="status"></p>
+ </form>
+</dialog>
+<script src="./assets/menu-admin.js"></script>
 <script id="inline-showcase-js">
 (async function(){
  'use strict';
@@ -983,6 +1009,7 @@ html{scroll-padding-top:106px}
    $('menuList').append(card);
    return card;
  });
+ if (window.XiuhuaMenuAdmin) window.XiuhuaMenuAdmin(items, cards);
  const itemById=new Map(items.map(item=>[String(item.id),item]));
  // Only mobile can choose one/two columns. Desktop is always four columns via CSS.
  const menuList=$('menuList'),layoutSwitch=$('menuLayoutSwitch');
@@ -1052,7 +1079,7 @@ html{scroll-padding-top:106px}
  function applyFilters(){const query=$('dishSearch').value.normalize('NFC').trim().toLocaleLowerCase();let count=0;cards.forEach(card=>{const hay=(card.querySelector('.dish-name').textContent+' '+card.querySelector('.dish-description').textContent+' '+JSON.parse(card.dataset.imageKeys).join(' ')).normalize('NFC').toLocaleLowerCase();const show=(!current||card.dataset.category===current)&&hay.includes(query);card.hidden=!show;if(show)count++;});categoryFilters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===current)));$('menuCount').textContent=count+' '+(count%100>=11&&count%100<=14?'позиций':count%10===1?'позиция':count%10>=2&&count%10<=4?'позиции':'позиций')+' / 共 '+count+' 项';$('emptyResults').hidden=count!==0;}
  $('dishSearch').addEventListener('input',applyFilters);applyFilters();
  const dialog=$('dishDialog');let selected=null, previousFocus=null;
- function openDish(card){selected=card;previousFocus=document.activeElement;const title=card.querySelector('.dish-name').textContent;$('dialogTitle').textContent=title;$('dialogChinese').textContent=card.querySelector('.dish-description').textContent;renderPrice(card,$('dialogPrice'));XiuhuaShowcase.openCart(itemById.get(card.dataset.id));paintImage($('dialogImage'),null,title);if(typeof dialog.showModal==='function'){dialog.showModal();}else{dialog.setAttribute('open','');}resolveImage(card).then(url=>{if(selected===card&&dialog.open)paintImage($('dialogImage'),url,title);});}
+ function openDish(card){selected=card;previousFocus=document.activeElement;const title=card.querySelector('.dish-name').textContent;$('dialogTitle').textContent=title;$('dialogChinese').textContent=card.querySelector('.dish-description').textContent;renderPrice(card,$('dialogPrice'));const item=itemById.get(card.dataset.id);const description=String(item.jianjie||'').replace(/<[^>]*>/g,'').trim();$('dialogDescription').textContent=description;$('dialogDescription').hidden=!description;XiuhuaShowcase.openCart(item);paintImage($('dialogImage'),null,title);if(typeof dialog.showModal==='function'){dialog.showModal();}else{dialog.setAttribute('open','');}resolveImage(card).then(url=>{if(selected===card&&dialog.open)paintImage($('dialogImage'),url,title);});}
  function closeDish(){if(typeof dialog.close==='function')dialog.close();else{dialog.removeAttribute('open');selected=null;previousFocus?.focus();}}
  const linkedDish=new URLSearchParams(window.location.search).get('dish');
  if(linkedDish && /^\d+$/.test(linkedDish)){const linkedCard=cards.find(card=>card.dataset.id===linkedDish);if(linkedCard)openDish(linkedCard);}

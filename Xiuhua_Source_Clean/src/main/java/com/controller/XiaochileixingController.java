@@ -55,23 +55,22 @@ public class XiaochileixingController {
      * 后端列表
      */
     @RequestMapping("/page")
-    public R page(@RequestParam Map<String, Object> params,XiaochileixingEntity xiaochileixing, 
-		HttpServletRequest request){
-
-        EntityWrapper<XiaochileixingEntity> ew = new EntityWrapper<XiaochileixingEntity>();
-    	PageUtils page = xiaochileixingService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, xiaochileixing), params), params));
-		request.setAttribute("data", page);
-        return R.ok().put("data", page);
+    public R pageCategories(@RequestParam Map<String, Object> params, XiaochileixingEntity category, HttpServletRequest request) {
+        return queryCategoriesPage(params, category, request);
     }
     
     /**
      * 前端列表
      */
     @RequestMapping("/list")
-    public R list(@RequestParam Map<String, Object> params,XiaochileixingEntity xiaochileixing, HttpServletRequest request){
+    public R listCategories(@RequestParam Map<String, Object> params, XiaochileixingEntity category, HttpServletRequest request) {
+        return queryCategoriesPage(params, category, request);
+    }
+
+    private R queryCategoriesPage(Map<String, Object> params, XiaochileixingEntity category, HttpServletRequest request) {
         EntityWrapper<XiaochileixingEntity> ew = new EntityWrapper<XiaochileixingEntity>();
-    	PageUtils page = xiaochileixingService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, xiaochileixing), params), params));
-		request.setAttribute("data", page);
+        PageUtils page = xiaochileixingService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, category), params), params));
+        request.setAttribute("data", page);
         return R.ok().put("data", page);
     }
 
@@ -79,7 +78,7 @@ public class XiaochileixingController {
      * 列表
      */
     @RequestMapping("/lists")
-    public R list( XiaochileixingEntity xiaochileixing){
+    public R findMatchingCategories( XiaochileixingEntity xiaochileixing){
        	EntityWrapper<XiaochileixingEntity> ew = new EntityWrapper<XiaochileixingEntity>();
       	ew.allEq(MPUtil.allEQMapPre( xiaochileixing, "xiaochileixing")); 
         return R.ok().put("data", xiaochileixingService.selectListView(ew));
@@ -96,22 +95,10 @@ public class XiaochileixingController {
 		return R.ok("查询菜品类型成功").put("data", xiaochileixingView);
     }
 	
-    /**
-     * 后端详情
-     */
-    @RequestMapping("/info/{id}")
-    public R info(@PathVariable("id") Long id){
-        XiaochileixingEntity xiaochileixing = xiaochileixingService.selectById(id);
-        return R.ok().put("data", xiaochileixing);
-    }
-
-    /**
-     * 前端详情
-     */
-    @RequestMapping("/detail/{id}")
-    public R detail(@PathVariable("id") Long id){
-        XiaochileixingEntity xiaochileixing = xiaochileixingService.selectById(id);
-        return R.ok().put("data", xiaochileixing);
+    @RequestMapping({"/info/{id}", "/detail/{id}"})
+    public R getCategoryDetails(@PathVariable("id") Long id) {
+        XiaochileixingEntity category = xiaochileixingService.selectById(id);
+        return R.ok().put("data", category);
     }
     
 

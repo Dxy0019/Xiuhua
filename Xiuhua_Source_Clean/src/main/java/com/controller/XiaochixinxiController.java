@@ -73,13 +73,8 @@ public class XiaochixinxiController {
      * 后端列表
      */
     @RequestMapping("/page")
-    public R page(@RequestParam Map<String, Object> params,XiaochixinxiEntity xiaochixinxi, 
-		HttpServletRequest request){
-
-        EntityWrapper<XiaochixinxiEntity> ew = new EntityWrapper<XiaochixinxiEntity>();
-    	PageUtils page = xiaochixinxiService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, xiaochixinxi), params), params));
-		request.setAttribute("data", page);
-        return R.ok().put("data", page);
+    public R pageDishes(@RequestParam Map<String, Object> params, XiaochixinxiEntity dish, HttpServletRequest request) {
+        return queryDishesPage(params, dish, request);
     }
     
     /**
@@ -87,10 +82,14 @@ public class XiaochixinxiController {
      */
 	@IgnoreAuth
     @RequestMapping("/list")
-    public R list(@RequestParam Map<String, Object> params,XiaochixinxiEntity xiaochixinxi, HttpServletRequest request){
+    public R listDishes(@RequestParam Map<String, Object> params, XiaochixinxiEntity dish, HttpServletRequest request) {
+        return queryDishesPage(params, dish, request);
+    }
+
+    private R queryDishesPage(Map<String, Object> params, XiaochixinxiEntity dish, HttpServletRequest request) {
         EntityWrapper<XiaochixinxiEntity> ew = new EntityWrapper<XiaochixinxiEntity>();
-    	PageUtils page = xiaochixinxiService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, xiaochixinxi), params), params));
-		request.setAttribute("data", page);
+        PageUtils page = xiaochixinxiService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, dish), params), params));
+        request.setAttribute("data", page);
         return R.ok().put("data", page);
     }
 
@@ -98,7 +97,7 @@ public class XiaochixinxiController {
      * 列表
      */
     @RequestMapping("/lists")
-    public R list( XiaochixinxiEntity xiaochixinxi){
+    public R findMatchingDishes( XiaochixinxiEntity xiaochixinxi){
        	EntityWrapper<XiaochixinxiEntity> ew = new EntityWrapper<XiaochixinxiEntity>();
       	ew.allEq(MPUtil.allEQMapPre( xiaochixinxi, "xiaochixinxi")); 
         return R.ok().put("data", xiaochixinxiService.selectListView(ew));
@@ -115,30 +114,14 @@ public class XiaochixinxiController {
 		return R.ok("查询菜品信息成功").put("data", xiaochixinxiView);
     }
 	
-    /**
-     * 后端详情
-     */
-    @RequestMapping("/info/{id}")
-    public R info(@PathVariable("id") Long id){
-        XiaochixinxiEntity xiaochixinxi = xiaochixinxiService.selectById(id);
-		if (xiaochixinxi == null) return R.error(404, "菜品不存在 / Блюдо не найдено");
-		xiaochixinxi.setClicknum((xiaochixinxi.getClicknum() == null ? 0 : xiaochixinxi.getClicknum()) + 1);
-		xiaochixinxi.setClicktime(new Date());
-		xiaochixinxiService.updateById(xiaochixinxi);
-        return R.ok().put("data", xiaochixinxi);
-    }
-
-    /**
-     * 前端详情
-     */
-    @RequestMapping("/detail/{id}")
-    public R detail(@PathVariable("id") Long id){
-        XiaochixinxiEntity xiaochixinxi = xiaochixinxiService.selectById(id);
-		if (xiaochixinxi == null) return R.error(404, "菜品不存在 / Блюдо не найдено");
-		xiaochixinxi.setClicknum((xiaochixinxi.getClicknum() == null ? 0 : xiaochixinxi.getClicknum()) + 1);
-		xiaochixinxi.setClicktime(new Date());
-		xiaochixinxiService.updateById(xiaochixinxi);
-        return R.ok().put("data", xiaochixinxi);
+    @RequestMapping({"/info/{id}", "/detail/{id}"})
+    public R getDishDetails(@PathVariable("id") Long id) {
+        XiaochixinxiEntity dish = xiaochixinxiService.selectById(id);
+        if (dish == null) return R.error(404, "菜品不存在 / Блюдо не найдено");
+        dish.setClicknum((dish.getClicknum() == null ? 0 : dish.getClicknum()) + 1);
+        dish.setClicktime(new Date());
+        xiaochixinxiService.updateById(dish);
+        return R.ok().put("data", dish);
     }
     
 

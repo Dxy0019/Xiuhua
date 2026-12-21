@@ -2,6 +2,8 @@
 """Deploy the isolated business test application and its knowledge base."""
 import fcntl
 import hashlib
+import json
+import stat
 import os
 import re
 import shutil
@@ -41,6 +43,53 @@ def migration_hash(directory):
         digest.update(str(file.relative_to(directory)).encode())
         digest.update(file.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
+
+
+def verified_v16(previous, stage):
+    """Require a root-owned migration receipt, exact SQL changes and live schema."""
+    receipt_path = BASE / "migration-receipts" / "v16.json"
+    try:
+        for path in (receipt_path.parent, receipt_path):
+            info = path.lstat()
+            if info.st_uid != 0 or info.st_mode & 0o022 or stat.S_ISLNK(info.st_mode):
+                return False
+        receipt = json.loads(receipt_path.read_text())
+        if receipt["database"] != PROJECT:
+            return False
+        if receipt["previous_sql"] != migration_hash(previous) or receipt["new_sql"] != migration_hash(stage):
+            return False
+        migration = "Xiuhua_Source_Clean/db/migrations/V16_category_russian_name.sql"
+        def sql_files(directory):
+            return {
+                path.relative_to(directory).as_posix(): hashlib.sha256(
+                    path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                for path in (directory / "Xiuhua_Source_Clean/db").rglob("*.sql")
+            }
+        old_files, new_files = sql_files(previous), sql_files(stage)
+        if migration in old_files or new_files.pop(migration) != receipt["migration_sha256"] or old_files != new_files:
+            return False
+        name = receipt["backup"]
+        if not re.fullmatch(r"pre-v16-[A-Za-z0-9]+\.sql", name):
+            return False
+        backup = BASE / "backups" / name
+        info = backup.lstat()
+        if info.st_uid != 0 or info.st_mode & 0o077 or not stat.S_ISREG(info.st_mode):
+            return False
+        with backup.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != receipt["backup_sha256"]:
+                return False
+            stream.seek(max(0, info.st_size - 8192))
+            if b"-- Dump completed" not in stream.read():
+                return False
+    except (OSError, KeyError, TypeError, ValueError):
+        return False
+
+    sql = ("SELECT COLUMN_TYPE,IS_NULLABLE FROM information_schema.COLUMNS "
+           "WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='xiaochileixing' AND COLUMN_NAME='russianname'")
+    result = compose(previous, "exec", "-T", "database", "sh", "-c",
+                     'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql -u"$MYSQL_USER" -N "$MYSQL_DATABASE" -e "$1"',
+                     "sh", sql, stdout=subprocess.PIPE)
+    return result.stdout.strip() == b"varchar(200)\tYES"
 
 
 def install():
@@ -96,7 +145,7 @@ def install():
                 print("already deployed", revision)
                 return
             shutil.rmtree(destination)
-        if previous and migration_hash(previous) != migration_hash(stage):
+        if previous and migration_hash(previous) != migration_hash(stage) and not verified_v16(previous, stage):
             raise ValueError("database migration inputs changed; reviewed migration is required")
         (BASE / "uploads").mkdir(exist_ok=True, mode=0o755)
         (BASE / "dishes").mkdir(exist_ok=True, mode=0o755)

@@ -163,28 +163,14 @@ public class XiaochixinxiController {
     /**
      * 后端保存
      */
-    @RequestMapping("/save")
-    public R save(@RequestBody XiaochixinxiEntity xiaochixinxi, HttpServletRequest request){
-        String error = validateDish(xiaochixinxi, true);
+    @RequestMapping({"/save", "/add"})
+    public R createDish(@RequestBody XiaochixinxiEntity dish) {
+        String error = validateDish(dish, true);
         if (error != null) return R.error(400, error);
-    	xiaochixinxi.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
-    	//ValidatorUtils.validateEntity(xiaochixinxi);
+        dish.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
 
-        xiaochixinxiService.insert(xiaochixinxi);
-        return R.ok();
-    }
-    
-    /**
-     * 前端保存
-     */
-	@RequestMapping("/add")
-    public R add(@RequestBody XiaochixinxiEntity xiaochixinxi, HttpServletRequest request){
-        String error = validateDish(xiaochixinxi, true);
-        if (error != null) return R.error(400, error);
-    	xiaochixinxi.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
-    	//ValidatorUtils.validateEntity(xiaochixinxi);
 
-        xiaochixinxiService.insert(xiaochixinxi);
+        xiaochixinxiService.insert(dish);
         return R.ok();
     }
 

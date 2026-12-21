@@ -33,6 +33,7 @@ services:
       - "127.0.0.1:18081:8080"
     environment:
       TZ: Europe/Moscow
+      XIUHUA_OTP_TEST_ONLY: "true"
       XIUHUA_MEDIA_DIR: /var/lib/xiuhua-media
     volumes:
       - xiuhua_media:/var/lib/xiuhua-media

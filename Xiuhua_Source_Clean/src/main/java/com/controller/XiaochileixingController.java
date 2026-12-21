@@ -120,26 +120,13 @@ public class XiaochileixingController {
     /**
      * 后端保存
      */
-    @RequestMapping("/save")
-    public R save(@RequestBody XiaochileixingEntity xiaochileixing, HttpServletRequest request){
-        if (xiaochileixing == null || StringUtils.isBlank(xiaochileixing.getXiaochileixing()) || xiaochileixing.getXiaochileixing().length() > 200) return R.error(400, "分类名称无效 / Укажите категорию");
-    	xiaochileixing.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
-    	//ValidatorUtils.validateEntity(xiaochileixing);
+    @RequestMapping({"/save", "/add"})
+    public R createCategory(@RequestBody XiaochileixingEntity category) {
+        if (category == null || StringUtils.isBlank(category.getXiaochileixing()) || category.getXiaochileixing().length() > 200) return R.error(400, "分类名称无效 / Укажите категорию");
+        category.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
 
-        xiaochileixingService.insert(xiaochileixing);
-        return R.ok();
-    }
-    
-    /**
-     * 前端保存
-     */
-    @RequestMapping("/add")
-    public R add(@RequestBody XiaochileixingEntity xiaochileixing, HttpServletRequest request){
-        if (xiaochileixing == null || StringUtils.isBlank(xiaochileixing.getXiaochileixing()) || xiaochileixing.getXiaochileixing().length() > 200) return R.error(400, "分类名称无效 / Укажите категорию");
-    	xiaochileixing.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
-    	//ValidatorUtils.validateEntity(xiaochileixing);
 
-        xiaochileixingService.insert(xiaochileixing);
+        xiaochileixingService.insert(category);
         return R.ok();
     }
 

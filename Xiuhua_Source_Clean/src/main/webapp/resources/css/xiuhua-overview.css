@@ -1,0 +1,58 @@
+:root{color-scheme:light;--ink:#242a23;--muted:#585e54;--surface:#fffefa;--background:#f5f4ef;--green:#253d32;--line:#dedfd6}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--background);font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,summary:focus-visible,.table-wrap:focus-visible{outline:2px solid #7d531e;outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-5rem;background:var(--surface);padding:10px;z-index:2}
+.skip:focus{top:1rem}
+.workspace{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.sidebar{display:flex;flex-direction:column;gap:26px;padding:24px 18px;background:var(--surface);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;padding:0 6px}
+.brand img{border-radius:8px;object-fit:contain}
+.brand strong,.brand small{display:block}
+.brand small{color:var(--muted);font-size:12px}
+.navigation{display:grid;gap:4px}
+.navigation a,.navigation summary,.account summary,.account a,.account button{display:block;padding:9px 12px;border-radius:6px;overflow-wrap:anywhere}
+.navigation summary,.account summary{cursor:pointer;display:list-item}
+.navigation details>a,.account>a{margin-left:10px}
+.navigation a:hover,.navigation summary:hover,.account a:hover,.account button:hover{background:#eeefe9}
+.navigation [aria-current=page]{background:#e5ebe3;color:#253d32;font-weight:650}
+.account{margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+.account button{margin-left:10px;background:transparent;border:0;color:inherit;text-align:left}
+.overview{padding:26px clamp(20px,4vw,64px) 48px;max-width:1640px;width:100%;margin-inline:auto}
+.overview-header,.orders-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.overview-header time{color:var(--muted);font-size:14px}
+.locale{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.locale button{border:0;border-radius:5px;background:transparent;color:var(--ink);padding:5px 11px;font-size:13px}
+.locale [aria-pressed=true]{background:var(--green);color:white}
+.page-title{margin:24px 0 20px}
+h1,h2{margin:0;line-height:1.2}
+h1{font:600 clamp(2rem,4vw,3rem)/1.2 Georgia,"Songti SC",serif}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}
+.metric,.orders{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.metric{padding:18px;min-height:112px}
+.metric-pending{background:#e9eee5;border-color:#cdd8cc}
+.metric h2{color:var(--muted);font-size:14px;font-weight:600}
+.metric strong{display:block;margin-top:8px;font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+.orders{padding:20px}
+.orders-heading{margin-bottom:13px}
+.orders-heading h2{font-size:20px}
+.orders-heading a,.xiuhua-order-number a,td a{color:var(--green);font-weight:600}
+.orders-heading a:hover,td a:hover{text-decoration:underline}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:630px;text-align:left}
+th,td{padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;background:#f1f2eb;color:#424a40}
+td{font-size:14px}
+tbody tr:last-child td{border-bottom:0}
+.xiuhua-order-number{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.xiuhua-status{color:#785018;font-weight:600}
+.xiuhua-status-success{color:#23523a}
+.xiuhua-status small{font-weight:400;color:var(--muted)}
+.xiuhua-empty{text-align:center;color:var(--muted);padding:25px}
+.xiuhua-dashboard-accept{border:0;border-radius:6px;padding:7px 11px;background:var(--green);color:#fff;white-space:nowrap}
+.xiuhua-dashboard-accept:disabled{opacity:.55;cursor:wait}
+#dashboardError{color:#8a3525}
+@media(max-width:930px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.workspace{display:block}.sidebar{gap:10px;border-right:0;border-bottom:1px solid var(--line);padding:14px 18px}.navigation{display:flex;gap:2px;flex-wrap:wrap}.navigation a,.navigation summary{padding:6px 8px;font-size:13px}.account{margin-top:0}.overview{padding-top:16px}.metric{padding:13px;min-height:92px}.orders{padding:13px}}

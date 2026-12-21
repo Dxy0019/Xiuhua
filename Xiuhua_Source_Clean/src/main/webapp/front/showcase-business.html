@@ -904,7 +904,7 @@ html{scroll-padding-top:106px}
     <button class="category-arrow" id="categoryNext" type="button" aria-label="Следующие категории / 向右查看分类" aria-controls="categoryFilters" disabled>›</button>
   </div>
 </div>
-<div class="dish-grid" id="menuList" data-layout="double"></div><p class="menu-state" hidden="" id="emptyResults">Ничего не найдено / 没有找到匹配菜品。</p>
+<p id="menuAdminNotice" role="status" hidden></p><div class="dish-grid" id="menuList" data-layout="double"></div><p class="menu-state" hidden="" id="emptyResults">Ничего не найдено / 没有找到匹配菜品。</p>
 <p class="menu-hint" id="menuHint">Ассортимент уточняйте в ресторане. / 菜品以餐厅实际供应为准。</p>
 </section>
 <section aria-labelledby="contactTitle" class="contact-section section-wrap reveal" id="contacts">
@@ -964,10 +964,17 @@ html{scroll-padding-top:106px}
   <div class="dish-body"><div class="dish-title-row"><h3 class="dish-name"></h3></div><p class="dish-description" lang="zh-CN"></p><p class="dish-price" hidden></p></div>
 </article></template>
 <script src="./assets/cart-images.js"></script>
-<script src="./assets/showcase-business.js"></script>
+<script>
+ window.XiuhuaAdminMenuMode = new URLSearchParams(location.search).get('view')?.startsWith('menu-admin')
+   || (sessionStorage.getItem('accountTableName') === 'users' && !!sessionStorage.getItem('token'));
+ if (window.XiuhuaAdminMenuMode) document.documentElement.classList.add('admin-menu-mode');
+</script>
+<script src="./assets/showcase-business.js?v=2"></script>
 <style>
 .dish-card:has(.menu-admin-controls){position:relative}
 .menu-admin-controls button:last-child{position:absolute;top:12px;right:12px;z-index:1}
+.admin-menu-mode .nav-cart,.admin-menu-mode #showcaseCart,.admin-menu-mode #showcaseCartStatus{display:none!important}
+#menuAdminNotice{padding:10px;background:#fff2dc;color:#5a3024}
 .menu-admin-controls{display:flex;justify-content:space-between;gap:8px;padding:8px}
 .menu-admin-controls button,#menuAdminDialog button{padding:7px 12px;border:1px solid #baaaa0;border-radius:6px;background:#fff;color:#5a3024;cursor:pointer}
 #menuAdminDialog{width:min(32rem,calc(100% - 2rem));max-height:90vh;padding:1.25rem;border:1px solid #baaaa0;border-radius:12px;background:#fff;color:#321b16}
@@ -990,7 +997,7 @@ html{scroll-padding-top:106px}
   <p role="status"></p>
  </form>
 </dialog>
-<script src="./assets/menu-admin.js"></script>
+<script src="./assets/menu-admin.js?v=2"></script>
 <script id="inline-showcase-js">
 (async function(){
  'use strict';

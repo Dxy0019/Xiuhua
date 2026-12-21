@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const token = sessionStorage.getItem('token');
-  if (!token || sessionStorage.getItem('accountTableName') !== 'users') return;
+  if (!window.XiuhuaAdminMenuMode) return;
   const root = new URL('../', location.href);
 
   async function api(path, options = {}) {
@@ -105,10 +105,27 @@
   });
 
   window.XiuhuaMenuAdmin = async function (items, cards) {
+    const notice = document.getElementById('menuAdminNotice');
+    function loginRequired() {
+      notice.hidden = false;
+      notice.textContent = '请重新登录管理员账号。 / Войдите как администратор. ';
+      const login = document.createElement('a');
+      login.href = new URL('jsp/login.jsp', root);
+      login.textContent = '管理员登录 / Вход';
+      notice.append(login);
+    }
+    if (!token || sessionStorage.getItem('accountTableName') !== 'users') {
+      loginRequired();
+      return;
+    }
     try {
       const result = await api('site-media/admin/status');
-      if (result.admin !== true) return;
-    } catch {
+      if (result.admin !== true) {
+        loginRequired();
+        return;
+      }
+    } catch (error) {
+      loginRequired();
       return;
     }
     cards.forEach((card, index) => {

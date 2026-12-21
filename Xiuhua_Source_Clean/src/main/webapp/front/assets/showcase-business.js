@@ -233,6 +233,7 @@
   }
 
   function openCart(item) {
+    if (window.XiuhuaAdminMenuMode) return;
     const holder = document.getElementById('showcaseCart');
     holder.dataset.goodid = String(item.id);
     showToast('');
@@ -240,6 +241,7 @@
     if (!cartReady) loadCart().catch(() => showToast('Не удалось загрузить корзину / 购物车暂时无法加载'));
   }
 
+  if (!window.XiuhuaAdminMenuMode) {
   window.addEventListener('pageshow', () => {
     cartReady = false;
     loadCart().catch(error => console.warn('Cart refresh failed', error));
@@ -250,5 +252,6 @@
       loadCart().catch(error => console.warn('Cart refresh failed', error));
     }
   });
+  }
   window.XiuhuaShowcase = {menu: loadMenu, image, imageKeys, openCart};
 })();

@@ -1,15 +1,13 @@
 		function setMenu(){
 			$('#navUl').append("<li class=\"nav-item dropdown\"><a class=\"nav-link dropdown-toggle\" data-toggle=\"dropdown\" href=\"#\" role=\"button\" aria-haspopup=\"true\" aria-expanded=\"false\">个人中心</a><div class=\"dropdown-menu\"><a class=\"dropdown-item\" href="+baseUrl+"jsp/modules/center/updatePassword.jsp"+">修改密码</a><a id=\"myinfo\" class=\"dropdown-item\" href="+baseUrl+"jsp/modules/center/info.jsp"+">个人信息</a></div></li>")
 			var role = window.sessionStorage.getItem('role');
-            if (role === '管理员') {
-                $('#navUl').append('<li class="nav-item"><a class="nav-link" href="' + baseUrl + 'jsp/media-manager.html">图片管理 / Фото</a></li>');
-            }
 			for(var i=0;i<menus.length;i++){
 				// 找到当前登录角色的菜单
 				if(menus[i].roleName == role){
 					var menu = menus[i].backMenu;
 					for(var j=0;j<menu.length;j++){  
 						// 一级菜单
+						if (sessionStorage.getItem('accountTableName') === 'users' && menu[j].child.some(function (item) {return item.tableName === 'xiaochixinxi';})) continue;
 						var menuItem = document.createElement('li');
 						menuItem.setAttribute('class','nav-item dropdown');
 						

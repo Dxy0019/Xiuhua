@@ -76,7 +76,10 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
                     || path.equals("/yonghu/lists") || path.equals("/yonghu/query")
                     || path.equals("/yonghu/save") || path.equals("/yonghu/add")
                     || path.equals("/yonghu/delete");
-            if (adminOnly && !"users".equals(tokenEntity.getTablename())) {
+            boolean customerOnly = path.startsWith("/cart/") || path.startsWith("/checkout/")
+                    || path.equals("/orders/save") || path.equals("/orders/add");
+            if ((adminOnly && !"users".equals(tokenEntity.getTablename()))
+                    || (customerOnly && !"yonghu".equals(tokenEntity.getTablename()))) {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                 response.setCharacterEncoding("UTF-8");
                 response.setContentType("application/json; charset=utf-8");

@@ -3,6 +3,12 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<script>
+  if (sessionStorage.getItem('accountTableName') === 'users' && sessionStorage.getItem('token')) {
+    location.replace('../../index.jsp?view=menu-admin-v2#menu');
+  }
+</script>
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f4ef">

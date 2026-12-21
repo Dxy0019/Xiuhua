@@ -1,7 +1,13 @@
 /* XIUHUA V13.2: staff-only queue. UI only; API performs authorization and transitions. */
 (function () {
   'use strict';
-  var ctx = window.XIUHUA_ORDERS_CONTEXT || '/jspmh50w9/';
+  var workspace = document.getElementById('adminOrderWorkspace');
+  var ctx = window.XIUHUA_ORDERS_CONTEXT || document.body.dataset.context || '/jspmh50w9/';
+  function label(zh, ru) { return !workspace ? zh+' / '+ru : document.documentElement.lang === 'ru' ? ru : zh; }
+  function bilingual(value) {
+    var parts = value.split(' / ');
+    return parts.length === 2 ? label(parts[0],parts[1]) : value;
+  }
   var listEl = document.getElementById('xho-list');
   if (!listEl) return;
   var noticeEl = document.getElementById('xho-note');
@@ -53,7 +59,7 @@
     document.getElementById('xho-count-all').textContent=String(grouped.length);
     document.getElementById('xho-count-new').textContent=String(pending);
     document.getElementById('xho-count-active').textContent=String(active);
-    document.getElementById('xho-page-info').textContent='第 '+page+' / '+totalPage+' 页 · 共 '+total+' 笔匹配订单 / '+size+' 笔每页';
+    document.getElementById('xho-page-info').textContent=label('第 '+page+' / '+totalPage+' 页 · 共 '+total+' 笔 · 每页 '+size,'Страница '+page+' из '+totalPage+' · Заказов: '+total+' · По '+size+' на странице');
     document.getElementById('xho-prev').disabled=busy||page<=1;
     document.getElementById('xho-next').disabled=busy||page>=totalPage;
   }
@@ -66,40 +72,40 @@
   function card(g) {
     var article=el('article','xho-card');
     var head=el('div','xho-card-head'),number=el('div','xho-order-number');
-    number.appendChild(el('span','', '订单 / №'));
+    number.appendChild(el('span','', label('订单','№')));
     var numberEl=el('strong','',g.key);numberEl.title=g.orderid;number.appendChild(numberEl);
     if(g.date)number.appendChild(el('time','',String(g.date)));
     head.appendChild(number);
     var pillClass=(['已接单','制作中','配送中','已发货'].indexOf(g.status)>=0?'active':g.status==='已完成'?'done':g.status==='已取消'?'cancel':'');
-    head.appendChild(el('span','xho-pill '+pillClass,g.mixed?'订单状态不一致':(STATUS[g.status]||g.status||'—')));
+    head.appendChild(el('span','xho-pill '+pillClass,g.mixed?label('订单状态不一致','Статусы заказа расходятся'):(STATUS[g.status]?bilingual(STATUS[g.status]):g.status||'—')));
     article.appendChild(head);
     var pay=el('div','xho-payment-line');
-    pay.appendChild(el('span','xho-pill '+(g.paymentStatus==='succeeded'?'done':''),g.mixed?'付款/订单状态需核对':(PAY[g.paymentStatus]||'付款状态未知')));
+    pay.appendChild(el('span','xho-pill '+(g.paymentStatus==='succeeded'?'done':''),g.mixed?label('付款与订单状态需核对','Проверьте статусы оплаты и заказа'):(PAY[g.paymentStatus]?bilingual(PAY[g.paymentStatus]):label('付款状态未知','Статус оплаты неизвестен'))));
     if(g.paymentAmount!=null)pay.appendChild(el('span','',' · '+formatMoney(g.paymentAmount)));
     article.appendChild(pay);
     var main=el('div','xho-card-main'),items=el('div','xho-items');
     g.items.forEach(function (it) {
       var line=el('div','xho-item');
-      line.appendChild(el('span','xho-item-name',it.goodname||'菜品 / Блюдо'));
+      line.appendChild(el('span','xho-item-name',it.goodname||label('菜品','Блюдо')));
       line.appendChild(el('span','xho-quantity','× '+String(it.buynumber||1)));
       line.appendChild(el('span','xho-item-price',formatMoney(it.total != null? it.total: Number(it.price||0)*Number(it.buynumber||1))));
       items.appendChild(line);
     });
     main.appendChild(items);
-    var address=el('div','xho-address');address.appendChild(el('h3','', '配送及联系人 / Доставка и контакт'));address.appendChild(el('p','',g.address||'—'));main.appendChild(address);
+    var address=el('div','xho-address');address.appendChild(el('h3','', label('配送及联系人','Доставка и контакт')));address.appendChild(el('p','',g.address||'—'));main.appendChild(address);
     article.appendChild(main);
-    var foot=el('div','xho-card-foot'),total=el('div','xho-total');total.appendChild(el('span','', '菜品合计 / Сумма'));total.appendChild(el('strong','',formatMoney(g.total)));foot.appendChild(total);
+    var foot=el('div','xho-card-foot'),total=el('div','xho-total');total.appendChild(el('span','', label('菜品合计','Сумма')));total.appendChild(el('strong','',formatMoney(g.total)));foot.appendChild(total);
     var actions=el('div','xho-actions');
     if(g.modern && !g.mixed) {
       (ACTIONS[g.status]||[]).forEach(function (a) {
-        var button=el('button','xho-btn '+a.cls,a.name);button.type='button';
+        var button=el('button','xho-btn '+a.cls,a.act==='cancel'?label('取消订单','Отменить заказ'):bilingual(a.name));button.type='button';
         button.disabled=busy;
         button.addEventListener('click',function(){transition(g,a.act);});
         actions.appendChild(button);
       });
     }
-    if (!g.modern && g.status==='未支付') actions.appendChild(el('small','', '旧版订单请人工核对 / Старый заказ'));
-    if (g.mixed) actions.appendChild(el('small','', '请人工核对状态 / Проверить вручную'));
+    if (!g.modern && g.status==='未支付') actions.appendChild(el('small','', label('旧版订单请人工核对','Старый заказ')));
+    if (g.mixed) actions.appendChild(el('small','', label('请人工核对状态','Проверить вручную')));
     foot.appendChild(actions);article.appendChild(foot);return article;
   }
   function render() {
@@ -108,7 +114,7 @@
     var status=statusEl.value;
     // Filters are applied to whole groups on the server before pagination.
     listEl.textContent='';
-    if (!filtered.length) listEl.appendChild(el('div','xho-empty','没有匹配的订单 / Заказы не найдены'));
+    if (!filtered.length) listEl.appendChild(el('div','xho-empty',label('没有匹配的订单','Заказы не найдены')));
     filtered.forEach(function (g){listEl.appendChild(card(g));});
     updatePageInfo(group(rows));
   }
@@ -116,7 +122,7 @@
   function load() {
     var currentGeneration=++generation;
     if (!validAdmin()) {window.location.href=ctx+'jsp/login.jsp';return;}
-    busy=true;listEl.textContent='';listEl.appendChild(el('div','xho-loading','读取订单中… / Загрузка заказов…'));
+    busy=true;listEl.textContent='';listEl.appendChild(el('div','xho-loading',label('读取订单中…','Загрузка заказов…')));
     updatePageInfo([]);
     api('orders/admin/payment-page?page='+page+'&limit='+size+'&filter='+encodeURIComponent(statusEl.value)+'&search='+encodeURIComponent(searchEl.value.trim())).then(function (res) {
       if(currentGeneration!==generation)return;
@@ -125,15 +131,17 @@
       total=Number(data.total||0);
       totalPage=Math.max(1,Number(data.totalPage||Math.ceil(total/size)||1));
       busy=false;render();
-    }).catch(function (err){if(currentGeneration!==generation)return;busy=false;listEl.textContent='';listEl.appendChild(el('div','xho-empty','订单读取失败 / Ошибка загрузки'));msg(err.message,true);updatePageInfo([]);});
+    }).catch(function (err){if(currentGeneration!==generation)return;busy=false;listEl.textContent='';listEl.appendChild(el('div','xho-empty',label('订单读取失败','Ошибка загрузки')));msg(err.message,true);updatePageInfo([]);});
   }
   function transition(g, action) {
     if(busy)return;
     var prompts={accept:g.paymentStatus==='succeeded'?'确认接单？这仅是测试付款，不是真实收款。 / Принять тестовый заказ?':'确认接单？尚无已核实的在线付款。 / Принять без подтверждённой оплаты?',prepare:'开始制作这笔订单？',dispatch:'确认开始配送？此操作不会呼叫骑手。',complete:'确认订单已经完成？',cancel:'确认取消整笔订单？此操作不会自动退款。'};
-    if(!window.confirm(prompts[action]||'确认操作？'))return;
+    var russian = {prepare:'Начать готовить заказ?',dispatch:'Начать доставку? Курьер не будет вызван.',complete:'Завершить заказ?',cancel:'Отменить заказ? Автоматического возврата не будет.'};
+    var prompt = prompts[action] || '确认操作？';
+    if (!window.confirm(russian[action] ? label(prompt,russian[action]) : bilingual(prompt))) return;
     busy=true;document.querySelectorAll('.xho-actions button').forEach(function(b){b.disabled=true;});
     api('orders/admin/transition',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderid:g.orderid,action:action})})
-      .then(function (response){msg(response.msg||'订单状态已更新 / Статус обновлён');busy=false;load();})
+      .then(function (response){msg(workspace ? label('订单状态已更新','Статус обновлён') : response.msg || '订单状态已更新 / Статус обновлён');busy=false;load();})
       .catch(function (error){busy=false;msg(error.message,true);render();});
   }
   document.getElementById('xho-refresh').addEventListener('click',function(){page=1;load();});
@@ -142,9 +150,17 @@
   var searchTimer;
   searchEl.addEventListener('input',function(){clearTimeout(searchTimer);searchTimer=setTimeout(function(){page=1;load();},300);});
   statusEl.addEventListener('change',function(){page=1;load();});
-  var urlParams=new URLSearchParams(location.search);
-  var fromURL=urlParams.get('orderStatus');
-  if(urlParams.get('focus'))searchEl.value=urlParams.get('focus').slice(0,120);
-  if (fromURL && Array.from(statusEl.options).some(function(o){return o.value===fromURL;})) statusEl.value=fromURL;
-  load();
+  function openOrders(query) {
+    var params = new URLSearchParams(query);
+    var filter = params.get('orderStatus');
+    searchEl.value = (params.get('focus') || '').slice(0,120);
+    statusEl.value = Array.from(statusEl.options).some(function(o){return o.value===filter;}) ? filter : 'all';
+    noticeEl.hidden = true;
+    page = 1;
+    load();
+  }
+  if (workspace) {
+    window.addEventListener('xiuhua:orders-open', function(event){openOrders(event.detail);});
+    window.addEventListener('xiuhua:admin-locale', function(){if(!workspace.hidden&&!busy)render();});
+  } else openOrders(location.search);
 }());

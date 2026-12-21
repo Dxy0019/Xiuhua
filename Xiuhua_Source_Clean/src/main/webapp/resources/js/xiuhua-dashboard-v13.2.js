@@ -173,6 +173,7 @@
     document.documentElement.lang = locale;
     document.title = text('运营总览 · 秀华餐厅','Обзор · Ресторан Сюхуа');
     for (const [el,zh] of staticLabels) el.textContent = text(zh,el.dataset.ru);
+    for (const el of document.querySelectorAll('[data-ru-placeholder]')) el.placeholder = text('搜索订单',el.dataset.ruPlaceholder);
     for (const [el,zh] of ariaLabels) el.setAttribute('aria-label', text(zh,el.dataset.ruAria));
     for (const button of document.querySelectorAll('[data-locale]')) button.setAttribute('aria-pressed',String(button.dataset.locale === locale));
     const date = document.getElementById('dashboardDate');

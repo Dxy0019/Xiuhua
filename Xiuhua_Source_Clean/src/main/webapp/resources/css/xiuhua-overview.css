@@ -56,3 +56,9 @@ tbody tr:last-child td{border-bottom:0}
 #dashboardError{color:#8a3525}
 @media(max-width:930px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.workspace{display:block}.sidebar{gap:10px;border-right:0;border-bottom:1px solid var(--line);padding:14px 18px}.navigation{display:flex;gap:2px;flex-wrap:wrap}.navigation a,.navigation summary{padding:6px 8px;font-size:13px}.account{margin-top:0}.overview{padding-top:16px}.metric{padding:13px;min-height:92px}.orders{padding:13px}}
+#moduleContent h1{margin:24px 0 20px}
+#moduleFrame{display:block;width:100%;min-height:360px;border:0}
+#moduleStatus{color:var(--muted)}
+#moduleContent [hidden]{display:none!important}
+.workspace-order-tools{display:flex;justify-content:flex-end;margin-bottom:12px}
+#adminOrderWorkspace .xho-payment-line{padding:10px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}

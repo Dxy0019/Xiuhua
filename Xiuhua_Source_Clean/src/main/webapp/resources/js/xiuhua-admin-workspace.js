@@ -46,6 +46,8 @@
     }
     status.textContent = document.documentElement.lang === 'ru' ? 'Загрузка…' : '正在加载…';
     status.hidden = false;
+    frame.classList.remove('menu-frame');
+    frame.style.height = '';
     frame.style.visibility = 'hidden';
     frame.src = url.href;
     overview.hidden = true;
@@ -104,9 +106,17 @@
       if (frame.style.height !== height + 'px') frame.style.height = height + 'px';
     }
     observer?.disconnect();
-    observer = new ResizeObserver(fit);
-    observer.observe(doc.body);
-    fit();
+    // A native dialog centers inside its own viewport. Keep the menu frame
+    // viewport-sized so its dialog never centers halfway down the dish list.
+    const menuFrame = !!doc.getElementById('menuAdminDialog');
+    frame.classList.toggle('menu-frame', menuFrame);
+    if (menuFrame) {
+      frame.style.height = '';
+    } else {
+      observer = new ResizeObserver(fit);
+      observer.observe(doc.body);
+      fit();
+    }
     status.hidden = true;
     frame.style.visibility = 'visible';
   });

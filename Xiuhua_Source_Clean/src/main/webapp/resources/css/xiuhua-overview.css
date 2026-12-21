@@ -62,3 +62,6 @@ tbody tr:last-child td{border-bottom:0}
 #moduleContent [hidden]{display:none!important}
 .workspace-order-tools{display:flex;justify-content:flex-end;margin-bottom:12px}
 #adminOrderWorkspace .xho-payment-line{padding:10px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+
+#moduleFrame.menu-frame{height:calc(100dvh - 174px);min-height:260px}
+@media(max-width:680px){#moduleFrame.menu-frame{height:calc(100dvh - 120px)}}

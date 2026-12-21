@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#f5f4ef">
   <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/xiuhua-orders-v11.css?v=11.0">
   <title>运营总览 · 秀华餐厅</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/xiuhua-overview.css?v=3">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/xiuhua-overview.css?v=4">
 </head>
 <body data-context="${pageContext.request.contextPath}/">
   <a class="skip" href="#mainContent" data-ru="К содержанию">跳至内容</a>
@@ -83,7 +83,7 @@
     </main>
   </div>
   <script src="${pageContext.request.contextPath}/resources/js/xiuhua-dashboard-v13.2.js?v=overview-2"></script>
-  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-workspace.js?v=2"></script>
+  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-workspace.js?v=3"></script>
   <script src="${pageContext.request.contextPath}/resources/js/xiuhua-orders-v13.2.js?v=workspace-1"></script>
 </body>
 </html>

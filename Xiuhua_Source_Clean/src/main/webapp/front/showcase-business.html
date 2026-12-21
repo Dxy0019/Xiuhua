@@ -818,6 +818,7 @@ html{scroll-padding-top:106px}
 @media(prefers-reduced-motion:reduce){#menu #categoryFilters button{transition:none}}
 </style>
 <link rel="stylesheet" href="./assets/showcase-business.css">
+<style>.dish-weight{font-size:.72em;font-weight:500;white-space:nowrap}</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию / 跳转到正文</a>
@@ -1014,6 +1015,7 @@ html{scroll-padding-top:106px}
 (async function(){
  'use strict';
  const $=id=>document.getElementById(id);
+ const menuWeights=new Map([["黄瓜拌腐竹",300],["红油耳丝",300],["凉拌木耳",300],["宫爆鸡丁",550],["辣子鸡",350],["小炒鸡",450],["大盘鸡",900],["蔬菜鸡片",450],["糖醋鸡柳",350],["鱼香肉丝",400],["木须肉",450],["咕咾肉",450],["锅包肉",450],["糖醋排骨",350],["回锅肉",400],["黑椒牛柳",450],["葱爆牛肉",350],["蚝油牛肉",350],["干锅牛肉",350],["干煸牛肉",300],["干煸肥肠",300],["毛血旺",1500],["土豆烧牛肉",400],["糖醋鱼块（苏达克）",650],["葱爆羊肉",500],["干锅香辣虾",600],["西芹大虾",300],["腰果三鲜",400],["韭菜炒鸡蛋",350],["红烧茄子",400],["鱼香茄子",350],["风味茄子",350],["干锅花菜",450],["干锅包菜",450],["家常豆腐",450],["麻婆豆腐",600],["西湖牛肉羹",350],["紫菜蛋花汤",350],["酸辣汤",350],["排骨汤",1700],["丸子汤",350],["蔬菜乌冬面",450],["鸡肉乌冬面",450],["猪肉乌冬面",450],["牛肉乌冬面",450],["蔬菜沙河粉",450],["鸡肉沙河粉",450],["猪肉沙河粉",450],["牛肉沙河粉",450],["蔬菜鸡蛋面",550],["鸡肉鸡蛋面",550],["葱油饼（1个）",50],["猪肉水饺（18个）",300],["牛肉水饺（18个）",300],["猪肉煎饺（18个）",300],["牛肉煎饺（18个）",300],["脆炸香蕉",450],["拔丝苹果",450],["拔丝香蕉",450]]);
  const labelsRequest = fetch(new URL('../menu-categories/labels',location.href),{cache:'no-store'})
    .then(response => response.ok ? response.json() : null)
    .then(result => result?.code === 0 ? result.data : {}).catch(() => ({}));
@@ -1027,7 +1029,9 @@ html{scroll-padding-top:106px}
    card.dataset.imageKeys=JSON.stringify(XiuhuaShowcase.imageKeys(item));
    card.querySelector('.dish-name').textContent=item.russianname||item.xiaochimingcheng;
    card.querySelector('.dish-photo').setAttribute('aria-label','Подробнее / 查看详情: '+(item.russianname||item.xiaochimingcheng));
-   card.querySelector('.dish-description').textContent=item.xiaochimingcheng+(item.portiontext?' · '+item.portiontext:'');
+   card.querySelector('.dish-description').textContent=item.xiaochimingcheng;
+   const grams=menuWeights.get(String(item.xiaochimingcheng||'').trim());
+   card.dataset.portion=String(item.portiontext||'').trim() || (grams ? grams+' г' : '');
    $('menuList').append(card);
    return card;
  });
@@ -1057,7 +1061,18 @@ html{scroll-padding-top:106px}
    const value=Number(raw);
    return Number.isFinite(value)&&value>0&&value<=Number.MAX_SAFE_INTEGER?rubleFormatter.format(value):'';
  }
- function renderPrice(card,node){const price=formatDishPrice(card);node.textContent=price;node.hidden=!price;}
+ function renderPrice(card,node){
+   const price=formatDishPrice(card);
+   const portion=card.dataset.portion?.trim();
+   node.textContent=price;
+   if(price && portion){
+     const weight=document.createElement('span');
+     weight.className='dish-weight';
+     weight.textContent=' · '+portion;
+     node.append(weight);
+   }
+   node.hidden=!price;
+ }
  cards.forEach(card=>renderPrice(card,card.querySelector('.dish-price')));
  const imageCache=new Map();
  function resolveImage(card){

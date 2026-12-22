@@ -857,6 +857,41 @@ html{scroll-padding-top:106px}
 #contacts .map-link:hover{background:#eae0d4}
 #contacts .map-link span{font-size:10px}
 </style>
+<style>
+@media(max-width:1050px){
+  #siteHeader .main-nav{
+    left:auto;right:10px;width:min(180px,calc(100% - 20px));
+    padding:6px 12px;border:1px solid var(--line);border-radius:10px;
+  }
+}
+@media(max-width:1050px){
+  #siteHeader .mobile-phones summary,#siteHeader .mobile-menu-toggle{
+    height:36px;border-radius:50%;transition:background-color .18s ease,box-shadow .18s ease;
+  }
+  #siteHeader .mobile-phones summary:active,#siteHeader .mobile-menu-toggle:active,
+  #siteHeader .mobile-phones[open] summary,#siteHeader .mobile-menu-toggle[aria-expanded=true]{
+    background:#eae4dc;box-shadow:0 2px 6px #29252212;
+  }
+  #siteHeader .main-nav>a>span,#siteHeader .main-nav>a>small{
+    font:400 16px/1.35 var(--serif);letter-spacing:0;
+  }
+  #siteHeader .main-nav>a>small{font-size:13px}
+}
+@media(max-width:1050px) and (hover:hover){
+  #siteHeader .mobile-phones summary:hover,#siteHeader .mobile-menu-toggle:hover{
+    background:#eae4dc;box-shadow:0 2px 6px #29252212;
+  }
+}
+@media(max-width:1050px) and (prefers-reduced-motion:no-preference){
+  #siteHeader .main-nav.open,#siteHeader .mobile-phones[open] .phone-list{
+    animation:header-panel-enter 240ms cubic-bezier(.2,.8,.25,1) both;
+  }
+}
+@keyframes header-panel-enter{
+  from{opacity:0;transform:translateY(-7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию / 跳转到正文</a>
@@ -1487,6 +1522,38 @@ html{scroll-padding-top:106px}
   else initV4();
 })();
 
+</script>
+<script>
+(() => {
+  const header = document.querySelector('#siteHeader');
+  const phones = header.querySelector('.mobile-phones');
+  const nav = header.querySelector('#mainNav');
+  const toggle = header.querySelector('.mobile-menu-toggle');
+  const closeNav = () => {
+    nav.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+
+  document.addEventListener('click', event => {
+    if (!phones.contains(event.target) || event.target.closest('.phone-list a')) {
+      phones.open = false;
+    }
+    if (!nav.contains(event.target) && !toggle.contains(event.target)) {
+      closeNav();
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (phones.open) {
+      phones.open = false;
+      phones.querySelector('summary').focus();
+    } else if (nav.classList.contains('open')) {
+      closeNav();
+      toggle.focus();
+    }
+  });
+})();
 </script>
 </body>
 </html>

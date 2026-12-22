@@ -3,7 +3,7 @@ project: "秀华餐厅 Xiuhua Restaurant"
 document: "WORK_LOG.md"
 software_version: "V14.0 OTP TEST + V13.2 TEST（源码混合基线；Maven 1.0-SNAPSHOT；实际生产版本待确认）"
 document_version: "2.0.0"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
 analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A1 独立检查"
@@ -14,6 +14,15 @@ analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A
 ## 日志维护规则
 
 - 每次更新本文件时，先核对项目当地日期，再同步更新页首 `last_updated` 和新增记录的日期标题。补录历史工作时，标题使用实际发生日期，`last_updated` 使用本次编辑日期。提交前检查这两处日期，并把最新记录放在正文前面。
+
+## 2026-12-22 — 正式菜单恢复菜品照片并保留重量
+
+- 使用本机原图为 61 道菜中的 55 道重新关联照片，按卡片和详情尺寸生成 WebP。已在正式站浏览器抽查乌冬面和沙河粉，照片已加载，重量仍紧跟价格。
+- 原因：发布重量的提交沿用了 GitHub 上的旧图片关联。本机已有的部分照片和关联没有进入 GitHub 发布包，页面因此显示占位框。
+- 首次恢复发布被服务器拒绝，因为归档不接受 assets/xh-webp 目录。将图片移至发布流程支持的 public/assets/site-images 后，提交 f4a0ee8 发布成功。
+- 未找到可确认对应的原图：干煸牛肉、糖醋鱼块（苏达克）、干锅香辣虾、红烧茄子、鱼香茄子、脆炸香蕉。
+
+- 发布规则：每次修改秀华公开菜单或发布正式站，都必须以 GitHub main 最新版 public/index.html 的菜品图片关联及 public/assets/site-images/dish-*.webp 为准。旧版页面和本地发布包只能提供要合并的业务改动。由于本地发布包不包含照片，打包时必须保留 GitHub 上的最新版图片关联与对应文件。发布前检查图片路径和文件是否一一对应，发布后在正式站打开菜品卡片验收。
 
 ## 2026-12-21 — 菜品分类支持俄文名称
 

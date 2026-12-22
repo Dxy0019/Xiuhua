@@ -3,13 +3,18 @@ project: "秀华餐厅 Xiuhua Restaurant"
 document: "SERVER_CONFIG.md"
 software_version: "V14.0 OTP TEST + V13.2 TEST（源码混合基线；Maven 1.0-SNAPSHOT；实际生产版本待确认）"
 document_version: "2.0.0"
-last_updated: "2026-12-11"
+last_updated: "2026-12-22"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
 analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A1 独立检查"
 ---
 
 # 服务器部署配置及运维交接
+
+## 正式菜单图片发布规则
+
+每次修改秀华公开菜单或发布正式站，都必须以 GitHub main 最新版 public/index.html 的菜品图片关联及 public/assets/site-images/dish-*.webp 为准。旧版页面和本地发布包只能提供要合并的业务改动。由于本地发布包不包含照片，打包时必须保留 GitHub 上的最新版图片关联与对应文件。发布前检查图片路径和文件是否一一对应，发布后在正式站打开菜品卡片验收。
+
 
 ## 1. 分清仓库配置与生产实况
 

@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var workspace = document.getElementById('adminOrderWorkspace');
-  var ctx = window.XIUHUA_ORDERS_CONTEXT || document.body.dataset.context || '/jspmh50w9/';
+  var ctx = window.XIUHUA_ORDERS_CONTEXT || document.body.dataset.context || '/xiuhua/';
+  var dishNames={};
   function label(zh, ru) { return !workspace ? zh+' / '+ru : document.documentElement.lang === 'ru' ? ru : zh; }
   function bilingual(value) {
     var parts = value.split(' / ');
@@ -86,13 +87,13 @@
     var main=el('div','xho-card-main'),items=el('div','xho-items');
     g.items.forEach(function (it) {
       var line=el('div','xho-item');
-      line.appendChild(el('span','xho-item-name',it.goodname||label('菜品','Блюдо')));
+      line.appendChild(el('span','xho-item-name',(workspace && dishNames[it.goodid]?.[XHLocale.lang])||it.goodname||label('菜品','Блюдо')));
       line.appendChild(el('span','xho-quantity','× '+String(it.buynumber||1)));
       line.appendChild(el('span','xho-item-price',formatMoney(it.total != null? it.total: Number(it.price||0)*Number(it.buynumber||1))));
       items.appendChild(line);
     });
     main.appendChild(items);
-    var address=el('div','xho-address');address.appendChild(el('h3','', label('配送及联系人','Доставка и контакт')));address.appendChild(el('p','',g.address||'—'));main.appendChild(address);
+    var address=el('div','xho-address');address.appendChild(el('h3','', label('配送及联系人','Доставка и контакт')));address.appendChild(el('p','',workspace?XHLocale.orderAddress(g.address):g.address||'—'));main.appendChild(address);
     article.appendChild(main);
     var foot=el('div','xho-card-foot'),total=el('div','xho-total');total.appendChild(el('span','', label('菜品合计','Сумма')));total.appendChild(el('strong','',formatMoney(g.total)));foot.appendChild(total);
     var actions=el('div','xho-actions');
@@ -128,10 +129,11 @@
       if(currentGeneration!==generation)return;
       var data=res.data||{};page=Number(data.currPage||page);
       rows=Array.isArray(data.list)?data.list:[];
+      if(workspace && rows.length)XHLocale.dishNames().then(names=>{dishNames=names;if(!busy)render();});
       total=Number(data.total||0);
       totalPage=Math.max(1,Number(data.totalPage||Math.ceil(total/size)||1));
       busy=false;render();
-    }).catch(function (err){if(currentGeneration!==generation)return;busy=false;listEl.textContent='';listEl.appendChild(el('div','xho-empty',label('订单读取失败','Ошибка загрузки')));msg(err.message,true);updatePageInfo([]);});
+    }).catch(function (err){if(currentGeneration!==generation)return;busy=false;listEl.textContent='';listEl.appendChild(el('div','xho-empty',label('订单读取失败','Ошибка загрузки')));msg(workspace?XHLocale.message(err.message):err.message,true);updatePageInfo([]);});
   }
   function transition(g, action) {
     if(busy)return;

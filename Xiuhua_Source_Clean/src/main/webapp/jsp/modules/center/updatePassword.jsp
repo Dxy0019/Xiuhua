@@ -4,26 +4,16 @@
 <html lang="zh-cn">
 
 <head>
-<%@ include file="../../static/head.jsp"%>
-<link
-	href="http://www.bootcss.com/p/bootstrap-datetimepicker/bootstrap-datetimepicker/css/datetimepicker.css"
-	rel="stylesheet">
-<script type="text/javascript" charset="utf-8">
-	window.UEDITOR_HOME_URL = "${pageContext.request.contextPath}/resources/ueditor/"; //UEDITOR_HOME_URL、config、all这三个顺序不能改变
-</script>
-<script type="text/javascript" charset="utf-8"
-	src="${pageContext.request.contextPath}/resources/ueditor/ueditor.config.js"></script>
-<script type="text/javascript" charset="utf-8"
-	src="${pageContext.request.contextPath}/resources/ueditor/ueditor.all.min.js"></script>
-<script type="text/javascript" charset="utf-8"
-	src="${pageContext.request.contextPath}/resources/ueditor/lang/zh-cn/zh-cn.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../front/assets/locale.js?v=1"></script>
+<link rel="stylesheet" href="../../../resources/css/xiuhua-admin-form.css?v=21">
 </head>
 <style>
 .error {
 	color: red;
 }
 </style>
-<body>
+<body data-static-copy>
 	<!-- Pre Loader -->
 	<div class="loading">
 		<div class="spinner">
@@ -90,17 +80,17 @@
 								<div class="form-row">
 									<input id="updateId" name="id" type="hidden">
 									<div class="form-group col-md-6">
-										<label>原密码</label> <input id="oldPassword" name="oldPassword"
+										<label for="oldPassword">原密码</label> <input type="password" autocomplete="current-password" id="oldPassword" name="oldPassword"
 											class="form-control" placeholder="原密码">
 									</div>
 
 									<div class="form-group col-md-6">
-										<label>新密码</label> <input id="newPassword" name="newPassword"
+										<label for="newPassword">新密码</label> <input type="password" autocomplete="new-password" id="newPassword" name="newPassword"
 											class="form-control" placeholder="新密码">
 									</div>
 
 									<div class="form-group col-md-6">
-										<label>确认密码</label> <input id="confirmPassword"
+										<label for="confirmPassword">确认密码</label> <input type="password" autocomplete="new-password" id="confirmPassword"
 											name="confirmPassword" class="form-control"
 											placeholder="确认密码">
 									</div>
@@ -171,14 +161,14 @@
 					},(res)=>{
 						if(res.code == 0){
 							window.location.href = '../../login.jsp';
-							alert('修改成功，请重新登陆');
+							alert(XHLocale.t('修改成功，请重新登陆','Изменения сохранены. Войдите снова.'));
 						}						
 					});
 				}else{
-					alert('原密码输入错误')
+					alert(XHLocale.t('原密码输入错误','Неверный пароль'))
 				}
 			} else {
-				alert("表单未填完整或有错误");
+				alert(XHLocale.t('表单未填完整或有错误','Проверьте поля формы'));
 			}
 		}
 
@@ -199,14 +189,14 @@
 				},
 				messages : {
 					oldPassword : {
-						required : "原密码不能为空",
+						required : XHLocale.t('原密码不能为空','Введите текущий пароль'),
 					},
 					newPassword : {
-						required : "新密码不能为空",
+						required : XHLocale.t('新密码不能为空','Введите новый пароль'),
 					},
 					confirmPassword : {
-						required : "确认密码不能为空",
-						equalTo: "两次密码输入不一致",
+						required : XHLocale.t('确认密码不能为空','Повторите пароль'),
+						equalTo: XHLocale.t('两次密码输入不一致','Пароли не совпадают'),
 					},
 				}
 			}).form();
@@ -242,6 +232,6 @@
 	<%@ include file="../../static/logout.jsp"%>
 		
 	</script>
-</body>
+<script src="../../../front/assets/static-copy.js?v=1"></script></body>
 
 </html>

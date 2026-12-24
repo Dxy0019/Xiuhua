@@ -43,7 +43,7 @@
   function validPhone(phone) { return /^(?:7|8)\d{10}$/.test(String(phone || '').replace(/\D/g, '')); }
   function validateAddress(form) {
     if (!form.name || !form.name.trim()) return '请填写收货人姓名 / Укажите имя получателя';
-    if (!validPhone(form.phone)) return '请输入有效的俄罗斯手机号，例如 +7 999 123-45-67';
+    if (!validPhone(form.phone)) return '请输入有效的俄罗斯手机号 / Укажите номер в формате +7 999 123-45-67';
     if (!form.street || !form.street.trim()) return '请填写街道和门牌号 / Укажите улицу и дом';
     if (form.name.length > 80) return '姓名太长 / Слишком длинное имя';
     return '';
@@ -69,81 +69,84 @@
     } catch (e) { return []; }
   }
   var initialItems = getCart();
-  var returnOrder = params.get('paymentReturn')==='1' ? params.get('orderId') : null;
+  var returnOrder = params.get('submitted');
   function validOrder(id) { return /^XH[0-9a-f]{32}01$/i.test(String(id || '')); }
-  function paymentLabel(state) {
-    var labels={succeeded:'模拟支付成功 / Тестовая оплата успешна',pending:'支付未完成 / Ожидание оплаты',canceled:'支付已取消，可以重试 / Платёж отменён',creating:'正在创建付款 / Создание платежа',waiting_for_capture:'等待确认 / Ожидание подтверждения',not_started:'尚未创建付款 / Платёж не создан'};
-    return labels[state] || '支付状态未知，请重新查询 / Неизвестный статус';
-  }
   new Vue({
     el:'#app',
     data:function () {
-      return {mode:'delivery',addresses:[],selectedAddressId:null,showAddressForm:false,editingId:null,
+      return {mode:'delivery',addresses:[],selectedAddressId:null,noIntercom:false,hasIntercom:false,addressError:'',mapUrl:'',originalAddress:'',deliveryContact:{name:'',phone:''},editingId:null,
         addressForm:freshAddress(),pickup:{name:'',phone:''},items:initialItems,
         loadingAddresses:true,loadingPrices:true,priceReady:false,savingAddress:false,submitting:false,error:'',success:null,
-        requestId:newId(),paymentReturn:validOrder(returnOrder),paymentBusy:false,
-        paymentState:'not_started',paymentMessage:'',paymentError:''};
+        requestId:newId(),lang:XHLocale.lang};
     },
     computed:{
-      validPaymentOrder:function () { return this.success && validOrder(this.success.orderId); },
+      delivery:function () {return this.mode==='delivery';},
+      saved:function () {return !!(this.delivery && this.selectedAddress);},
+      contact:function () {return this.delivery ? (this.saved ? this.selectedAddress : this.deliveryContact) : this.pickup;},
       selectedAddress:function () {
         var id = this.selectedAddressId;
         return this.addresses.find(function (a) { return a.id === id; }) || null;
       },
-      totalCount:function () { return this.items.reduce(function (n,i) { return n + Number(i.buynumber); }, 0); },
       subtotal:function () { return Math.round(this.items.reduce(function (n,i) { return n + Number(i.price)*Number(i.buynumber); }, 0)*100)/100; }
     },
     methods:{
-      refreshTestPayment:async function () {
-        if (this.paymentBusy || !this.validPaymentOrder) return;
-        this.paymentBusy=true;this.paymentMessage='正在查询支付状态 / Проверка оплаты…';
-        try {
-          var result=await api('payments/yookassa/status?orderId='+encodeURIComponent(this.success.orderId));
-          this.paymentState=result.status;this.paymentMessage=paymentLabel(result.status);
-        } catch(e) {this.paymentMessage=e.message || '支付查询失败 / Ошибка проверки';}
-        finally {this.paymentBusy=false;}
-      },
-      startTestPayment:async function () {
-        if (this.paymentBusy || !this.validPaymentOrder || this.paymentState==='succeeded') return;
-        if (!localStorage.getItem('Token') || localStorage.getItem('Token')==='null') {this.paymentMessage='请先登录顾客账号 / Авторизуйтесь';return;}
-        this.paymentBusy=true;this.paymentMessage='正在跳转测试支付，请稍候 / Переход к тестовой оплате…';
-        try {
-          var result=await post('payments/yookassa/create',{orderId:this.success.orderId});
-          this.paymentState=result.status;
-          if (result.status==='succeeded') {this.paymentMessage=paymentLabel(result.status);return;}
-          if (!result.confirmationUrl || !/^https:\/\//i.test(result.confirmationUrl)) throw new Error('支付平台没有返回有效付款链接 / Нет ссылки на оплату');
-          window.location.assign(result.confirmationUrl);
-        } catch(e) {this.paymentMessage=(e.message || '创建支付失败 / Ошибка оплаты')+' — 订单已保存，请点击付款按钮重试 / Заказ сохранён, повторите оплату';}
-        finally {this.paymentBusy=false;}
+      displayAddress:function(value){return XHLocale.address(value);},
+      setTitle:function(){document.title=this.t('确认订单 · 秀华餐厅','Оформление заказа · Ресторан Сюхуа');},
+      message:function(value){return XHLocale.message(value);},
+      t:function (zh,ru) {return this.lang==='zh'?zh:ru;},
+      toggleLanguage:function () {
+        this.lang=this.lang==='zh'?'ru':'zh';
+        document.documentElement.lang=this.t("zh-CN","ru");
+        XHLocale.save(this.lang);
+        this.setTitle();
       },
       money:function (n) {
         var value = Number(n);
-        return Number.isFinite(value) ? value.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽' : '—';
-      },
-      photo:function (item) {
-        return window.XiuhuaImages ? (window.XiuhuaImages.resolve(item.picture,root) || window.XiuhuaImages.fallback(root)) : '';
-      },
-      photoError:function (event) {
-        var fallback = window.XiuhuaImages && window.XiuhuaImages.fallback(root);
-        if (fallback && event.target.src !== fallback) event.target.src = fallback;
-        else {event.target.onerror=null;event.target.style.visibility='hidden';}
+        return Number.isFinite(value) ? value.toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2})+' ₽' : '—';
       },
       fail:function (message) {this.error=message;window.scrollTo({top:0,behavior:'smooth'});},
-      chooseAddress:function (address) {this.selectedAddressId=address.id;this.showAddressForm=false;this.editingId=null;this.error='';},
-      startNew:function () {
-        this.addressForm=freshAddress();
-        this.addressForm.name=this.pickup.name;
-        this.addressForm.phone=this.pickup.phone;
-        this.addressForm.isDefault=this.addresses.length===0;
-        this.editingId=null;this.showAddressForm=true;this.error='';
+      openAddress:function () {
+        this.error='';
+        this.switchAddress(this.selectedAddressId);
+        this.$refs.addressDialog.showModal();
+        this.$refs.addressDialog.scrollTop=0;
+        this.$refs.addressDialog.querySelector('form').scrollTop=0;
       },
-      editAddress:function (address) {
-        this.editingId=address.id;
-        this.addressForm={name:address.name,phone:address.phone,street:address.address,
-          apartment:'',floor:'',entrance:'',intercom:'',note:'',isDefault:address.isdefault==='是'};
-        this.showAddressForm=true;this.error='';
+      closeAddress:function () {
+        if(this.savingAddress)return;
+        this.$refs.addressDialog.close();
+        this.mapUrl='';
       },
-      cancelAddressForm:function () {this.showAddressForm=false;this.editingId=null;this.error='';},
+      cancelDialog:function (event) {
+        event.preventDefault();
+        this.closeAddress();
+      },
+      showStreet:function () {
+        if(this.addressForm.street) this.mapUrl='https://yandex.ru/map-widget/v1/?z=16&text='+encodeURIComponent('Санкт-Петербург, '+this.addressForm.street.replace(/^Санкт-Петербург,?\s*/i,''));
+      },
+      switchAddress:function (id) {
+        var address=this.addresses.find(a=>String(a.id)===String(id));
+        var form=freshAddress();
+        var contact=address || this.selectedAddress || this.deliveryContact;
+        form.name=contact.name || '';
+        form.phone=contact.phone || '';
+        form.isDefault=address ? address.isdefault==='是' : !this.addresses.length;
+        if(address) {
+          var parts=address.address.split(', Комментарий: ');
+          form.note=parts.slice(1).join(', Комментарий: ');
+          var fields={'кв.':'apartment','этаж':'floor','подъезд':'entrance','домофон':'intercom'};
+          form.street=parts[0].replace(/, (кв\.|этаж|подъезд|домофон) ([^,]+)/g,function (_,key,value) {
+            form[fields[key]]=value;
+            return '';
+          });
+        }
+        this.addressForm=form;
+        this.hasIntercom=!!form.intercom;
+        this.originalAddress=JSON.stringify(form);
+        this.editingId=address ? address.id : null;
+        this.addressError='';
+        this.mapUrl='https://yandex.ru/map-widget/v1/?ll=30.3159%2C59.9391&z=11';
+      },
       loadAddresses:async function () {
         this.loadingAddresses=true;
         try {
@@ -158,41 +161,52 @@
           this.addresses=all;
           var selected=all.find(function (a) {return a.isdefault==='是';}) || all[0];
           if (selected) this.selectedAddressId=selected.id;
-          else this.startNew();
+          else this.selectedAddressId=null;
         } catch (e) {
           this.error='无法加载收货地址，请确认已登录 / Не удалось загрузить адреса';
           console.error('Address list error',e);
-          this.showAddressForm=true;
+
         } finally {this.loadingAddresses=false;}
       },
-      saveAddress:async function () {
-        if (this.savingAddress) return false;
-        var issue=validateAddress(this.addressForm);
-        if (issue) {this.fail(issue);return false;}
-        var combined=combinedAddress(this.addressForm);
-        if (combined.length>200) {this.fail('地址超过200字，请缩短备注 / Адрес слишком длинный');return false;}
-        this.savingAddress=true;this.error='';
+      confirmAddress:async function () {
+        if(this.savingAddress)return;
+        var form=Object.assign({},this.addressForm);
+        if(!this.hasIntercom)form.intercom='';
+        var issue=validateAddress(form);
+        var combined=combinedAddress(form);
+        if(issue || combined.length>200) {
+          this.addressError=issue || this.t('地址过长，请缩短备注','Адрес слишком длинный');
+          return;
+        }
+        this.savingAddress=true;
         try {
-          var payload={name:this.addressForm.name.trim(),phone:this.addressForm.phone.trim(),address:combined,
-            isdefault:this.addressForm.isDefault?'是':'否'};
-          if (this.editingId) payload.id=this.editingId;
-          var result=await post(this.editingId?'address/update':'address/add',payload);
-          var savedId=this.editingId || (result && result.id);
-          await this.loadAddresses();
-          var match=this.addresses.find(function (a) {return String(a.id)===String(savedId);});
-          if (match) this.chooseAddress(match);
-          else if (this.addresses.length) this.chooseAddress(this.addresses[this.addresses.length-1]);
-          return true;
-        } catch (e) {this.fail(e.message || '保存地址失败 / Ошибка сохранения');return false;}
+          var id=this.editingId;
+          if(!id || JSON.stringify(form)!==this.originalAddress) {
+            var payload={name:form.name,phone:form.phone,address:combined,isdefault:form.isDefault?'是':'否'};
+            if(id)payload.id=id;
+            var result=await post(id?'address/update':'address/add',payload);
+            if(!id)id=result.id;
+            if(!id)throw new Error(this.t('地址保存失败','Адрес не сохранён'));
+            if(form.isDefault)this.addresses.forEach(a=>a.isdefault='否');
+            var index=this.addresses.findIndex(a=>a.id===id);
+            this.addresses.splice(index<0?this.addresses.length:index,index<0?0:1,Object.assign({id:id},payload));
+          }
+          this.selectedAddressId=id;
+          if(!this.pickup.name && !this.pickup.phone)this.pickup={name:form.name,phone:form.phone};
+        } catch(e) {this.addressError=e.message;return;}
         finally {this.savingAddress=false;}
+        this.closeAddress();
       },
-      removeAddress:async function (address) {
-        if (!window.confirm('确认删除此地址？ / Удалить этот адрес?')) return;
+      removeAddress:async function () {
+        if(this.savingAddress || !this.editingId || !window.confirm(this.t('确认删除此地址？','Удалить этот адрес?')))return;
+        this.savingAddress=true;
         try {
-          await post('address/delete',[address.id]);
-          this.selectedAddressId=null;
-          await this.loadAddresses();
-        } catch (e) {this.fail(e.message || '删除失败 / Ошибка удаления');}
+          await post('address/delete',[this.editingId]);
+          this.addresses=this.addresses.filter(a=>a.id!==this.editingId);
+          if(this.selectedAddressId===this.editingId)this.selectedAddressId=null;
+          this.switchAddress(this.selectedAddressId);
+        } catch(e) {this.addressError=e.message;}
+        finally {this.savingAddress=false;}
       },
       loadPrices:async function () {
         this.loadingPrices=true;this.priceReady=false;
@@ -205,24 +219,20 @@
               throw new Error('菜品已下架，请返回购物车 / Блюдо недоступно');
             this.$set(item,'price',Number(dish.price));
             if (dish.xiaochimingcheng) this.$set(item,'goodname',dish.xiaochimingcheng);
-            if (dish.meishitupian) this.$set(item,'picture',dish.meishitupian);
+            this.$set(item,'ruName',dish.russianname || '');
           }
           this.priceReady=true;
-        } catch (e) {this.error=e.message || '获取最新价格失败，请刷新页面';}
+        } catch (e) {this.error=e.message || '获取最新价格失败，请刷新页面 / Не удалось обновить цены. Обновите страницу.';}
         finally {this.loadingPrices=false;}
       },
       submitOrder:async function () {
-        if (this.submitting || this.loadingPrices || !this.items.length) return;
+        if (this.submitting || this.loadingPrices || !this.priceReady || !this.items.length) return;
         if (!localStorage.getItem('Token')) {this.fail('请先登录 / Войдите в аккаунт');return;}
         this.error='';
         this.submitting=true;
         try {
           if (this.mode==='delivery') {
-            if (this.showAddressForm) {
-              var saved=await this.saveAddress();
-              if (!saved) return;
-            }
-            if (!this.selectedAddressId) {this.fail('请选择收货地址 / Выберите адрес');return;}
+            if (!this.selectedAddressId) {this.openAddress();return;}
           } else {
             if (!this.pickup.name.trim() || !validPhone(this.pickup.phone)) {
               this.fail('请填写姓名和有效的俄罗斯手机号 / Укажите имя и телефон +7');return;
@@ -230,24 +240,22 @@
           }
           var payload={requestId:this.requestId,mode:this.mode,
             addressId:this.mode==='delivery'?this.selectedAddressId:null,
+            noIntercom:this.delivery && this.noIntercom,
             name:this.mode==='pickup'?this.pickup.name.trim():null,
             phone:this.mode==='pickup'?this.pickup.phone.trim():null,
             items:this.items.map(function (i) {return {tablename:i.tablename,goodid:i.goodid,
               buynumber:i.buynumber,cartId:i.id || null};})};
           var result=await post('checkout/submit',payload);
           this.success=result;
-          this.paymentState='not_started';
-          this.paymentMessage='';
           if (validOrder(result.orderId)) {
-            // Preserve the submitted order on refresh; status endpoint verifies customer ownership.
+            sessionStorage.setItem('xh-last-order',result.orderId);
             var resume=new URL(window.location.href);
-            resume.searchParams.set('paymentReturn','1');resume.searchParams.set('orderId',result.orderId);
+            resume.searchParams.set('submitted',result.orderId);
             window.history.replaceState(null,'',resume.toString());
-          } else this.paymentMessage='订单编号无效，请联系餐厅 / Некорректный номер заказа';
+          }
           localStorage.removeItem('orderGoods');
           localStorage.setItem('xiuhua_cart_refresh',String(Date.now()));
           window.scrollTo({top:0,behavior:'smooth'});
-          if (validOrder(result.orderId)) await this.startTestPayment();
         } catch (e) {
           this.fail(e.message || '提交订单失败，请重试 / Не удалось оформить заказ');
           console.error('Checkout failed',e);
@@ -255,10 +263,11 @@
       }
     },
     mounted:function () {
+      this.setTitle();
       var self=this;
-      if (this.paymentReturn) {
+      document.documentElement.lang=this.t("zh-CN","ru");
+      if (validOrder(returnOrder) && sessionStorage.getItem('xh-last-order')===returnOrder) {
         this.success={orderId:returnOrder};
-        this.refreshTestPayment();
         return;
       }
       if (!localStorage.getItem('Token')) this.error='请先登录 / Войдите в аккаунт';

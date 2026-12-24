@@ -1,7 +1,7 @@
 /* XIUHUA V11: staff-only queue. UI only; API performs authorization and transitions. */
 (function () {
   'use strict';
-  var ctx = window.XIUHUA_ORDERS_CONTEXT || '/jspmh50w9/';
+  var ctx = window.XIUHUA_ORDERS_CONTEXT || '/xiuhua/';
   var listEl = document.getElementById('xho-list');
   if (!listEl) return;
   var noticeEl = document.getElementById('xho-note');

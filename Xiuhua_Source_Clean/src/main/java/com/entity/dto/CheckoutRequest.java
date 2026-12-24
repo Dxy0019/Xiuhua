@@ -9,6 +9,9 @@ public class CheckoutRequest {
     private Long addressId;
     private String name;
     private String phone;
+    private boolean noIntercom;
+    public boolean isNoIntercom() { return noIntercom; }
+    public void setNoIntercom(boolean value) { this.noIntercom = value; }
     private List<Line> items;
 
     public String getRequestId() { return requestId; }

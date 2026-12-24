@@ -3,20 +3,21 @@
   'use strict';
   const body = document.getElementById('recentOrders');
   if (!body) return;
-  const prefix = document.body.dataset.context || '/jspmh50w9/';
+  const prefix = document.body.dataset.context || '/xiuhua/';
   const token = sessionStorage.getItem('token');
   if (!token || token === 'null' || sessionStorage.getItem('accountTableName') !== 'users') {
     location.replace(prefix + 'jsp/login.jsp');
     return;
   }
 
-  const storedLocale = localStorage.getItem('xiuhua-admin-locale');
+  const storedLocale = XHLocale.lang;
   let locale = storedLocale === 'ru' ? 'ru' : 'zh-CN';
   const text = (zh, ru) => locale === 'ru' ? ru : zh;
   const error = document.getElementById('dashboardError');
   const metrics = new Map();
   const transitions = new Set();
   let orders = null;
+  let dishNames={};
   let ordersFailed = false;
   const staticLabels = [...document.querySelectorAll('[data-ru]')].map(el => [el, el.textContent.trim()]);
   const ariaLabels = [...document.querySelectorAll('[data-ru-aria]')].map(el => [el, el.getAttribute('aria-label')]);
@@ -130,7 +131,7 @@
       link.href = ordersUrl + '?focus=' + encodeURIComponent(orderId);
       link.textContent = group.key;
       cell(row,'','xiuhua-order-number').append(link);
-      cell(row,group.lines.map(line => line.goodname || text('菜品','Блюдо')).join(text('、',', ')));
+      cell(row,group.lines.map(line => dishNames[line.goodid]?.[XHLocale.lang] || line.goodname || text('菜品','Блюдо')).join(text('、',', ')));
       cell(row,money.format(group.total));
       const state = group.first.status;
       const mixed = group.lines.some(line => line.status !== state || line.paymentStatus !== group.first.paymentStatus);
@@ -164,6 +165,7 @@
     try {
       const result = await request(orderPage + '?page=1&limit=6');
       orders = group(Array.isArray(result.data?.list) ? result.data.list : []);
+      if(orders.length)XHLocale.dishNames().then(names=>{dishNames=names;renderOrders();});
       ordersFailed = false;
     } catch { orders = null; ordersFailed = true; reportError(); }
     renderOrders();
@@ -191,7 +193,7 @@
   for (const button of document.querySelectorAll('[data-locale]')) {
     button.addEventListener('click',() => {
       locale = button.dataset.locale;
-      localStorage.setItem('xiuhua-admin-locale',locale);
+      XHLocale.save(locale);
       renderLocale();
     });
   }

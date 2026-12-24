@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var appRoot = new URL('../../../', window.location.href);
+  var appRoot = new URL('../', window.location.href);
   var API = function (path, options) {
     var opts = options || {};
     opts.headers = Object.assign({'Accept':'application/json'}, opts.headers || {});
@@ -21,12 +21,13 @@
   var post = function (path, data) {
     return API(path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   };
-  new Vue({
-    el:'#app',
+  var drawer = new Vue({
+    el:'#cartDrawerApp',
     data: function () {
-      return {dataList:[],loading:true,error:'',loginRequired:false,notice:'',busy:{},photoAttempted:{}};
+      return {lang:XHLocale.lang,dataList:[],loaded:false,loading:true,error:'',loginRequired:false,notice:'',busy:{},photoAttempted:{}};
     },
     computed: {
+      isWorking:function(){return this.loading || this.hasBusy;},
       totalCount: function () {
         return this.dataList.reduce(function (n, item) { return n + (Number(item.buynumber) || 0); }, 0);
       },
@@ -41,10 +42,29 @@
       }
     },
     methods: {
+      t:function(zh,ru){return this.lang==='zh'?zh:ru;},
+      close:function(){closeDrawer();},
+      clear:async function(){
+        if(this.isWorking||!this.dataList.length||!confirm(this.t('清空购物车？','Очистить корзину?')))return;
+        this.$set(this.busy,'clear',true);
+        this.notice='';
+        try{await post('cart/delete',this.dataList.map(item=>item.id));await this.loadCart();await this.changed();}
+        catch(e){this.notice=this.t('清空失败，请重试','Не удалось очистить корзину');}
+        finally{this.$delete(this.busy,'clear');}
+      },
+      changed:async function(){
+        try{localStorage.setItem('xiuhua_cart_refresh',String(Date.now()));}catch(e){console.warn('Cart notification unavailable');}
+        var refresh=window.XiuhuaShowcase && window.XiuhuaShowcase.refreshCart;
+        if(typeof refresh==='function'){
+          try{await Promise.resolve(refresh()).catch(function(){console.warn('Menu cart refresh unavailable');});}
+          catch(e){console.warn('Menu cart refresh unavailable');}
+        }
+      },
       formatMoney: function (amount) {
         var n = Number(amount);
         return Number.isFinite(n) ? n.toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₽' : '—';
       },
+      itemName:function(item){var card=document.querySelector('[data-id="'+item.goodid+'"]');return card?.querySelector('.dish-name')?.textContent||item.goodname;},
       photo: function (item) {
         return window.XiuhuaImages.resolve(item.picture, appRoot);
       },
@@ -79,9 +99,10 @@
         var userId = localStorage.getItem('userid');
         var token = localStorage.getItem('Token');
         if (!userId || !token || token === 'null') {
+          this.dataList=[];this.loaded=false;
           this.loading = false;
           this.loginRequired = true;
-          this.error = '请先登录后查看购物车。 / Войдите, чтобы открыть корзину.';
+          this.error = XHLocale.t('请先登录后查看购物车。','Войдите, чтобы открыть корзину.');
           return;
         }
         this.loading = true; this.error = ''; this.loginRequired = false;
@@ -100,18 +121,20 @@
             item.buynumber = Math.max(1, Number(item.buynumber) || 1);
             return item;
           });
+          this.loaded=true;
           var self = this;
           this.dataList.forEach(function (item) {
             if (!self.photo(item)) self.fillMissingPhoto(item);
           });
         } catch (e) {
-          this.error = '购物车加载失败，请重试。 / Не удалось загрузить корзину.';
+          this.error = XHLocale.t('购物车加载失败，请重试。','Не удалось загрузить корзину.');
           console.error('Cart load failed', e);
         } finally { this.loading = false; }
       },
       change: async function (item, diff) {
         var id = String(item.id);
-        if (this.busy[id]) return;
+        if (this.isWorking) return;
+        this.notice='';
         var next = Number(item.buynumber) + diff;
         if (next <= 0) { await this.remove(item); return; }
         this.$set(this.busy, id, true);
@@ -121,44 +144,68 @@
             var dish = info.data || {};
             if ((Number(dish.onelimittimes) > 0 && next > Number(dish.onelimittimes)) ||
                 (Number(dish.alllimittimes) > 0 && next > Number(dish.alllimittimes))) {
-              this.inform('已达到购买数量限制。 / Достигнут лимит заказа.');
+              this.inform(XHLocale.t('已达到购买数量限制。','Достигнут лимит заказа.'));
               return;
             }
           }
           await post('cart/update', Object.assign({}, item, {buynumber:next}));
-          this.$set(item, 'buynumber', next);
-          localStorage.setItem('xiuhua_cart_refresh', String(Date.now()));
-          this.inform('数量已更新 / Количество обновлено');
+          await this.loadCart();
+          await this.changed();
+          this.notice='';
         } catch (e) {
-          this.inform('修改数量失败，请重试。 / Не удалось изменить количество.');
+          this.inform(XHLocale.t('修改数量失败，请重试。','Не удалось изменить количество.'));
           console.error('Quantity update failed', e);
         } finally { this.$delete(this.busy, id); }
       },
       remove: async function (item) {
         var id = String(item.id);
-        if (this.busy[id]) return;
+        if (this.isWorking) return;
+        this.notice='';
         this.$set(this.busy, id, true);
         try {
           await post('cart/delete', [item.id]);
-          this.dataList = this.dataList.filter(function (entry) { return String(entry.id) !== id; });
-          localStorage.setItem('xiuhua_cart_refresh', String(Date.now()));
-          this.inform('菜品已移除 / Блюдо удалено');
+          await this.loadCart();
+          await this.changed();
         } catch (e) {
-          this.inform('删除失败，请重试。 / Не удалось удалить блюдо.');
+          this.inform(XHLocale.t('删除失败，请重试。','Не удалось удалить блюдо.'));
           console.error('Cart delete failed', e);
         } finally { this.$delete(this.busy, id); }
       },
       checkout: function () {
         if (!this.dataList.length || this.hasBusy || this.loading) return;
         localStorage.setItem('orderGoods', JSON.stringify(this.dataList));
-        window.location.href = '../order/confirm.jsp';
+        window.location.href = './pages/order/confirm.jsp';
       }
     },
     mounted: function () {
-      this.loadCart();
       var self = this;
+      window.addEventListener('xiuhua:cart-loaded',function(e){if(!self.isWorking){self.dataList=e.detail;self.loaded=true;}});
       window.addEventListener('pageshow', function (e) { if (e.persisted) self.loadCart(); });
-      window.addEventListener('storage', function (e) { if (e.key === 'xiuhua_cart_refresh') self.loadCart(); });
+      window.addEventListener('storage', function (e) { if (e.key === 'xiuhua_cart_refresh' && !self.isWorking) self.loadCart(); });
     }
   });
+  var dialog=document.getElementById('cartDrawer'), opener=null, closeTimer;
+  function openDrawer(){
+    if(window.XiuhuaAdminMenuMode)return;
+    clearTimeout(closeTimer);
+    drawer.lang=XHLocale.lang;
+    if(dialog.open)return;
+    drawer.notice='';opener=document.activeElement;
+    if(!dialog.open)dialog.showModal();
+    document.documentElement.classList.add('cart-drawer-open');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>dialog.classList.add('is-open')));
+    if(!drawer.hasBusy)drawer.loadCart();
+  }
+  function closeDrawer(){
+    dialog.classList.remove('is-open');
+    clearTimeout(closeTimer);
+    closeTimer=setTimeout(()=>dialog.close(),matchMedia('(prefers-reduced-motion: reduce)').matches?0:260);
+  }
+  dialog.addEventListener('cancel',e=>{e.preventDefault();closeDrawer();});
+  dialog.addEventListener('click',e=>{if(e.target===dialog){var r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDrawer();}});
+  dialog.addEventListener('close',()=>{document.documentElement.classList.remove('cart-drawer-open');opener?.focus({preventScroll:true});});
+  document.querySelectorAll('.nav-cart').forEach(button=>button.addEventListener('click',e=>{e.preventDefault();openDrawer();}));
+  if(new URLSearchParams(location.search).get('cart')==='1'){
+    var url=new URL(location.href);url.searchParams.delete('cart');history.replaceState(null,'',url);openDrawer();
+  }
 })();

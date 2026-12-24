@@ -1,0 +1,11 @@
+.admin-menu-mode body{--red:#953537;background:white}
+.admin-menu-mode #menu{background:white;width:100%;max-width:none;padding-inline:0}
+.admin-menu-mode #menu .menu-heading-copy{display:none}
+.admin-menu-mode #menu .menu-head{margin-bottom:12px}
+.admin-menu-mode #menu #dishSearch,.admin-menu-mode #menuAdminDialog :is(input,textarea,select){border-radius:10px;border:1px solid #b1c1d0;background:white;min-height:46px;color:#24292d}
+.admin-menu-mode #menu #menuList .dish-card{box-shadow:none;border:1px solid #d5dee8}
+.admin-menu-mode #menuAdminToolbar #menuAdminAdd,.admin-menu-mode #menuAdminDialog button[type=submit]{border-radius:30px;background:#953537;color:white;border:0;padding:11px 22px}
+.admin-menu-mode .menu-admin-controls button,.admin-menu-mode #menuAdminDialog button{border-radius:30px;color:#953537;border:1px solid #953537}
+.admin-menu-mode #menuAdminDialog{border-radius:18px;border:0;background:white;color:#24292d}
+.admin-menu-mode #menu .category-filters button[aria-pressed=true]{background:#953537;color:white}
+@media(min-width:761px) and (max-width:1050px){.admin-menu-mode #menu #menuList{grid-template-columns:repeat(3,minmax(0,1fr))}}

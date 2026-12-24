@@ -257,7 +257,7 @@
 
 	<build>
 	<!-- 项目访问名称 -->
-		<finalName>jspmh50w9</finalName>
+		<finalName>xiuhua</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

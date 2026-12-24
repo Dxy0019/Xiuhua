@@ -1,3 +1,4 @@
+@import url("cyrillic-font.css?v=1");
 /* Scoped additions; do not overwrite the established restaurant theme. */
 .cart-control {display: flex;align-items: center;justify-content: flex-end;min-width: 155px;}
 .cart-control .dish-add {cursor: pointer;}
@@ -6,7 +7,7 @@
 .cart-qty-btn:hover:not(:disabled) {background:#e4d2be;}
 .cart-qty-plus {background:#aa3f2c;color:#fff;}
 .cart-qty-plus:hover:not(:disabled) {background:#85301f;}
-.cart-qty-value {display:inline-block;min-width:34px;text-align:center;font:600 18px/1.2 system-ui,sans-serif;}
+.cart-qty-value {display:inline-block;min-width:34px;text-align:center;font:600 18px/1.2 "Xiuhua Cyrillic",system-ui,sans-serif;}
 .cart-qty-btn:disabled {opacity:.52;cursor:wait;}
 .cart-qty-btn:focus-visible,.cart-control .dish-add:focus-visible {outline:3px solid #a75a37;outline-offset:3px;}
 .dialog-cart-control {justify-content:flex-start;margin-top:16px;}

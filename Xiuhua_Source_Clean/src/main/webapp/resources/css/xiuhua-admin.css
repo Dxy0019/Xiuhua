@@ -1,6 +1,7 @@
+@import url("../../front/assets/cyrillic-font.css?v=1");
 /* XIUHUA V7 — editorial, restrained administration theme. Loaded last to override legacy inline theme. */
 :root{--x-bg:#f7f6f3;--x-card:#fff;--x-ink:#262b29;--x-sub:#838781;--x-line:#e9e8e3;--x-red:#a83c3f;--x-red-soft:#f8eeed;--x-dark:#26312d;--x-sidebar:250px}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif!important;background:var(--x-bg)!important;color:var(--x-ink);letter-spacing:0!important}
+body{font-family:"Xiuhua Cyrillic",-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif!important;background:var(--x-bg)!important;color:var(--x-ink);letter-spacing:0!important}
 h1,h2,h3,h4,h5,h6,span,.menu-nav{font-family:inherit;letter-spacing:normal}
 a:focus-visible,button:focus-visible{outline:3px solid rgba(168,60,63,.25);outline-offset:2px}
 .top-brand{width:100%!important;max-width:none!important;left:0!important;right:0!important;margin:0!important;background:#fff!important;border-bottom:1px solid var(--x-line)!important;box-shadow:none!important;z-index:998!important}
@@ -48,7 +49,7 @@ a:focus-visible,button:focus-visible{outline:3px solid rgba(168,60,63,.25);outli
 .xiuhua-hero-action:hover{background:#fff;transform:translateY(-1px)}
 .xiuhua-welcome-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;padding:28px 34px;border-left:1px solid rgba(255,255,255,.11);background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,0))}
 .xiuhua-welcome-side>span{font-size:10px;color:#c4cfc5;letter-spacing:.13em}
-.xiuhua-welcome-side strong{font-family:'Songti SC','Noto Serif CJK SC',serif;font-size:66px;line-height:1.02;color:#ddc6ab;font-weight:400;text-align:right;letter-spacing:.14em}
+.xiuhua-welcome-side strong{font-family:"Xiuhua Cyrillic",'Songti SC','Noto Serif CJK SC',serif;font-size:66px;line-height:1.02;color:#ddc6ab;font-weight:400;text-align:right;letter-spacing:.14em}
 .xiuhua-welcome-side small{font-size:9px;letter-spacing:.12em;color:#aeb9b0;white-space:nowrap}
 .xiuhua-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:19px 0}
 .xiuhua-stat{background:#fff;border:1px solid var(--x-line);border-radius:12px;padding:21px 22px 19px;min-width:0}

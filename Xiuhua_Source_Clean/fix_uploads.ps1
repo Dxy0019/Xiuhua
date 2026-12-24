@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$ProjectDir = (Get-Location).Path
 )
 
@@ -61,7 +61,7 @@ try {
         if ($containerId.Length -gt 0) {
             $oldUploads = Join-Path $backupDir 'old-container-uploads'
             New-Item -ItemType Directory -Force -Path $oldUploads | Out-Null
-            & docker cp "${containerId}:/usr/local/tomcat/webapps/jspmh50w9/upload/." $oldUploads
+            & docker cp "${containerId}:/usr/local/tomcat/webapps/xiuhua/upload/." $oldUploads
             if ($LASTEXITCODE -ne 0) {
                 throw '旧容器照片备份失败！为防止丢失数据，已停止升级。请把报错截图发给我。'
             }
@@ -89,7 +89,7 @@ try {
 
     Write-Host '[4/6] 保留原有端口和数据库配置，仅增加上传文件夹挂载...' -ForegroundColor Cyan
     $compose = Get-Content -LiteralPath $composePath -Raw -Encoding UTF8
-    $mount = './data/uploads:/usr/local/tomcat/webapps/jspmh50w9/upload'
+    $mount = './data/uploads:/usr/local/tomcat/webapps/xiuhua/upload'
     if (!$compose.Contains($mount)) {
         $pattern = '(?m)^[ \t]*-[ \t]*xiuhua_media:/var/lib/xiuhua-media[ \t]*$'
         $match = [regex]::Match($compose, $pattern)
@@ -123,7 +123,7 @@ try {
     $probePath = Join-Path $uploadsDir $probeName
     [System.IO.File]::WriteAllText($probePath, 'xiuhua-v5-ok')
     try {
-        & docker compose exec -T web sh -c 'test -f /usr/local/tomcat/webapps/jspmh50w9/upload/.xiuhua-v5-persistence-check'
+        & docker compose exec -T web sh -c 'test -f /usr/local/tomcat/webapps/xiuhua/upload/.xiuhua-v5-persistence-check'
         if ($LASTEXITCODE -ne 0) { throw '持久化挂载验证失败：容器看不到 Windows data/uploads 文件夹。请截图终端输出。' }
     } finally {
         Remove-Item -LiteralPath $probePath -Force -ErrorAction SilentlyContinue

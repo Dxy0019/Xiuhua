@@ -1,0 +1,3 @@
+/* Use the installed Century Gothic for Cyrillic only. Other scripts retain their existing font stacks. */
+@font-face{font-family:"Xiuhua Cyrillic";src:local("Century Gothic"),local("CenturyGothic");font-style:normal;font-weight:400;unicode-range:U+0400-052F,U+2DE0-2DFF,U+A640-A69F}
+@font-face{font-family:"Xiuhua Cyrillic";src:local("Century Gothic Bold"),local("CenturyGothic-Bold");font-style:normal;font-weight:600 900;unicode-range:U+0400-052F,U+2DE0-2DFF,U+A640-A69F}

@@ -3,7 +3,7 @@
   'use strict';
   var body = document.getElementById('recentOrders');
   if (!body) return;
-  var prefix = (typeof baseUrl !== 'undefined' ? baseUrl : '/jspmh50w9/');
+  var prefix = (typeof baseUrl !== 'undefined' ? baseUrl : '/xiuhua/');
   var dt = document.getElementById('dashboardDate');
   if(dt)dt.textContent = new Intl.DateTimeFormat('zh-CN', {timeZone:'Europe/Moscow',year:'numeric',month:'long',day:'numeric'}).format(new Date());
   var token = sessionStorage.getItem('token');

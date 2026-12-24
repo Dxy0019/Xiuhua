@@ -1,0 +1,6 @@
+# Local full website, started with compose.yaml plus this override.
+services:
+  web:
+    ports: !override
+      - "127.0.0.1:18096:8080"
+    command: ["/usr/local/bin/xiuhua-start.sh"]

@@ -1,7 +1,9 @@
 (function () {
   'use strict';
   var root = new URL('../../../', window.location.href);
-  var initial = window.XIUHUA_ACCOUNT_INITIAL_VIEW || 'profile';
+  var views = ['profile','loyalty','addresses','orders','favorites'];
+  var requestedView = new URLSearchParams(location.search).get('view');
+  var initial = views.includes(requestedView) ? requestedView : window.XIUHUA_ACCOUNT_INITIAL_VIEW || 'profile';
   function api(path, options) {
     var opts = options || {};
     opts.headers = Object.assign({Accept:'application/json'}, opts.headers || {});
@@ -56,15 +58,24 @@
   new Vue({
     el:'#xh-account',
     data:function () {return {
+      lang:XHLocale.lang,languages:false,
       tab:initial,notice:'',noticeType:'success',loadingProfile:true,savingProfile:false,uploading:false,
       profile:{id:null,gerenzhanghao:'',xingming:'',shoujihaoma:'',xingbie:'',nianling:null,xiangpian:'',money:null},avatarSrc:'',
       orderStatuses:[{value:'全部',zh:'全部',ru:'Все'},{value:'未支付',zh:'待接单',ru:'Ожидает'},{value:'已接单',zh:'已接单',ru:'Принят'},{value:'制作中',zh:'制作中',ru:'Готовится'},{value:'配送中',zh:'配送中',ru:'В пути'},{value:'已支付',zh:'已支付',ru:'Оплачено'},{value:'已发货',zh:'配送中',ru:'В пути'},{value:'已完成',zh:'已完成',ru:'Завершено'},{value:'已取消',zh:'已取消',ru:'Отменено'},{value:'已退款',zh:'已退款',ru:'Возврат'}],
       orderStatus:'全部',orders:[],orderPage:1,orderLimit:10,orderTotal:0,loadingOrders:false,ordersLoaded:false,confirmingOrder:false,
       addresses:[],loadingAddresses:false,addressesLoaded:false,addressEditing:false,addressForm:freshAddress(),savingAddress:false,
-      favorites:[],loadingFavorites:false,favoritesLoaded:false
+      dishNames:{},favorites:[],loadingFavorites:false,favoritesLoaded:false
     };},
     computed:{
-      initials:function () {var name=this.profile.xingming || this.profile.gerenzhanghao || '秀华';return name.trim().slice(0,1).toUpperCase();},
+      titles:function(){return {
+        profile:this.t('个人资料','Личная информация'),loyalty:this.t('会员积分','Программа лояльности'),
+        addresses:this.t('收货地址','Адреса'),orders:this.t('我的订单','Заказы'),favorites:this.t('我的收藏','Избранное')
+      };},
+      levels:function(){
+        var names=[this.t('基础会员','Новичок в городе'),this.t('街区行家','Знаток района'),this.t('本地美食家','Местный гурман'),this.t('人气食客','Культовый горожанин'),this.t('城市传奇','Городская легенда')];
+        return names.map(function(name,i){return {name:name,limit:['0','5 000','30 000','60 000','90 000'][i],delivery:[10,10,10,15,20][i],restaurant:[3,5,10,15,20][i]};});
+      },
+      initials:function () {var name=this.profile.xingming || this.profile.gerenzhanghao || this.t('秀华','Сюхуа');return name.trim().slice(0,1).toUpperCase();},
       orderGroups:function () {
         var grouped=[],index={};
         this.orders.forEach(function (item) {
@@ -82,10 +93,43 @@
       }
     },
     methods:{
+      displayAddress:function(value){return XHLocale.address(value);},
+      orderAddress:function(value){return XHLocale.orderAddress(value);},
+      dishName:function(item){
+        var names=this.dishNames[item.goodid || item.refid];
+        return names && names[this.lang] || item.goodname || item.name;
+      },
+      loadDishNames:async function(rows){
+        var ids=rows.map(row=>row.goodid || row.refid).filter(Boolean);
+        if(!ids.some(id=>!this.dishNames[id]))return;
+        this.dishNames=await XHLocale.dishNames();
+      },
+      t:function(zh,ru){return this.lang==='zh'?zh:ru;},
+      localMessage:function(text){
+        var parts=text.split(' / ');
+        if(parts.length===2)return this.t(parts[0],parts[1]);
+        if(this.lang==='ru' && /[一-龥]/.test(text))return 'Не удалось выполнить действие. Проверьте вход в аккаунт.';
+        if(this.lang==='zh' && /[а-яА-Я]/.test(text))return '操作未完成，请检查登录状态。';
+        return text;
+      },
+      setLang:function(lang){
+        this.lang=lang;
+        this.languages=false;
+        document.documentElement.lang=lang==='zh'?'zh-CN':'ru';
+        document.title=this.t('个人中心','Личный кабинет')+' · Xiuhua';
+        XHLocale.save(lang);
+      },
+      slide:function(direction){
+        var row=this.$refs.tiers;
+        row.scrollBy({left:direction*(row.firstElementChild.offsetWidth+16)});
+      },
       message:function (text,type) {this.notice=text;this.noticeType=type || 'success';},
       openTab:function (name) {
         if (this.tab===name) return;
         this.tab=name;this.notice='';
+        var url = new URL(location.href);
+        url.searchParams.set('view',name);
+        history.replaceState(null,'',url.href);
         if (name==='orders' && !this.ordersLoaded) this.loadOrders();
         if (name==='addresses' && !this.addressesLoaded) this.loadAddresses();
         if (name==='favorites' && !this.favoritesLoaded) this.loadFavorites();
@@ -107,10 +151,10 @@
         if (fallback && event.target.src!==fallback) event.target.src=fallback;
         else event.target.style.visibility='hidden';
       },
-      money:function (n) {return Number(n || 0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';},
+      money:function (n) {return Number(n || 0).toLocaleString(this.lang==='ru'?'ru-RU':'zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';},
       lineTotal:function (item) {return Number(item.price || 0)*Number(item.buynumber || 0);},
-      formatDate:function (s) {if (!s) return '';var d=new Date(String(s).replace(/-/g,'/'));return isNaN(d.getTime()) ? String(s) : d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});},
-      statusLabel:function (status) {var labels={'未支付':'待餐厅接单（未收款） / Ожидает принятия','已接单':'已接单（未确认收款） / Принят','制作中':'制作中 / Готовится','配送中':'配送中 / В пути','已支付':'已支付 / Оплачено','已发货':'配送中 / В пути','已完成':'已完成 / Завершено','已取消':'已取消 / Отменено','已退款':'已退款 / Возврат'};return labels[status] || status || '—';},
+      formatDate:function (s) {if (!s) return '';var d=new Date(String(s).replace(/-/g,'/'));return isNaN(d.getTime()) ? String(s) : d.toLocaleString(this.lang==='ru'?'ru-RU':'zh-CN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});},
+      statusLabel:function (status) {var labels={'未支付':'待餐厅接单（未收款） / Ожидает принятия','已接单':'已接单（未确认收款） / Принят','制作中':'制作中 / Готовится','配送中':'配送中 / В пути','已支付':'已支付 / Оплачено','已发货':'配送中 / В пути','已完成':'已完成 / Завершено','已取消':'已取消 / Отменено','已退款':'已退款 / Возврат'};return this.localMessage(labels[status] || status || '—');},
       statusClass:function (status) {if (status==='未支付') return 'pending';if (status==='已接单'||status==='制作中'||status==='配送中'||status==='已支付'||status==='已发货'||status==='已完成') return 'paid';if (status==='已取消'||status==='已退款') return 'cancelled';return '';},
       isDelivery:function (group) {return String(group.address || '').indexOf('外卖')>=0 || String(group.address || '').indexOf('Доставка')>=0;},
       loadProfile:async function () {
@@ -128,7 +172,7 @@
         if (!this.profile.id) {this.message('请先登录 / Войдите в аккаунт','error');return;}
         if (this.profile.shoujihaoma && !phoneValid(this.profile.shoujihaoma)) {this.message('请输入有效的俄罗斯手机号 / Неверный номер +7','error');return;}
         var age=this.profile.nianling;
-        if (age!=='' && age!==null && age!==undefined && (!Number.isInteger(Number(age)) || Number(age)<1 || Number(age)>120)) {this.message('年龄应为1–120之间的整数','error');return;}
+        if (age!=='' && age!==null && age!==undefined && (!Number.isInteger(Number(age)) || Number(age)<1 || Number(age)>120)) {this.message('年龄应为1–120之间的整数 / Укажите возраст от 1 до 120 лет','error');return;}
         this.savingProfile=true;
         try {
           // Deliberately omit passport number, balance and password from the request.
@@ -140,7 +184,7 @@
       uploadAvatar:async function (event) {
         var file=event.target.files && event.target.files[0];
         if (!file) return;
-        if (['image/png','image/jpeg','image/webp'].indexOf(file.type)<0 || file.size>5*1024*1024) {this.message('请上传不超过5 MB的 JPG/PNG/WEBP 图片','error');event.target.value='';return;}
+        if (['image/png','image/jpeg','image/webp'].indexOf(file.type)<0 || file.size>5*1024*1024) {this.message('请上传不超过5 MB的 JPG/PNG/WEBP 图片 / Выберите JPG, PNG или WEBP до 5 МБ','error');event.target.value='';return;}
         this.uploading=true;
         try {
           var data=new FormData();data.append('file',file);
@@ -164,13 +208,13 @@
           var q=new URLSearchParams({page:String(this.orderPage),limit:String(this.orderLimit)});
           if (this.orderStatus!=='全部') q.set('status',this.orderStatus);
           var data=await api('orders/list?'+q.toString());
-          this.orders=pageData(data);this.orderTotal=Number(data && data.total) || 0;this.ordersLoaded=true;
+          this.orders=pageData(data);this.loadDishNames(this.orders);this.orderTotal=Number(data && data.total) || 0;this.ordersLoaded=true;
         } catch (e) {this.message(e.message || '订单加载失败 / Ошибка загрузки заказов','error');}
         finally {this.loadingOrders=false;}
       },
       confirmOrder:async function (group) {
         if (!group.isNew || group.status!=='已发货' || this.confirmingOrder) return;
-        if (!window.confirm('确认已经收到这笔订单的所有菜品？ / Подтвердить получение заказа?')) return;
+        if (!window.confirm(this.t('确认已经收到这笔订单的所有菜品？','Подтвердить получение заказа?'))) return;
         this.confirmingOrder=true;
         try {
           for (var i=0;i<group.items.length;i++) await post('orders/update',{id:group.items[i].id,status:'已完成'});
@@ -198,7 +242,7 @@
         if (this.savingAddress) return;
         var f=this.addressForm;
         if (!f.name.trim() || !f.street.trim()) {this.message('请填写姓名和完整地址 / Укажите имя и адрес','error');return;}
-        if (!phoneValid(f.phone)) {this.message('请输入有效的俄罗斯手机号，例如 +7 999 123-45-67','error');return;}
+        if (!phoneValid(f.phone)) {this.message('请输入有效的俄罗斯手机号，例如 +7 999 123-45-67 / Укажите телефон в формате +7 999 123-45-67','error');return;}
         var address=buildAddress(f);
         if (address.length>200) {this.message('地址最多200字 / Адрес слишком длинный','error');return;}
         this.savingAddress=true;
@@ -216,13 +260,13 @@
         catch (e) {this.message(e.message || '设置失败 / Ошибка','error');}
       },
       deleteAddress:async function (a) {
-        if (!window.confirm('确认删除此地址？ / Удалить этот адрес?')) return;
+        if (!window.confirm(this.t('确认删除此地址？','Удалить этот адрес?'))) return;
         try {await post('address/delete',[a.id]);await this.loadAddresses();this.message('地址已删除 / Адрес удалён');}
         catch (e) {this.message(e.message || '删除失败 / Ошибка удаления','error');}
       },
       loadFavorites:async function () {
         this.loadingFavorites=true;
-        try {var data=await api('storeup/list?page=1&limit=100');this.favorites=pageData(data);this.favoritesLoaded=true;}
+        try {var data=await api('storeup/list?page=1&limit=100');this.favorites=pageData(data);this.loadDishNames(this.favorites);this.favoritesLoaded=true;}
         catch (e) {this.message(e.message || '收藏加载失败 / Ошибка загрузки','error');}
         finally {this.loadingFavorites=false;}
       },
@@ -234,6 +278,7 @@
       }
     },
     mounted:function () {
+      this.setLang(this.lang);
       this.loadProfile();
       if (this.tab==='orders') this.loadOrders();
       if (this.tab==='addresses') this.loadAddresses();

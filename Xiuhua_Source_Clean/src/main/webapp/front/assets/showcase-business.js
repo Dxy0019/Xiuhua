@@ -8,10 +8,16 @@
   var cartReady = false;
 
   function getName(item) {
-    return item.russianname || item.xiaochimingcheng;
+    return XHLocale.t(item.xiaochimingcheng,item.russianname || item.xiaochimingcheng);
   }
+  let statusTimer;
   function showToast(message) {
-    document.getElementById('showcaseCartStatus').textContent = message;
+    const inDialog = document.getElementById('dishDialog').open;
+    document.getElementById('showcaseCartStatus').textContent = inDialog ? message : '';
+    const status = document.getElementById('menuCartStatus');
+    status.textContent = inDialog ? '' : message;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { status.textContent = ''; }, 2500);
   }
   function savedPicture(value) {
     return value && window.XiuhuaImages ? window.XiuhuaImages.saveUrl(value, root) : '';
@@ -23,17 +29,6 @@
     if (text != null) node.textContent = String(text);
     return node;
   }
-  function bilingualButton(cls, cn, ru, icon) {
-    var btn = el('button', cls);
-    btn.type = 'button';
-    var label = el('span', 'action-label', cn);
-    var sub = el('small', 'action-ru', ru);
-    sub.lang = 'ru';
-    label.appendChild(sub);
-    btn.appendChild(label);
-    if (icon) { var sign = el('span', 'action-icon', icon); sign.setAttribute('aria-hidden', 'true'); btn.appendChild(sign); }
-    return btn;
-  }
   async function api(path, options) {
     var opts = options || {};
     opts.headers = Object.assign({'Accept': 'application/json'}, opts.headers || {});
@@ -43,7 +38,7 @@
     if (!response.ok) throw new Error('HTTP ' + response.status);
     var result = await response.json();
     if (result.code !== 0) {
-      var err = new Error(result.msg || '请求失败 / Ошибка запроса');
+      var err = new Error(result.msg || XHLocale.t('请求失败','Ошибка запроса'));
       err.code = result.code;
       throw err;
     }
@@ -54,31 +49,30 @@
     return entry ? Math.max(0, Number(entry.buynumber) || 0) : 0;
   }
   function paintCartControl(holder, item) {
-    holder.replaceChildren();
-    var id = String(item.id), quantity = countFor(item), busy = !!cartBusy[id];
-    if (!quantity) {
-      var add = bilingualButton('dish-add', '加入购物车', 'В корзину', '+');
-      add.disabled = busy;
-      add.setAttribute('aria-label', '加入购物车 / В корзину: ' + getName(item));
-      add.addEventListener('click', function() { changeQuantity(item, 1); });
-      holder.appendChild(add);
-      return;
+    var quantity = countFor(item);
+    var busy = !!cartBusy[String(item.id)];
+    var stepper = el('div', 'cart-stepper');
+    if (quantity > 0) {
+      var minus = el('button', 'cart-round cart-decrease', '−');
+      minus.type = 'button';
+      minus.disabled = busy;
+      minus.setAttribute('aria-label', XHLocale.t('减少一份: ','Уменьшить: ') + getName(item));
+      minus.addEventListener('click', () => changeQuantity(item, -1));
+      var amount = el('output', 'cart-count', quantity);
+      stepper.append(minus, amount);
     }
-    var stepper = el('div', 'cart-quantity-controls');
-    stepper.setAttribute('role', 'group');
-    stepper.setAttribute('aria-label', getName(item) + ' / Количество');
-    var minus = el('button', 'cart-qty-btn cart-qty-minus', '−');
-    minus.type = 'button'; minus.disabled = busy;
-    minus.setAttribute('aria-label', '减少一份 / Уменьшить');
-    minus.addEventListener('click', function() { changeQuantity(item, -1); });
-    var amount = el('output', 'cart-qty-value', quantity);
-    amount.setAttribute('aria-live', 'polite');
-    var plus = el('button', 'cart-qty-btn cart-qty-plus', '+');
-    plus.type = 'button'; plus.disabled = busy;
-    plus.setAttribute('aria-label', '增加一份 / Увеличить');
-    plus.addEventListener('click', function() { changeQuantity(item, 1); });
-    stepper.append(minus, amount, plus);
-    holder.appendChild(stepper);
+    var plus = el('button', 'cart-round', '+');
+    plus.type = 'button';
+    plus.disabled = busy;
+    plus.setAttribute('aria-label', XHLocale.t('添加一份: ','Добавить: ') + getName(item));
+    plus.addEventListener('click', () => changeQuantity(item, 1));
+    stepper.appendChild(plus);
+    holder.replaceChildren(stepper);
+  }
+  function bindCartControl(holder, item) {
+    if (window.XiuhuaAdminMenuMode) return;
+    holder.dataset.goodid = String(item.id);
+    paintCartControl(holder, item);
   }
   function syncCartControls() {
     document.querySelectorAll('.cart-control[data-goodid]').forEach(function(holder) {
@@ -111,17 +105,18 @@
       if (String(entry.tablename) === 'xiaochixinxi' && entry.goodid != null) next[String(entry.goodid)] = entry;
     });
     cartItems = next;
+    window.dispatchEvent(new CustomEvent('xiuhua:cart-loaded',{detail:entries}));
     cartReady = true;
     syncCartControls();
   }
   async function changeQuantity(item, delta) {
     if (preview) {
-      showToast('这是离线预览，购物车需要启动网站。 / Для заказа запустите сайт.');
+      showToast(XHLocale.t('这是离线预览，购物车需要启动网站。','Для заказа запустите сайт.'));
       return;
     }
     var userId = localStorage.getItem('userid'), token = localStorage.getItem('Token');
     if (!userId || !token || token === 'null') {
-      showToast('请先登录。 / Сначала войдите в аккаунт.');
+      showToast(XHLocale.t('请先登录。','Сначала войдите в аккаунт.'));
       setTimeout(function() { window.location.href = './pages/login/login.jsp'; }, 1100);
       return;
     }
@@ -129,12 +124,13 @@
     if (cartBusy[id]) return;
     if (!cartReady) {
       try { await loadCart(); }
-      catch (err) { showToast('购物车暂时无法连接，请重试。 / Корзина недоступна.'); return; }
+      catch (err) { showToast(XHLocale.t('购物车暂时无法连接，请重试。','Корзина недоступна.')); return; }
     }
+    if (cartBusy[id]) return;
     var old = cartItems[id], next = Math.max(0, (old ? Number(old.buynumber) || 0 : 0) + delta);
     if (delta > 0 && ((Number(item.onelimittimes) > 0 && next > Number(item.onelimittimes)) ||
       (Number(item.alllimittimes) > 0 && next > Number(item.alllimittimes)))) {
-      showToast('已达到购买数量限制。 / Достигнут лимит заказа.');
+      showToast(XHLocale.t('已达到购买数量限制。','Достигнут лимит заказа.'));
       return;
     }
     cartBusy[id] = true;
@@ -151,14 +147,14 @@
       }
       await loadCart();
       localStorage.setItem('xiuhua_cart_refresh', String(Date.now()));
-      showToast(next === 0 ? '已移除菜品 / Блюдо удалено' : '购物车已更新 / Корзина обновлена');
+      showToast('');
     } catch (err) {
       if (err.code === 401) {
-        showToast('登录已过期，请重新登录。 / Войдите снова.');
+        showToast(XHLocale.t('登录已过期，请重新登录。','Войдите снова.'));
         setTimeout(function() { window.location.href = './pages/login/login.jsp'; }, 1100);
       } else {
         cartReady = false;
-        showToast('购物车更新失败，请重试。 / Не удалось обновить корзину.');
+        showToast(XHLocale.t('购物车更新失败，请重试。','Не удалось обновить корзину.'));
         console.error('Cart request failed', err);
         // A mutation may have succeeded while the refresh failed; refresh next time.
       }
@@ -226,7 +222,7 @@
       return menu;
     } catch (error) {
       const empty = document.getElementById('emptyResults');
-      empty.textContent = 'Меню временно недоступно / 菜单暂时无法加载';
+      empty.textContent = XHLocale.t('菜单暂时无法加载','Меню временно недоступно');
       console.error('Menu request failed', error);
       return [];
     }
@@ -235,10 +231,9 @@
   function openCart(item) {
     if (window.XiuhuaAdminMenuMode) return;
     const holder = document.getElementById('showcaseCart');
-    holder.dataset.goodid = String(item.id);
+    bindCartControl(holder, item);
     showToast('');
-    paintCartControl(holder, item);
-    if (!cartReady) loadCart().catch(() => showToast('Не удалось загрузить корзину / 购物车暂时无法加载'));
+    if (!cartReady) loadCart().catch(() => showToast(XHLocale.t('购物车暂时无法加载','Не удалось загрузить корзину')));
   }
 
   if (!window.XiuhuaAdminMenuMode) {
@@ -253,5 +248,5 @@
     }
   });
   }
-  window.XiuhuaShowcase = {menu: loadMenu, image, imageKeys, openCart};
+  window.XiuhuaShowcase = {menu: loadMenu, image, imageKeys, openCart, bindCartControl, refreshCart:loadCart};
 })();

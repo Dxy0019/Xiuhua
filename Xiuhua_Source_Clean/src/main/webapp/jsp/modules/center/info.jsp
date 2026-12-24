@@ -4,19 +4,9 @@
 <html lang="zh-cn">
 
 <head>
-<%@ include file="../../static/head.jsp"%>
-<link
-	href="http://www.bootcss.com/p/bootstrap-datetimepicker/bootstrap-datetimepicker/css/datetimepicker.css"
-	rel="stylesheet">
-<script type="text/javascript" charset="utf-8">
-	window.UEDITOR_HOME_URL = "${pageContext.request.contextPath}/resources/ueditor/"; //UEDITOR_HOME_URL、config、all这三个顺序不能改变
-</script>
-<script type="text/javascript" charset="utf-8"
-	src="${pageContext.request.contextPath}/resources/ueditor/ueditor.config.js"></script>
-<script type="text/javascript" charset="utf-8"
-	src="${pageContext.request.contextPath}/resources/ueditor/ueditor.all.min.js"></script>
-<script type="text/javascript" charset="utf-8"
-	src="${pageContext.request.contextPath}/resources/ueditor/lang/zh-cn/zh-cn.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../front/assets/locale.js?v=1"></script>
+<link rel="stylesheet" href="../../../resources/css/xiuhua-admin-form.css?v=21">
 </head>
 <style>
 .error {
@@ -24,7 +14,7 @@
 }
 
 </style>
-<body>
+<body data-static-copy>
 	<!-- Pre Loader -->
 	<div class="loading">
 		<div class="spinner">
@@ -91,7 +81,7 @@
 								<div class="form-row">
 									<input id="updateId" name="id" type="hidden">
 									<div class="form-group col-md-6">
-										<label>用户名</label> <input id="username" name="username"
+										<label for="username">用户名</label> <input id="username" name="username"
 											class="form-control" placeholder="用户名">
 									</div>
 
@@ -163,7 +153,7 @@
 					},
 					success : function(res) {
 						if (res.code == 0) {
-							alert("修改成功");
+							alert(XHLocale.t('修改成功','Изменения сохранены'));
 							window.sessionStorage.setItem('username',$('#username').val())
 							window.location.reload();
 						} else if (res.code == 401) {
@@ -174,7 +164,7 @@
 					},
 				});
 			} else {
-				alert("表单未填完整或有错误");
+				alert(XHLocale.t('表单未填完整或有错误','Проверьте поля формы'));
 			}
 		}
 
@@ -188,7 +178,7 @@
 				},
 				messages : {
 					username: {
-						required : "用户名不能为空",
+						required : XHLocale.t('用户名不能为空','Укажите логин'),
 					},
 				}
 			}).form();
@@ -253,6 +243,6 @@
 	<%@ include file="../../static/logout.jsp"%>
 		
 	</script>
-</body>
+<script src="../../../front/assets/static-copy.js?v=1"></script></body>
 
 </html>

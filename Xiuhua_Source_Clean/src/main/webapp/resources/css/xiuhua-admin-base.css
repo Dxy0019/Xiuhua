@@ -1,0 +1,27 @@
+@import url("../../front/assets/cyrillic-font.css?v=1");
+:root{--red:#953537;--line:#d5dee8;--muted:#627284;--rose:#f8eeee;--ink:#24292d;--surface:#fff;accent-color:var(--red)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:white;font:16px/1.5 "Xiuhua Cyrillic",Manrope,"Century Gothic","Segoe UI","Microsoft YaHei",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button,a,summary{cursor:pointer;border:none;background:none;text-decoration:none;color:inherit;padding:0;transition:color .18s,background .18s,transform .18s}
+button:hover,a:hover,[aria-current=page]{color:var(--red)}
+[aria-current=page]{font-weight:600}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+body :is(input:not([type=checkbox],[type=hidden]),textarea,select){background:white;min-width:0;max-width:100%;padding:12px 16px;border:1px solid #b1c1d0;border-radius:10px;min-height:50px;color:var(--ink);font:inherit}
+body :is(input,textarea,select):focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px var(--rose)}
+.admin-bar,.login-header,.brand,.login-brand{display:flex;align-items:center;gap:12px}
+.admin-bar,.login-header{height:80px}
+.brand,.login-brand{margin-right:auto;gap:10px;font-size:20px;letter-spacing:-.03em}
+h1{font-size:clamp(32px,3vw,44px);font-weight:600;letter-spacing:-.035em;margin:0 0 32px;line-height:1.2}
+h2,h3,p{margin:0}
+body :is(.xho-btn,.login-submit,.xiuhua-dashboard-accept){border:1px solid var(--red);border-radius:40px;padding:10px 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;color:var(--red);background:white;white-space:nowrap}
+body :is(.xho-primary,.login-submit,.xiuhua-dashboard-accept,.xho-btn[type=submit],.xho-btn:hover:not(:disabled)){color:white;background:var(--red)}
+body :is(.login-submit,.xiuhua-dashboard-accept,.xho-btn[type=submit]):hover{background:#78282b}
+@media(max-width:600px){
+ .admin-bar,.login-header{height:66px;gap:6px}
+ .brand,.login-brand{font-size:15px;gap:7px}
+ .brand img,.login-brand img{width:35px;height:35px}
+ h1{font-size:29px;margin-bottom:22px}
+}

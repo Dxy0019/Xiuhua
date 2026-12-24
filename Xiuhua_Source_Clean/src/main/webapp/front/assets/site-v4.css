@@ -1,3 +1,4 @@
+@import url("cyrillic-font.css?v=1");
 /* XIUHUA V4 — full-bleed cinematic hero + quiet, compact menu cards.
    Loaded after site.css; keeps original API, checkout and image management intact. */
 :root { --v4-paper:#f7f5f0; --v4-red:#a23c36; --v4-ink:#292723; --v4-line:#e8e4de; }
@@ -97,8 +98,8 @@ body { overflow-x: clip; }
 .dish-photo:hover img,.dish-photo:focus-visible img { transform:scale(1.065); filter:saturate(1.07); }
 .dish-body { display:flex; flex:1; flex-direction:column; padding:16px 6px 5px; }
 .dish-title-row { align-items:start; gap:8px; }
-.dish-name { font:400 clamp(16px,1.38vw,19px)/1.48 var(--serif); letter-spacing:.2px; }
-.dish-price { font:400 clamp(14px,1.2vw,17px)/1.5 var(--serif); color:var(--v4-ink); white-space:nowrap; }
+.dish-name { font:400 clamp(16px,1.38vw,19px)/1.48 "Xiuhua Cyrillic",var(--serif); letter-spacing:.2px; }
+.dish-price { font:400 clamp(14px,1.2vw,17px)/1.5 "Xiuhua Cyrillic",var(--serif); color:var(--v4-ink); white-space:nowrap; }
 .dish-description {
   min-height:36px; max-width:100%; margin:8px 0 13px; color:#918a82;
   font-size:11px; line-height:1.7; -webkit-line-clamp:2;

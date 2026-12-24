@@ -38,8 +38,8 @@ services:
       XIUHUA_MEDIA_DIR: /var/lib/xiuhua-media
     volumes:
       - xiuhua_media:/var/lib/xiuhua-media
-      - ./data/uploads:/usr/local/tomcat/webapps/jspmh50w9/upload
-      - ./src/main/webapp/front/assets/dishes:/usr/local/tomcat/webapps/jspmh50w9/front/assets/dishes:ro
+      - ./data/uploads:/usr/local/tomcat/webapps/xiuhua/upload
+      - ./src/main/webapp/front/assets/dishes:/usr/local/tomcat/webapps/xiuhua/front/assets/dishes:ro
     restart: unless-stopped
 
 volumes:

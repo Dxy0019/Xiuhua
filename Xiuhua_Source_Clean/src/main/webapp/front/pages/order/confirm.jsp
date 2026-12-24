@@ -1,143 +1,137 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page isELIgnored="true" %>
 <!doctype html>
-<html lang="zh-CN">
+<html lang="ru">
 <head>
-<script>
-  if (sessionStorage.getItem('accountTableName') === 'users' && sessionStorage.getItem('token')) {
-    location.replace('../../index.jsp?view=menu-admin-v2#menu');
-  }
-</script>
-
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#173e32">
-  <title>确认订单 / Оформление заказа · 秀华餐厅</title>
-  <link rel="stylesheet" href="../../assets/checkout.css?v=8.0">
+  <meta name="theme-color" content="#953537">
+  <title>Оформление заказа · 秀华餐厅</title>
+  <script>
+    if (sessionStorage.getItem('accountTableName') === 'users' && sessionStorage.getItem('token')) {
+      location.replace('../../index.jsp?view=menu-admin-v2#menu');
+    }
+  </script>
+  <link rel="stylesheet" href="../../assets/cyrillic-font.css">
+  <link rel="stylesheet" href="../../assets/checkout.css?v=11">
+<script src="../../assets/locale.js?v=1"></script>
 </head>
 <body>
 <div id="app" v-cloak>
-  <header class="xh-header">
-    <div class="xh-header-inner">
-      <a class="xh-brand" href="../../index.jsp" aria-label="秀华餐厅 / Xiuhua">
-        <img src="../../assets/site-images/logo.png" alt="秀华餐厅" class="xh-logo" onerror="this.style.display='none'">
-        <span class="xh-brand-text"><strong>秀华餐厅</strong><small>XIUHUA RESTAURANT</small></span>
-      </a>
-      <a class="xh-back" href="../cart/list.jsp"><span aria-hidden="true">←</span> 返回购物车 <small>/ В корзину</small></a>
-    </div>
+  <header>
+    <a class="brand" href="../../index.jsp"><img src="../../assets/site-images/logo.png" alt="">{{t('秀华餐厅','Ресторан Сюхуа')}}</a>
+    <button class="lang" @click="toggleLanguage">{{lang==='ru'?'中文':'Русский'}}</button>
   </header>
-
-  <main class="xh-shell">
-    <div class="xh-eyebrow">XIUHUA <span>·</span> YOUR ORDER</div>
-    <div class="xh-titlebar">
-      <div><h1>确认订单</h1><p>Оформление заказа <span class="xh-dot">·</span> 认真做好每一份美味</p></div>
-      <div class="xh-step"><span>01 <b>购物车</b></span><i></i><span class="current">02 <b>确认订单</b></span><i></i><span>03 <b>完成</b></span></div>
-    </div>
-
-    <div v-if="success" class="xh-success xh-panel" role="status">
-      <div class="xh-success-icon">✓</div>
-      <h2>{{paymentReturn?'测试付款结果':'订单已提交'}}</h2><p>{{paymentReturn?'Результат тестовой оплаты':'Заказ оформлен · 等待餐厅确认'}}</p>
-      <div class="xh-success-number">订单编号 / № заказа<br><strong>{{success.orderId}}</strong></div>
-      <p class="xh-muted" v-if="paymentState!=='succeeded'">仅测试支付，不会扣真实款。外卖配送费尚未计入。<br>Тестовая оплата без списания реальных денег. Доставка не включена.</p>
-      <p v-else class="xh-muted">模拟付款已成功，不代表餐厅已接单。<br>Тестовая оплата успешна. Ожидайте подтверждения ресторана.</p>
-      <p id="xh-test-pay-status" role="status" aria-live="polite" style="font-weight:600;overflow-wrap:anywhere;white-space:normal">{{paymentMessage}}</p>
-      <div class="xh-success-actions">
-        <button v-if="paymentState!=='succeeded'" type="button" class="xh-primary-link" id="xh-test-pay-btn" style="border:0;font:inherit;padding:12px 19px" :disabled="paymentBusy || !validPaymentOrder" @click="startTestPayment">{{paymentBusy?'处理中 / Обработка…':'继续测试付款 / Продолжить оплату'}}</button>
-        <button type="button" class="xh-secondary-link" style="border:1px solid #d5e0d9;background:white" :disabled="paymentBusy || !validPaymentOrder" @click="refreshTestPayment">查询支付状态 / Проверить оплату</button>
-        <a class="xh-primary-link" href="../order/list.jsp">查看我的订单 / Мои заказы</a><a href="../../index.jsp#menu" class="xh-secondary-link">继续选菜 / В меню</a>
+  <main>
+    <nav><a href="../../index.jsp">{{t('首页','Главная')}}</a> ›
+      <a href="../../index.jsp?cart=1#menu">{{t('购物车','Корзина')}}</a> ›
+      {{t('确认订单','Оформление заказа')}}
+    </nav>
+    <section v-if="success" role="status" class="success">
+      <h1>{{t('订单已提交','Заказ оформлен')}}</h1>
+      <p>№ {{success.orderId}}</p>
+      <p>{{t('订单尚未付款，请等待餐厅确认。','Заказ не оплачен. Ожидайте подтверждения ресторана.')}}</p>
+      <a class="primary" href="../account/hub.jsp?view=orders">{{t('我的订单','Мои заказы')}}</a>
+    </section>
+    <template v-else>
+      <h1>{{t('确认订单','Оформление заказа')}}</h1>
+      <p role="alert" v-if="error">{{message(error)}}</p>
+      <dialog ref="addressDialog" aria-labelledby="address-title" @cancel="cancelDialog" @click.self="closeAddress">
+        <div class="address-layout">
+          <button class="close" :aria-label="t('关闭','Закрыть')" :disabled="savingAddress" @click="closeAddress">×</button>
+          <form class="address-panel" @submit.prevent="confirmAddress">
+            <h2 id="address-title">{{t('填写配送地址','Укажите адрес доставки')}}</h2>
+            <fieldset :disabled="savingAddress || loadingAddresses">
+              <select v-if="addresses.length" :aria-label="t('常用地址','Мои адреса')" :value="editingId || ''" @change="switchAddress($event.target.value)">
+                <option value="">{{t('＋ 新增地址','＋ Новый адрес')}}</option>
+                <option v-for="a in addresses" :key="a.id" :value="a.id">{{displayAddress(a.address)}}</option>
+              </select>
+              <div class="fields">
+                <label class="wide">{{t('街道和门牌号','Адрес')}} *
+                  <input autofocus v-model.trim="addressForm.street" maxlength="200" autocomplete="street-address" :placeholder="t('圣彼得堡，…','Санкт-Петербург, …')">
+                </label>
+                <button class="locate wide" type="button" :disabled="!addressForm.street" @click="showStreet">{{t('在 Yandex 地图查看','Показать на Яндекс Картах')}} ↗</button>
+                <label>{{t('公寓','Кв./офис')}}<input v-model.trim="addressForm.apartment" maxlength="15"></label>
+                <label>{{t('单元','Подъезд')}}<input v-model.trim="addressForm.entrance" maxlength="10"></label>
+                <label>{{t('楼层','Этаж')}}<input v-model.trim="addressForm.floor" maxlength="10"></label>
+              </div>
+              <label class="check"><input type="checkbox" v-model="hasIntercom">{{t('门禁','Домофон')}}</label>
+              <label v-if="hasIntercom" class="fields code"><input v-model.trim="addressForm.intercom" maxlength="15" :placeholder="t('门禁码','Код домофона')"></label>
+              <div class="fields recipient">
+                <label>{{t('收货人','Имя')}} *<input v-model.trim="addressForm.name" maxlength="80" autocomplete="name"></label>
+                <label>{{t('手机号','Телефон')}} *<input v-model.trim="addressForm.phone" maxlength="24" type="tel" autocomplete="tel"></label>
+                <label class="wide">{{t('配送备注','Комментарий курьеру')}}<input v-model.trim="addressForm.note" maxlength="80"></label>
+              </div>
+              <label class="check"><input type="checkbox" v-model="addressForm.isDefault">{{t('设为默认地址','Сделать основным адресом')}}</label>
+              <p v-if="addressError" role="alert">{{message(addressError)}}</p>
+              <div class="actions">
+                <button class="primary" type="submit">{{savingAddress?t('保存中…','Сохранение…'):t('送到这里','Доставить сюда')}}</button>
+                <button v-if="editingId" type="button" @click="removeAddress">{{t('删除','Удалить')}}</button>
+              </div>
+            </fieldset>
+          </form>
+          <div class="map">
+            <iframe v-if="mapUrl" :src="mapUrl" :title="t('圣彼得堡地图','Карта Санкт-Петербурга')" referrerpolicy="no-referrer"></iframe>
+          </div>
+        </div>
+      </dialog>
+      <div class="columns">
+        <fieldset :disabled="savingAddress || submitting || loadingAddresses">
+          <div class="switch">
+            <button :aria-pressed="delivery" @click="mode='delivery'">{{t('外卖配送','Доставка')}}</button>
+            <button :aria-pressed="!delivery" @click="mode='pickup'">{{t('到店自提','Самовывоз')}}</button>
+          </div>
+          <h2>{{t('联系方式','Контактная информация')}}</h2>
+          <div class="fields">
+            <label>{{t('姓名','Имя')}} *<input v-model.trim="contact.name" maxlength="80" autocomplete="name" :readonly="saved"></label>
+            <label>{{t('联系电话','Телефон')}} *<input v-model.trim="contact.phone" maxlength="24" type="tel" autocomplete="tel" placeholder="+7" :readonly="saved"></label>
+          </div>
+          <template v-if="delivery">
+            <h2>{{t('配送地址','Адрес')}}</h2>
+            <button class="address-link" aria-haspopup="dialog" @click="openAddress">
+              {{selectedAddress ? displayAddress(selectedAddress.address) : t('填写地址','Указать адрес')}} <span aria-hidden="true">›</span>
+            </button>
+            <label class="quiet"><input type="checkbox" v-model="noIntercom">{{t('请勿按门铃','Не звонить в домофон')}}</label>
+          </template>
+          <template v-else>
+            <h2>{{t('自提门店','Ресторан')}}</h2>
+            <p>{{t('圣彼得堡，药剂师河滨路 12 号','Санкт-Петербург, Аптекарская набережная, 12')}}</p>
+          </template>
+          <h2>{{delivery?t('配送时间','Время доставки'):t('自提时间','Время самовывоза')}}</h2>
+          <div class="tiles times">
+            <button disabled>{{t('尽快','Как можно быстрее')}}</button>
+            <button disabled>{{t('指定时间','Ко времени')}}</button>
+          </div>
+          <small>{{t('暂不支持预约，时间由餐厅确认。','Выбор времени пока недоступен. Время уточнит ресторан.')}}</small>
+          <h2>{{t('支付方式','Оплата')}}</h2>
+          <div class="tiles payment">
+            <button disabled><svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9V3zm0 6 6 3-6 3"/></svg>{{t("快速支付","СБП")}}</button>
+            <button disabled><b>A</b>{{t('阿尔法支付','Альфа Pay')}}</button>
+            <button disabled><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>{{t('在线支付','Картой')}}</button>
+            <button disabled><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>{{t('现金','Наличные')}}</button>
+          </div>
+          <small>{{t('支付功能暂未开放，提交订单不会扣款。','Оплата пока недоступна. При оформлении деньги не списываются.')}}</small>
+          <a class="outline back" href="../../index.jsp?cart=1#menu">‹　{{t('返回购物车','Вернуться в корзину')}}</a>
+        </fieldset>
+        <aside>
+          <h2>{{t('您的订单','Ваш заказ')}}</h2>
+          <p v-if="!items.length">{{t('购物车为空','Корзина пуста')}}</p>
+          <div v-for="item in items" :key="item.id || item.goodid" class="dish">
+            <span>{{lang==='ru' && item.ruName || item.goodname}}</span>
+            <small>{{item.buynumber}} {{t('份','шт.')}}</small>
+            <strong>{{money(item.price*item.buynumber)}}</strong>
+          </div>
+          <div class="row"><span>{{delivery?t('配送费','Доставка'):t('到店自提','Самовывоз')}}</span>{{delivery?t('待确认','Уточняется'):'0 ₽'}}</div>
+          <div class="row total">{{t('合计','Итого')}}<strong>{{money(subtotal)}}</strong></div>
+          <small v-if="delivery">{{t('仅含菜品，未含配送费','Без учёта стоимости доставки')}}</small>
+          <button class="primary" :disabled="submitting || savingAddress || loadingAddresses || !items.length || loadingPrices || !priceReady" @click="submitOrder">{{submitting?t('提交中…','Отправка…'):t('提交订单','Оформить заказ')}}</button>
+        </aside>
       </div>
-      <p style="font-size:11px;color:#819086;margin-top:18px">Xiuhua · V13.2 TEST</p>
-    </div>
-
-    <div v-if="error && !success" class="xh-global-error" role="alert">{{error}}</div>
-    <div v-if="!success" class="xh-columns">
-      <section class="xh-main">
-        <div class="xh-panel xh-mode-panel">
-          <div class="xh-section-heading"><div><span class="xh-section-number">01</span><h2>取餐方式 <small>/ Способ получения</small></h2></div></div>
-          <div class="xh-mode-switch" role="group" aria-label="取餐方式">
-            <button type="button" :class="['xh-mode', {active:mode==='delivery'}]" :aria-pressed="mode==='delivery'" @click="mode='delivery'">
-              <span class="xh-mode-symbol">↗</span><span><strong>外卖配送</strong><small>Доставка</small></span><span class="xh-mode-check">✓</span>
-            </button>
-            <button type="button" :class="['xh-mode', {active:mode==='pickup'}]" :aria-pressed="mode==='pickup'" @click="mode='pickup'">
-              <span class="xh-mode-symbol">⌂</span><span><strong>到店自取</strong><small>Самовывоз</small></span><span class="xh-mode-check">✓</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="xh-panel" v-if="mode==='delivery'">
-          <div class="xh-section-heading"><div><span class="xh-section-number">02</span><h2>配送地址 <small>/ Адрес доставки</small></h2></div><button class="xh-text-btn" type="button" @click="startNew">＋ 新增地址 / Новый адрес</button></div>
-          <div v-if="loadingAddresses" class="xh-loading">正在加载常用地址… / Загрузка адресов…</div>
-          <div v-else-if="addresses.length" class="xh-address-grid">
-            <button v-for="a in addresses" :key="a.id" type="button" :class="['xh-address-card',{selected:!showAddressForm && selectedAddressId===a.id}]" @click="chooseAddress(a)">
-              <span class="xh-address-top"><strong>{{a.name}}</strong><em v-if="a.isdefault==='是'">默认 / Основной</em><span class="xh-radio"></span></span>
-              <span class="xh-address-phone">{{a.phone}}</span>
-              <span class="xh-address-line">{{a.address}}</span>
-            </button>
-          </div>
-          <div v-if="!loadingAddresses && !addresses.length" class="xh-empty-address">还没有保存的配送地址。请在下方填写。<br><small>Адресов пока нет. Добавьте новый адрес ниже.</small></div>
-          <div v-if="!showAddressForm && selectedAddress" class="xh-address-tools"><button type="button" @click="editAddress(selectedAddress)">编辑此地址 / Изменить</button><button type="button" @click="removeAddress(selectedAddress)" class="danger">删除 / Удалить</button></div>
-          <div v-if="showAddressForm" class="xh-address-form">
-            <div class="xh-form-title">{{editingId?'编辑地址 / Редактировать адрес':'新增配送地址 / Новый адрес'}}</div>
-            <div class="xh-form-grid">
-              <label class="xh-field"><span>收货人姓名 <small>/ Имя получателя</small><b>*</b></span><input v-model.trim="addressForm.name" maxlength="80" autocomplete="name" placeholder="例如：Александр"></label>
-              <label class="xh-field"><span>联系电话 <small>/ Телефон</small><b>*</b></span><input v-model.trim="addressForm.phone" maxlength="24" type="tel" autocomplete="tel" placeholder="+7 999 123-45-67"></label>
-              <label class="xh-field full"><span>街道及门牌号 <small>/ Улица и номер дома</small><b>*</b></span><input v-model.trim="addressForm.street" maxlength="170" autocomplete="street-address" placeholder="Санкт-Петербург, Невский проспект, д. 28"></label>
-              <label class="xh-field"><span>公寓 <small>/ Квартира</small></span><input v-model.trim="addressForm.apartment" maxlength="15" placeholder="25"></label>
-              <label class="xh-field"><span>楼层 <small>/ Этаж</small></span><input v-model.trim="addressForm.floor" maxlength="10" placeholder="4"></label>
-              <label class="xh-field"><span>单元 <small>/ Подъезд</small></span><input v-model.trim="addressForm.entrance" maxlength="10" placeholder="2"></label>
-              <label class="xh-field"><span>门禁 <small>/ Домофон</small></span><input v-model.trim="addressForm.intercom" maxlength="15" placeholder="25К"></label>
-              <label class="xh-field full"><span>配送备注 <small>/ Комментарий курьеру</small></span><textarea v-model.trim="addressForm.note" maxlength="80" rows="2" placeholder="例如：请不要按门铃 / Не звонить в дверь"></textarea></label>
-            </div>
-            <label class="xh-check"><input type="checkbox" v-model="addressForm.isDefault"><span>设为默认地址 / Сделать основным адресом</span></label>
-            <div class="xh-form-actions"><button class="xh-button-primary" type="button" :disabled="savingAddress" @click="saveAddress">{{savingAddress?'保存中…':'保存并选择地址 / Сохранить адрес'}}</button><button v-if="addresses.length" class="xh-button-quiet" type="button" @click="cancelAddressForm">取消 / Отмена</button></div>
-          </div>
-          <div class="xh-hint">目前暂不使用地图定位，请填写完整街道、门牌号及门禁信息。<br>Пока без карты: укажите полный адрес доставки.</div>
-        </div>
-
-        <div class="xh-panel" v-if="mode==='pickup'">
-          <div class="xh-section-heading"><div><span class="xh-section-number">02</span><h2>取餐联系人 <small>/ Контактные данные</small></h2></div></div>
-          <p class="xh-intro">请留下姓名和俄罗斯手机号，方便餐厅联系您确认取餐。<br>Оставьте имя и телефон для подтверждения самовывоза.</p>
-          <div class="xh-form-grid">
-            <label class="xh-field"><span>姓名 <small>/ Имя</small><b>*</b></span><input v-model.trim="pickup.name" maxlength="80" autocomplete="name" placeholder="例如：Александр"></label>
-            <label class="xh-field"><span>联系电话 <small>/ Телефон</small><b>*</b></span><input v-model.trim="pickup.phone" maxlength="24" type="tel" autocomplete="tel" placeholder="+7 999 123-45-67"></label>
-          </div>
-          <div class="xh-hint">取餐时间和门店由餐厅确认。 / Время и место выдачи подтвердит ресторан.</div>
-        </div>
-
-        <div class="xh-panel xh-dishes">
-          <div class="xh-section-heading"><div><span class="xh-section-number">03</span><h2>订单明细 <small>/ Ваш заказ</small></h2></div><span class="xh-count">{{totalCount}} 件 / поз.</span></div>
-          <div v-if="!items.length" class="xh-empty-address">购物车为空。<a href="../../index.jsp#menu">去选菜 / В меню</a></div>
-          <div v-for="(item,index) in items" :key="index" class="xh-dish-row">
-            <div class="xh-dish-photo"><img :src="photo(item)" @error="photoError($event)" alt="" loading="lazy"></div>
-            <div class="xh-dish-name"><strong>{{item.goodname}}</strong><small>{{money(item.price)}} × {{item.buynumber}}</small></div>
-            <span class="xh-dish-qty">× {{item.buynumber}}</span>
-            <strong class="xh-dish-total">{{money(Number(item.price)*Number(item.buynumber))}}</strong>
-          </div>
-          <div class="xh-dish-footer"><span>需要修改菜品数量？ / Изменить количество?</span><a href="../cart/list.jsp">返回购物车 →</a></div>
-        </div>
-      </section>
-
-      <aside class="xh-aside">
-        <div class="xh-panel xh-summary">
-          <div class="xh-summary-heading">订单汇总 <small>/ Итого</small></div>
-          <div class="xh-summary-row"><span>菜品小计 / Блюда</span><strong>{{money(subtotal)}}</strong></div>
-          <div class="xh-summary-row"><span>配送费 / Доставка</span><span>{{mode==='pickup'?'0 ₽':'待确认 / Уточняется'}}</span></div>
-          <div class="xh-summary-divider"></div>
-          <div class="xh-summary-total"><span>菜品合计 <small>/ Сумма блюд</small></span><strong>{{money(subtotal)}}</strong></div>
-          <p class="xh-summary-note" v-if="mode==='delivery'">仅模拟菜品金额，配送费尚未计入；不会真实扣款。<br>Тестовая оплата только блюд, доставка не включена.</p>
-          <p class="xh-summary-note" v-else>提交后进入 ЮKassa 模拟支付，不会真实扣款。<br>После оформления — тестовая оплата ЮKassa.</p>
-          <div v-if="error" class="xh-error" role="alert">{{error}}</div>
-          <button class="xh-submit" type="button" :disabled="submitting || loadingAddresses || !items.length || loadingPrices || !priceReady" @click="submitOrder">{{submitting?'正在提交 / Отправка…':'提交并付款 / Оформить и оплатить'}} <span>→</span></button>
-          <div class="xh-lock">♧ 测试模式 · 不会真实扣款<br>Тестовый режим без реального списания</div>
-        </div>
-        <div class="xh-support"><strong>需要帮助？ / Нужна помощь?</strong><span>请联系餐厅工作人员确认配送范围及费用。</span></div>
-      </aside>
-    </div>
+    </template>
   </main>
-  <footer class="xh-footer">© XIUHUA RESTAURANT <span>·</span> 用心做好每一道菜</footer>
+  <footer><span>© {{t('秀华餐厅','Ресторан Сюхуа')}}</span><a href="tel:+79657898999">+7 (965) 789-89-99</a><a href="../../index.jsp#menu">{{t('菜单','Меню')}}</a></footer>
 </div>
 <script src="../../js/vue.js"></script>
-<script src="../../assets/cart-images.js?v=1"></script>
-<script src="../../assets/checkout-v13.2.js?v=13.2"></script>
+<script src="../../assets/checkout-v13.2.js?v=20"></script>
 </body>
 </html>

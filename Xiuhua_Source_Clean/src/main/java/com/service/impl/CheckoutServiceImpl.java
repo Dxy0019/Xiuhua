@@ -85,6 +85,9 @@ public class CheckoutServiceImpl implements CheckoutService {
         if (!russianPhone(phone)) throw new IllegalArgumentException("请输入有效的俄罗斯手机号 / Проверьте номер +7");
         String snapshot = ("delivery".equals(mode) ? "外卖 / Доставка" : "自取 / Самовывоз")
                 + " | " + name + " | " + phone + ("delivery".equals(mode) ? " | " + destination : "");
+        if ("delivery".equals(mode) && request.isNoIntercom()) {
+            snapshot += " | Не звонить в домофон";
+        }
         if (snapshot.length() > 200)
             throw new IllegalArgumentException("地址信息过长，请缩短备注 / Слишком длинный адрес");
 

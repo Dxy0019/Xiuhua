@@ -2,14 +2,23 @@
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "WORK_LOG.md"
 software_version: "V14.0 OTP TEST + V13.2 TEST（源码混合基线；Maven 1.0-SNAPSHOT；实际生产版本待确认）"
-document_version: "2.0.0"
-last_updated: "2026-12-21"
+document_version: "2.0.1"
+last_updated: "2026-12-24"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
 analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A1 独立检查"
 ---
 
 # 工作日志与历史决策
+
+## 2026-12-24 — 完整版界面与下单流程
+
+- 源码提交 [72c0dd2](https://github.com/Dxy0019/Xiuhua/commit/72c0dd2)，分支 codex/menu-weights。
+- 新增菜品收藏、侧滑购物车和数量更新状态，重做结算与地址弹窗。支付和预约时间为界面预留，配送与自提沿用订单流程。
+- 统一中俄语言偏好及后台视觉，原生管理模块替换旧页面。本地入口统一为 /xiuhua。
+- 本地浏览器检查覆盖菜单、购物车、结算、个人中心及后台主要模块。正式浏览版不在本次发布范围内。
+- 后台俄语字体入口为 src/main/webapp/resources/css/xiuhua-admin-base.css。共享西里尔字体在 front/assets/cyrillic-font.css。
+
 
 ## 日志维护规则
 

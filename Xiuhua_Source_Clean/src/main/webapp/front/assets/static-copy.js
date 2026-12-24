@@ -26,7 +26,7 @@
    const walker=document.createTreeWalker(section,NodeFilter.SHOW_TEXT);
    while(walker.nextNode()){
      const n=walker.currentNode;
-     if(!n.parentElement.closest('script,style,template,svg,[lang="zh-CN"]:not(html),[data-switch-language]') && !n.data.includes('{{'))n.data=translate(n.data);
+     if(!n.parentElement.closest('script,style,template,svg,[translate="no"],[lang="zh-CN"]:not(html),[data-switch-language]') && !n.data.includes('{{'))n.data=translate(n.data);
    }
    for(const el of section.querySelectorAll('[placeholder],[aria-label],[alt],[data-label],[title]')){
      for(const attr of ['placeholder','aria-label','alt','data-label','title']){

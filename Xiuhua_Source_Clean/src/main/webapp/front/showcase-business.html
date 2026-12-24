@@ -975,21 +975,28 @@ html{scroll-padding-top:106px}
 
 <style>
 html[data-localizing] body{visibility:hidden}
-button[data-switch-language]{font:500 14px/1.3 "Xiuhua Cyrillic",Arial,sans-serif;cursor:pointer;background:transparent;color:#953537;border:0;padding:7px;white-space:nowrap;letter-spacing:0}
-button[data-switch-language]:hover{text-decoration:underline}
-@media(max-width:600px){button[data-switch-language]{font-size:12px;padding:4px}}
 </style>
 <script>document.documentElement.setAttribute('data-localizing','');window.addEventListener('DOMContentLoaded',()=>document.documentElement.removeAttribute('data-localizing'))</script>
 <style>
-.admin-menu-mode [data-switch-language]{display:none!important}
-#siteHeader [data-switch-language]{color:#953537;font-size:13px}
 @media(max-width:680px){
- #siteHeader [data-switch-language]{font-size:11px;padding:2px}
  #siteHeader .brand-words{display:none}
  #siteHeader .header-inner{padding-inline:8px;gap:4px}
  #siteHeader .header-actions{gap:2px}
 }
 </style><link rel="stylesheet" href="../resources/css/xiuhua-admin-menu.css?v=21">
+<style>
+.site-language{position:relative;color:#953537}
+.site-language summary{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 6px;cursor:pointer;list-style:none;white-space:nowrap;font-size:13px;font-weight:600}
+.site-language summary::-webkit-details-marker{display:none}
+.site-language summary svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.55}
+.site-language-options{position:absolute;z-index:10;inset-inline-end:0;top:calc(100% + 8px);min-width:145px;padding:5px;background:#fff;border:1px solid #e8dfd8;border-radius:12px;box-shadow:0 10px 24px #24181722}
+.site-language-options button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:#24292d;text-align:left;font:inherit;font-size:14px;cursor:pointer}
+.site-language-options button:hover,.site-language-options button[aria-current="true"]{background:#f8eeee;color:#953537}
+.site-language-check{visibility:hidden;color:#953537}
+.site-language-options [aria-current="true"] .site-language-check{visibility:visible}
+.admin-menu-mode .site-language{display:none}
+@media(max-width:680px){.site-language summary{font-size:11px;gap:4px;padding-inline:2px}.site-language summary svg{width:14px;height:14px}}
+</style>
 </head>
 <body data-static-copy>
 <a class="skip-link" href="#main">Перейти к содержанию / 跳转到正文</a>
@@ -1011,7 +1018,14 @@ button[data-switch-language]:hover{text-decoration:underline}
   <a class="reservation-secondary" href="tel:+79657997888">+7 (965) 799-78-88</a>
 </div>
 <div class="header-actions">
-<button type="button" data-switch-language></button><button type="button" class="header-icon" id="headerDishSearch" aria-label="Поиск блюд / 搜索菜品"><span class="header-magnifier" aria-hidden="true"></span></button>
+<details class="site-language" id="siteLanguage">
+  <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Язык / 语言</span></summary>
+  <div class="site-language-options" translate="no">
+    <button type="button" lang="ru" data-language="ru">Русский <span class="site-language-check" aria-hidden="true">✓</span></button>
+    <button type="button" lang="zh-CN" data-language="zh">中文 <span class="site-language-check" aria-hidden="true">✓</span></button>
+  </div>
+</details>
+<button type="button" class="header-icon" id="headerDishSearch" aria-label="Поиск блюд / 搜索菜品"><span class="header-magnifier" aria-hidden="true"></span></button>
 <button type="button" class="header-icon" id="headerFavorites" aria-label="Избранное / 我的喜欢" aria-pressed="false">♡</button>
 <a class="nav-cart" href="?cart=1#menu" aria-label="Корзина / 购物车"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></a>
 <a class="loyalty-link" id="headerLoyalty" href="./pages/account/hub.jsp?view=loyalty" aria-label="Программа лояльности / 会员积分" hidden>Б 0</a>
@@ -1112,7 +1126,7 @@ button[data-switch-language]:hover{text-decoration:underline}
       <p class="contact-value">Ежедневно: 09:30–21:30<br/></p>
     </div>
     <div><h3>Адрес ресторана </h3>
-      <p class="contact-value">Санкт-Петербург,<br/>Аптекарская набережная, 12</p>
+      <p class="contact-value" lang="ru" translate="no">Санкт-Петербург,<br/>Аптекарская набережная, 12</p>
       <a class="map-link" href="https://yandex.ru/maps/?text=Санкт-Петербург%2C%20Аптекарская%20набережная%2C%2012" rel="noopener noreferrer" target="_blank">На карте <span aria-hidden="true">↗</span></a>
     </div>
     <div><h3>Электронная почта </h3>
@@ -1203,7 +1217,34 @@ button[data-switch-language]:hover{text-decoration:underline}
   <p role="status"></p>
  </form>
 </dialog>
-<script src="./assets/static-copy.js?v=1"></script>
+<script src="./assets/static-copy.js?v=2"></script>
+<script>
+{
+  const languageMenu = document.getElementById('siteLanguage');
+  const summary = languageMenu.querySelector('summary');
+  for (const option of languageMenu.querySelectorAll('[data-language]')) {
+    option.setAttribute('aria-current', String(option.dataset.language === XHLocale.lang));
+    option.addEventListener('click', () => {
+      if (option.dataset.language === XHLocale.lang) {
+        languageMenu.open = false;
+        summary.focus();
+        return;
+      }
+      XHLocale.save(option.dataset.language);
+      location.reload();
+    });
+  }
+  document.addEventListener('click', event => {
+    if (!languageMenu.contains(event.target)) languageMenu.open = false;
+  });
+  languageMenu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && languageMenu.open) {
+      languageMenu.open = false;
+      summary.focus();
+    }
+  });
+}
+</script>
 <script src="./assets/menu-admin.js?v=20"></script>
 <script id="inline-showcase-js">
 (async function(){
@@ -1557,7 +1598,7 @@ button[data-switch-language]:hover{text-decoration:underline}
   <footer class="drawer-footer"><div><span>{{t('合计','Итого')}}</span><strong>{{formatMoney(totalPrice)}}</strong></div><button class="drawer-checkout" @click="checkout" :disabled="isWorking || !!error || !dataList.length" :aria-busy="String(isWorking)" :aria-label="isWorking?t('正在更新购物车','Обновление корзины'):t('去结算','Перейти к оформлению')"><span class="drawer-checkout-label" :class="{'is-hidden':isWorking}">{{t('去结算','Перейти к оформлению')}}</span><span v-show="isWorking" class="drawer-spinner" aria-hidden="true"></span></button><small>{{t('配送费用以结算页面为准','Доставка рассчитывается при оформлении')}}</small></footer>
 </div></dialog>
 <script src="./js/vue.js"></script>
-<script src="./assets/cart-drawer.js?v=20"></script>
+<script src="./assets/cart-drawer.js?v=21"></script>
 
 </body>
 </html>

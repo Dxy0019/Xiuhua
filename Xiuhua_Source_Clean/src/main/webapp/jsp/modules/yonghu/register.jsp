@@ -14,7 +14,6 @@
 <script type="text/javascript"
 	src="${pageContext.request.contextPath}/resources/assets2/js/jquery.min.js"></script>
 
-<!--  <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/assets2/css/style.css"> -->
 <link rel="stylesheet"
 	href="${pageContext.request.contextPath}/resources/assets2/css/loader-style.css">
 <link rel="stylesheet"
@@ -212,17 +211,12 @@
 	<!--  END OF PAPER WRAP -->
 
 	<!-- MAIN EFFECT -->
-	<!--<script type="text/javascript" src="${pageContext.request.contextPath}/resources/assets2/js/preloader.js"></script>-->
 	<script type="text/javascript"
 		src="${pageContext.request.contextPath}/resources/assets2/js/bootstrap.js"></script>
-	<!--<script type="text/javascript" src="${pageContext.request.contextPath}/resources/assets2/js/app.js"></script>-->
-	<!--<script type="text/javascript" src="${pageContext.request.contextPath}/resources/assets2/js/load.js"></script>-->
-	<!--<script type="text/javascript" src="${pageContext.request.contextPath}/resources/assets2/js/main.js"></script>-->
 	<script type="text/javascript"
 		src="${pageContext.request.contextPath}/resources/js/jquery.form.js"></script>
 
 	<!--<script src="http://maps.googleapis.com/maps/api/js?sensor=false" type="text/javascript"></script> -->
-	<!--<script type="text/javascript" src="${pageContext.request.contextPath}/resources/assets2/js/map/gmap3.js"></script> -->
 	<script type="text/javascript" charset="utf-8" src="${pageContext.request.contextPath}/resources/js/validate/jquery.validate.min.js"></script>
 	<script type="text/javascript" charset="utf-8" src="${pageContext.request.contextPath}/resources/js/validate/messages_zh.js"></script>
 	<script type="text/javascript" charset="utf-8" src="${pageContext.request.contextPath}/resources/js/validate/card.js"></script>

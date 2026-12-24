@@ -62,7 +62,7 @@
       },
       formatMoney: function (amount) {
         var n = Number(amount);
-        return Number.isFinite(n) ? n.toLocaleString('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₽' : '—';
+        return Number.isFinite(n) ? n.toLocaleString('ru-RU', {minimumFractionDigits:Number.isInteger(n) ? 0 : 2, maximumFractionDigits:2}) + ' ₽' : '—';
       },
       itemName:function(item){var card=document.querySelector('[data-id="'+item.goodid+'"]');return card?.querySelector('.dish-name')?.textContent||item.goodname;},
       photo: function (item) {

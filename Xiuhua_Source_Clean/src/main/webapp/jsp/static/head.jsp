@@ -5,7 +5,7 @@
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<title>秀华餐厅 · 管理后台</title>
 	<!-- Fav  Icon Link -->
-	<link rel="shortcut icon" type="image/png" href="${pageContext.request.contextPath}/resources/images/fav.png">
+	<link rel="shortcut icon" type="image/png" href="${pageContext.request.contextPath}/front/assets/favicon.png">
 	<!-- Bootstrap core CSS -->
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/bootstrap.min.css">
 	<!-- themify icons CSS -->

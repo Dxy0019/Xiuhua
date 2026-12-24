@@ -158,7 +158,6 @@
 	</a>
 	<!-- /Back to Top -->
 	<%@ include file="../../static/foot.jsp"%>
-	<script language="javascript" type="text/javascript" src="${pageContext.request.contextPath}/resources/My97DatePicker/WdatePicker.js"></script>
 
 	<script>
 		<%@ include file="../../utils/menu.jsp"%>

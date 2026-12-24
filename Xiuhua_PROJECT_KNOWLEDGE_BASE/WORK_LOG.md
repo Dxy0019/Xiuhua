@@ -2,7 +2,7 @@
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "WORK_LOG.md"
 software_version: "V14.0 OTP TEST + V13.2 TEST（源码混合基线；Maven 1.0-SNAPSHOT；实际生产版本待确认）"
-document_version: "2.0.2"
+document_version: "2.0.3"
 last_updated: "2026-12-24"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
@@ -10,6 +10,14 @@ analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A
 ---
 
 # 工作日志与历史决策
+
+## 2026-12-24 — 完整版资源清理和前台调整
+
+- 源码提交 [4b60f29](https://github.com/Dxy0019/Xiuhua/commit/4b60f29)。清除 317 个文件，涵盖未使用的 My97DatePicker、旧支付页及标识、模板素材和备份。保留仍有引用的编辑器和初始图片。
+- 购物车单价与合计省略整数末尾的 ,00，非整数保留两位小数。
+- 首页地址在中俄两版均显示俄语原文。顶部语言下拉提供 Русский 和中文，标记并记住所选语言。
+- 本地验证主要入口、已删除路径、金额格式及双向语言切换。改动提交到 codex/menu-weights。
+
 
 ## 2026-12-24 — 完整版旧代码清理
 

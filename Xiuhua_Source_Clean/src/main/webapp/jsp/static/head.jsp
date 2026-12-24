@@ -14,7 +14,7 @@
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/animate.css">
 	<!-- Main CSS -->
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/styles.css">
-	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/green.css" id="style_theme">
+
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/responsive.css">
 	<!-- morris charts -->
 	<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/charts/css/morris.css">

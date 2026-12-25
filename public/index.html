@@ -892,6 +892,15 @@ html{scroll-padding-top:106px}
   to{opacity:1;transform:translateY(0)}
 }
 </style>
+<style>
+@media(max-width:760px){
+  #menuLayoutSwitch{display:none}
+  #menuList .menu-category-heading{grid-column:1/-1;margin:18px 0 2px;color:var(--ink);font:600 clamp(19px,5vw,25px)/1.25 var(--sans)}
+  #menuList .menu-category-heading:first-child{margin-top:0}
+  #menuList .menu-category-heading small{display:block;margin-top:3px;font-size:.72em;font-weight:400}
+  #menuList .menu-category-heading[hidden]{display:none}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию / 跳转到正文</a>
@@ -1418,9 +1427,60 @@ html{scroll-padding-top:106px}
  new MutationObserver(schedule).observe(menuList,{attributes:true,subtree:true,attributeFilter:['hidden','data-layout']});
  if('ResizeObserver' in window)new ResizeObserver(schedule).observe(menuList);
  schedule();
- let current='';const categoryFilters=$('categoryFilters');const categories=new Map(cards.map(c=>[c.dataset.category,c.dataset.categoryRu]));
- function makeFilter(key,cn,ru){const b=document.createElement('button');b.type='button';b.dataset.category=key;b.setAttribute('aria-pressed',String(key===current));b.append(document.createTextNode(ru));const sub=document.createElement('small');sub.lang='zh-CN';sub.textContent=cn;b.append(sub);b.addEventListener('click',()=>{current=key;applyFilters();});categoryFilters.append(b);}
- makeFilter('','全部','Все');categories.forEach((ru,cn)=>makeFilter(cn,cn,ru));
+ let current='';
+ const categoryFilters=$('categoryFilters');
+ const categories=new Map();
+ for (const card of cards) {
+   const key=card.dataset.category;
+   if (!categories.has(key)) {
+     const heading=document.createElement('h3');
+     heading.className='menu-category-heading';
+     heading.append(document.createTextNode(key));
+     const russian=document.createElement('small');
+     russian.lang='ru';
+     russian.textContent=card.dataset.categoryRu;
+     heading.append(russian);
+     categories.set(key,{heading,cards:[]});
+   }
+   categories.get(key).cards.push(card);
+ }
+
+ const groupedMenu=()=>mobileLayout.matches;
+ function arrangeMenu(){
+   current='';
+   setMenuLayout('double');
+   if (groupedMenu()) {
+     const grouped=[...categories.values()].flatMap(group=>[group.heading,...group.cards]);
+     menuList.replaceChildren(...grouped);
+   } else {
+     menuList.replaceChildren(...cards);
+   }
+   applyFilters();
+ }
+ function makeFilter(key,cn,ru){
+   const button=document.createElement('button');
+   button.type='button';
+   button.dataset.category=key;
+   button.append(document.createTextNode(cn));
+   const subtitle=document.createElement('small');
+   subtitle.lang='ru';
+   subtitle.textContent=ru;
+   button.append(subtitle);
+   button.setAttribute('aria-pressed',String(key===current));
+   button.addEventListener('click',()=>{
+     current=key;
+     applyFilters();
+     if (groupedMenu()) {
+       const heading=categories.get(key)?.heading;
+       const target=heading && !heading.hidden ? heading : $('menu');
+       target.scrollIntoView({block:'start',behavior:'instant'});
+     }
+   });
+   categoryFilters.append(button);
+ }
+ makeFilter('','全部','Все');
+ for (const [key,group] of categories) makeFilter(key,key,group.cards[0].dataset.categoryRu);
+ mobileLayout.addEventListener('change',arrangeMenu);
  const categoryRail=$('categoryRail'),categoryPrev=$('categoryPrev'),categoryNext=$('categoryNext');
  function updateCategoryRail(){
    const max=Math.max(0,categoryFilters.scrollWidth-categoryFilters.clientWidth);
@@ -1442,8 +1502,8 @@ html{scroll-padding-top:106px}
  window.addEventListener('resize',updateCategoryRail);
  if('ResizeObserver' in window)new ResizeObserver(updateCategoryRail).observe(categoryFilters);
  updateCategoryRail();
- function applyFilters(){const query=$('dishSearch').value.normalize('NFC').trim().toLocaleLowerCase();let count=0;cards.forEach(card=>{const hay=(card.querySelector('.dish-name').textContent+' '+card.querySelector('.dish-description').textContent+' '+JSON.parse(card.dataset.imageKeys).join(' ')).normalize('NFC').toLocaleLowerCase();const show=(!current||card.dataset.category===current)&&hay.includes(query);card.hidden=!show;if(show)count++;});categoryFilters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===current)));$('menuCount').textContent=count+' '+(count%100>=11&&count%100<=14?'позиций':count%10===1?'позиция':count%10>=2&&count%10<=4?'позиции':'позиций')+' / 共 '+count+' 项';$('emptyResults').hidden=count!==0;}
- $('dishSearch').addEventListener('input',applyFilters);applyFilters();
+ function applyFilters(){const query=$('dishSearch').value.normalize('NFC').trim().toLocaleLowerCase();let count=0;cards.forEach(card=>{const hay=(card.querySelector('.dish-name').textContent+' '+card.querySelector('.dish-description').textContent+' '+JSON.parse(card.dataset.imageKeys).join(' ')).normalize('NFC').toLocaleLowerCase();const show=(groupedMenu()||!current||card.dataset.category===current)&&hay.includes(query);card.hidden=!show;if(show)count++;});for(const group of categories.values())group.heading.hidden=group.cards.every(card=>card.hidden);categoryFilters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===current)));$('menuCount').textContent=count+' '+(count%100>=11&&count%100<=14?'позиций':count%10===1?'позиция':count%10>=2&&count%10<=4?'позиции':'позиций')+' / 共 '+count+' 项';$('emptyResults').hidden=count!==0;}
+ $('dishSearch').addEventListener('input',applyFilters);arrangeMenu();
  const dialog=$('dishDialog');let selected=null, previousFocus=null;
  function openDish(card){selected=card;previousFocus=document.activeElement;const title=card.querySelector('.dish-name').textContent;$('dialogTitle').textContent=title;$('dialogChinese').textContent=card.querySelector('.dish-description').textContent;renderPrice(card,$('dialogPrice'));showPhoto($('dialogImage'),photos[card.dataset.id],title,true);if(typeof dialog.showModal==='function'){dialog.showModal();}else{dialog.setAttribute('open','');}}
  function closeDish(){if(typeof dialog.close==='function')dialog.close();else{dialog.removeAttribute('open');selected=null;previousFocus?.focus();}}

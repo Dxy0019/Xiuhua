@@ -77,7 +77,7 @@ progress{width:44%;height:12px}
 .carousel button{background:#28282a;color:white;font:24px/32px "Xiuhua Cyrillic",Arial;border-radius:50%}
 .tiers{display:flex;gap:16px;overflow:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:26px 0 16px}
 .tiers article{scroll-snap-align:start;flex:0 0 min(100%,286px);background:white;border-radius:24px;padding:16px;text-align:center;box-shadow:0 6px 18px #24101008}
-.tiers article:first-child{box-shadow:inset 0 0 0 1px #95353755;color:var(--red)}
+.tiers article[aria-current="true"]{box-shadow:inset 0 0 0 1px #95353755;color:var(--red)}
 .tiers h3{font-size:20px;letter-spacing:-.04em;margin-bottom:3px}
 .tiers article div{display:flex;align-items:center;text-align:left;background:#f5f5f5;color:#292929;border-radius:14px;padding:14px;gap:12px;font-size:14px;margin-top:12px}
 .tiers b{font-size:29px;letter-spacing:-.05em}

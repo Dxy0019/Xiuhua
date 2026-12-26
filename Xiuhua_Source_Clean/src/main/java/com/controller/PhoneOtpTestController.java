@@ -23,6 +23,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class PhoneOtpTestController {
     @Autowired private YonghuService users;
     @Autowired private TokenService tokens;
+    @Autowired private com.service.AccountAccessService access;
     private final TestPhoneOtp otp = new TestPhoneOtp();
     private boolean permitted(HttpServletRequest request, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
@@ -55,11 +56,12 @@ public class PhoneOtpTestController {
             user.setXingming("测试顾客 / Тестовый гость");
             user.setShoujihaoma(phone);
             user.setMima(PasswordSecurity.hash(UUID.randomUUID().toString()));
-            user.setMoney(0.0f);
+            user.setMoney(java.math.BigDecimal.ZERO);
             if (!users.insert(user)) return R.error("测试用户创建失败 / Ошибка создания профиля");
         } else if (!phone.equals(user.getShoujihaoma())) {
             return R.error(409,"测试身份冲突，请联系管理员 / Конфликт тестового профиля");
         }
+        if (access.disabled(user.getId())) return R.error(403,"账号不可用 / Аккаунт недоступен");
         String token = TestPhoneOtp.token();
         Date expires = new Date(System.currentTimeMillis()+30L*24*60*60*1000);
         // Separate token row for each browser; existing payment/cart endpoints use the same auth interceptor.

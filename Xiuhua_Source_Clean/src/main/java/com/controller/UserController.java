@@ -40,10 +40,10 @@ import com.utils.LoginThrottle;
 @RequestMapping("users")
 @RestController
 public class UserController{
-	
+
 	@Autowired
 	private UserService userService;
-	
+
 	@Autowired
 	private TokenService tokenService;
 
@@ -52,11 +52,14 @@ public class UserController{
     @PostMapping(value = "/login")
     public R login(String username, String password, HttpServletRequest request) {
         String account = username == null ? "" : username.trim();
-        String key = "admin:" + request.getRemoteAddr() + ":" + account;
-        if (LoginThrottle.blocked(key)) return R.error(429, "尝试次数过多，请稍后再试");
+        if (account.length() > 100) return R.error(400, "账号格式无效 / Неверный логин");
+        String source = "admin:ip:" + request.getRemoteAddr();
+        String key = "admin:account:" + account.toLowerCase(java.util.Locale.ROOT);
+        if (LoginThrottle.blocked(source, 30) || LoginThrottle.blocked(key)) return R.error(429, "尝试次数过多，请稍后再试");
         UserEntity user = userService.selectOne(new EntityWrapper<UserEntity>().eq("username", account));
         if (user == null || !PasswordSecurity.matches(password, user.getPassword())) {
             LoginThrottle.fail(key);
+            LoginThrottle.fail(source);
             return R.error("账号或密码不正确");
         }
         LoginThrottle.success(key);
@@ -93,8 +96,8 @@ public class UserController{
 
     @PostMapping(value = "/changePassword")
     public R changePassword(@RequestBody Map<String, String> data, HttpServletRequest request) {
-        if (!"users".equals(request.getSession().getAttribute("tableName"))) return R.error(403, "无权限");
-        Long id = (Long) request.getSession().getAttribute("userId");
+        if (!"users".equals(request.getAttribute("tableName"))) return R.error(403, "无权限");
+        Long id = (Long) request.getAttribute("userId");
         UserEntity user = userService.selectById(id);
         if (user == null || !PasswordSecurity.matches(data.get("currentPassword"), user.getPassword()))
             return R.error("原密码不正确");
@@ -122,7 +125,7 @@ public class UserController{
     @RequestMapping("/list")
     public R list( UserEntity user){
        	EntityWrapper<UserEntity> ew = new EntityWrapper<UserEntity>();
-      	ew.allEq(MPUtil.allEQMapPre( user, "user")); 
+        ew.allEq(MPUtil.allEQMapPre( user, "user"));
         return R.ok().put("data", userService.selectListView(ew));
     }
 
@@ -134,13 +137,13 @@ public class UserController{
         UserEntity user = userService.selectById(id);
         return R.ok().put("data", user);
     }
-    
+
     /**
      * 获取用户的session用户信息
      */
     @RequestMapping("/session")
     public R getCurrUser(HttpServletRequest request){
-    	Long id = (Long)request.getSession().getAttribute("userId");
+        Long id = (Long)request.getAttribute("userId");
         UserEntity user = userService.selectById(id);
         return R.ok().put("data", user);
     }
@@ -176,7 +179,9 @@ public class UserController{
         } else {
             user.setPassword(null);
         }
+        if (user.getId()==null) return R.error(400,"请选择账号");
         userService.updateById(user);
+        tokenService.delete(new EntityWrapper<TokenEntity>().eq("userid",user.getId()).eq("tablename","users"));
         return R.ok();
     }
 
@@ -185,6 +190,8 @@ public class UserController{
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
+        if (ids==null || ids.length==0 || Arrays.asList(ids).contains(null)) return R.error(400,"请选择账号");
+        tokenService.delete(new EntityWrapper<TokenEntity>().eq("tablename","users").in("userid",Arrays.asList(ids)));
         userService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
     }

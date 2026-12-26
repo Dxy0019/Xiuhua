@@ -15,9 +15,9 @@ import com.baomidou.mybatisplus.plugins.Page;
 import com.baomidou.mybatisplus.service.impl.ServiceImpl;
 import com.dao.TokenDao;
 import com.entity.TokenEntity;
-import com.entity.TokenEntity;
 import com.service.TokenService;
-import com.utils.CommonUtil;
+import java.security.SecureRandom;
+import java.util.Base64;
 import com.utils.PageUtils;
 import com.utils.Query;
 
@@ -53,13 +53,16 @@ public class TokenServiceImpl extends ServiceImpl<TokenDao, TokenEntity> impleme
 
 	@Override
 	public String generateToken(Long userid,String username, String tableName, String role) {
-		TokenEntity tokenEntity = this.selectOne(new EntityWrapper<TokenEntity>().eq("userid", userid).eq("role", role));
-		String token = CommonUtil.getRandomString(32);
-		Calendar cal = Calendar.getInstance();   
-    	cal.setTime(new Date());   
+		TokenEntity tokenEntity = this.selectOne(new EntityWrapper<TokenEntity>().eq("userid", userid).eq("tablename", tableName).eq("role", role));
+		byte[] entropy = new byte[32];
+        new SecureRandom().nextBytes(entropy);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(entropy);
+		Calendar cal = Calendar.getInstance();
+        cal.setTime(new Date());
     	cal.add(Calendar.HOUR_OF_DAY, 1);
 		if(tokenEntity!=null) {
 			tokenEntity.setToken(token);
+            tokenEntity.setUsername(username);
 			tokenEntity.setExpiratedtime(cal.getTime());
 			this.updateById(tokenEntity);
 		} else {
@@ -72,7 +75,7 @@ public class TokenServiceImpl extends ServiceImpl<TokenDao, TokenEntity> impleme
 	public TokenEntity getTokenEntity(String token) {
         if (token != null && token.startsWith(com.utils.TestPhoneOtp.TOKEN_PREFIX) && !com.utils.TestPhoneOtp.enabled()) return null;
 		TokenEntity tokenEntity = this.selectOne(new EntityWrapper<TokenEntity>().eq("token", token));
-		if(tokenEntity == null || tokenEntity.getExpiratedtime().getTime()<new Date().getTime()) {
+		if(tokenEntity == null || !token.equals(tokenEntity.getToken()) || tokenEntity.getExpiratedtime() == null || tokenEntity.getExpiratedtime().getTime()<new Date().getTime()) {
 			return null;
 		}
 		return tokenEntity;

@@ -1,5 +1,7 @@
 package com.entity;
 
+import java.math.BigDecimal;
+
 import com.baomidou.mybatisplus.annotations.TableId;
 import com.baomidou.mybatisplus.annotations.TableName;
 import javax.validation.constraints.NotBlank;
@@ -91,13 +93,13 @@ public class CartEntity<T> implements Serializable {
 	 * 单价
 	 */
 					
-	private Float price;
+	private BigDecimal price;
 	
 	/**
 	 * 会员价
 	 */
 					
-	private Float discountprice;
+	private BigDecimal discountprice;
 	
 	
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
@@ -193,25 +195,25 @@ public class CartEntity<T> implements Serializable {
 	/**
 	 * 设置：单价
 	 */
-	public void setPrice(Float price) {
+	public void setPrice(BigDecimal price) {
 		this.price = price;
 	}
 	/**
 	 * 获取：单价
 	 */
-	public Float getPrice() {
+	public BigDecimal getPrice() {
 		return price;
 	}
 	/**
 	 * 设置：会员价
 	 */
-	public void setDiscountprice(Float discountprice) {
+	public void setDiscountprice(BigDecimal discountprice) {
 		this.discountprice = discountprice;
 	}
 	/**
 	 * 获取：会员价
 	 */
-	public Float getDiscountprice() {
+	public BigDecimal getDiscountprice() {
 		return discountprice;
 	}
 

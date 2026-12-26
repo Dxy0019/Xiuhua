@@ -44,6 +44,6 @@
       <%@ include file="../../static/myInfo.js" %>
     });
   </script>
-  <script defer src="${pageContext.request.contextPath}/resources/js/xiuhua-orders-v13.2.js?v=13.2"></script>
+  <script defer src="${pageContext.request.contextPath}/resources/js/xiuhua-orders-v13.2.js?v=20261227"></script>
 </body>
 </html>

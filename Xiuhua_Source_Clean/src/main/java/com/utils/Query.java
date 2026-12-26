@@ -1,4 +1,3 @@
-
 package com.utils;
 
 import java.util.LinkedHashMap;
@@ -46,7 +45,7 @@ public class Query<T> extends LinkedHashMap<String, Object> {
 
         //排序
         if(StringUtils.isNotBlank(sidx) && StringUtils.isNotBlank(order)){
-            this.page.setOrderByField(sidx);
+            if (sidx.matches("[A-Za-z][A-Za-z0-9_]{0,63}")) this.page.setOrderByField(sidx);
             this.page.setAsc("ASC".equalsIgnoreCase(order));
         }
     }
@@ -78,7 +77,7 @@ public class Query<T> extends LinkedHashMap<String, Object> {
 
         //排序
         if(StringUtils.isNotBlank(sidx) && StringUtils.isNotBlank(order)){
-            this.page.setOrderByField(sidx);
+            if (sidx.matches("[A-Za-z][A-Za-z0-9_]{0,63}")) this.page.setOrderByField(sidx);
             this.page.setAsc("ASC".equalsIgnoreCase(order));
         }
 

@@ -1,15 +1,15 @@
 # Xiuhua V5: durable legacy uploads / 菜品图片持久化修复
 # Local development only; this legacy application is not production-hardened.
-FROM maven:3.8.8-eclipse-temurin-8 AS builder
+FROM maven:3.9-eclipse-temurin-17 AS builder
 WORKDIR /project
 COPY pom.xml ./
 COPY src ./src
 COPY docker/config.properties ./src/main/resources/config.properties
 RUN --mount=type=cache,target=/root/.m2 \
-    mvn -B -DskipTests clean package \
+    mvn -B -DfailIfNoTests=true clean package \
     && test -f target/xiuhua.war
 
-FROM tomcat:9.0-jdk8-temurin
+FROM tomcat:9.0-jdk17-temurin
 RUN rm -rf /usr/local/tomcat/webapps/*
 COPY --from=builder /project/target/xiuhua.war /tmp/xiuhua.war
 # Extract before container creation: /upload can now be safely bind-mounted.

@@ -70,16 +70,20 @@ public class StoreupController {
     /**
      * 前端列表
      */
-    @RequestMapping("/list")
-    public R list(@RequestParam Map<String, Object> params,StoreupEntity storeup, HttpServletRequest request){
-    	if(!request.getSession().getAttribute("role").toString().equals("管理员")) {
-    		storeup.setUserid((Long)request.getSession().getAttribute("userId"));
-    	}
-
-        EntityWrapper<StoreupEntity> ew = new EntityWrapper<StoreupEntity>();
-    	PageUtils page = storeupService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, storeup), params), params));
-		request.setAttribute("data", page);
-        return R.ok().put("data", page);
+    @org.springframework.web.bind.annotation.GetMapping("/list")
+    public R list(@RequestParam(value="page", defaultValue="1") int page,
+                  @RequestParam(value="limit", defaultValue="100") int limit,
+                  HttpServletRequest request) {
+        Object user = request.getAttribute("userId");
+        if (!(user instanceof Long) || !"yonghu".equals(request.getAttribute("tableName"))) {
+            return R.error(403, "无权查看收藏 / Нет доступа к избранному");
+        }
+        if (page < 1 || page > 10000 || limit < 1) return R.error(400, "分页无效 / Неверная страница");
+        EntityWrapper<StoreupEntity> own = new EntityWrapper<>();
+        own.eq("userid", user).orderBy("id", false);
+        com.baomidou.mybatisplus.plugins.Page<StoreupEntity> result =
+            new com.baomidou.mybatisplus.plugins.Page<>(page, Math.min(100, limit));
+        return R.ok().put("data", new PageUtils(storeupService.selectPage(result, own)));
     }
 
 	/**

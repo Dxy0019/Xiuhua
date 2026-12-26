@@ -14,7 +14,8 @@ public final class TestPhoneOtp {
     public static final String TOKEN_PREFIX = "otp-test-";
     private static final SecureRandom RANDOM = new SecureRandom();
     private final Map<String, Challenge> challenges = new HashMap<>();
-    public static boolean enabled() { return "true".equalsIgnoreCase(System.getenv("XIUHUA_OTP_TEST_ONLY")); }
+    public static boolean production() { return "production".equalsIgnoreCase(System.getenv("XIUHUA_ENV")) || "prod".equalsIgnoreCase(System.getenv("XIUHUA_ENV")); }
+    public static boolean enabled() { return !production() && "true".equalsIgnoreCase(System.getenv("XIUHUA_OTP_TEST_ONLY")); }
     public static boolean localHost(String host) { return "localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host); }
     public static String normalize(String value) {
         if (value == null || !value.matches("[+0-9() -]{1,24}")) return "";

@@ -16,7 +16,7 @@
   var statusEl = document.getElementById('xho-status');
   var page = 1, size = 20, total = 0, totalPage = 1, rows = [], busy = false;
   var STATUS = {'未支付':'待接单 / Ожидает принятия','已接单':'已接单 / Принят','制作中':'制作中 / Готовится','配送中':'配送中 / В пути','已完成':'已完成 / Завершён','已取消':'已取消 / Отменён','已支付':'旧版已支付 / Оплачен','已发货':'旧版已发货 / Отправлен','已退款':'已退款 / Возврат'};
-  var PAY={'succeeded':'测试已支付 / Тестовая оплата успешна','pending':'待付款 / Ожидает оплаты','creating':'创建付款中 / Создание платежа','canceled':'付款已取消 / Платёж отменён','waiting_for_capture':'待确认 / Ожидает подтверждения','not_started':'未创建在线付款 / Нет онлайн-оплаты','legacy_paid':'旧版已支付（未经核实） / Старый статус'};
+  var PAY={'review':'付款待核对 / Требуется сверка','partially_refunded':'部分退款 / Частичный возврат','refunded':'已退款 / Возврат выполнен','succeeded':'测试已支付 / Тестовая оплата успешна','pending':'待付款 / Ожидает оплаты','creating':'创建付款中 / Создание платежа','canceled':'付款已取消 / Платёж отменён','waiting_for_capture':'待确认 / Ожидает подтверждения','not_started':'未创建在线付款 / Нет онлайн-оплаты','legacy_paid':'旧版已支付（未经核实） / Старый статус'};
   function token() {return sessionStorage.getItem('token') || '';}
   function validAdmin() {return token() && sessionStorage.getItem('accountTableName') === 'users';}
   function api(path, options) {
@@ -82,7 +82,7 @@
     article.appendChild(head);
     var pay=el('div','xho-payment-line');
     pay.appendChild(el('span','xho-pill '+(g.paymentStatus==='succeeded'?'done':''),g.mixed?label('付款与订单状态需核对','Проверьте статусы оплаты и заказа'):(PAY[g.paymentStatus]?bilingual(PAY[g.paymentStatus]):label('付款状态未知','Статус оплаты неизвестен'))));
-    if(g.paymentAmount!=null)pay.appendChild(el('span','',' · '+formatMoney(g.paymentAmount)));
+    if(g.paymentAmount!=null)pay.appendChild(el('span','',' · '+label('原付款金额','Исходная сумма')+' '+formatMoney(g.paymentAmount)));
     article.appendChild(pay);
     var main=el('div','xho-card-main'),items=el('div','xho-items');
     g.items.forEach(function (it) {
@@ -97,15 +97,26 @@
     article.appendChild(main);
     var foot=el('div','xho-card-foot'),total=el('div','xho-total');total.appendChild(el('span','', label('菜品合计','Сумма')));total.appendChild(el('strong','',formatMoney(g.total)));foot.appendChild(total);
     var actions=el('div','xho-actions');
+    var order=g.items[0];
+    if (order.fulfillmentMode==='delivery' && order.paymentMode!=='legacy') {
+      var fee=order.deliveryFee==null ? label('待核定','Уточняется') : formatMoney(order.deliveryFee);
+      total.appendChild(el('small','',label('配送费','Доставка')+' · '+fee));
+    }
     if(g.modern && !g.mixed) {
       (ACTIONS[g.status]||[]).forEach(function (a) {
+        if (!order.paymentMode || order.paymentMode==='legacy') return;
+        if (a.act==='cancel') {
+          if (order.verifiedStatus!=='refunded' && (order.verifiedStatus!=='unpaid' || !['not_started','canceled'].includes(g.paymentStatus))) return;
+        } else if (order.verifiedStatus!=='paid' && !(order.paymentMode==='offline' && order.verifiedStatus==='unpaid')) return;
+        if (order.fulfillmentMode==='pickup' && a.act==='dispatch')
+          a={name:'确认已自提 / Заказ выдан',act:'complete',cls:a.cls};
         var button=el('button','xho-btn '+a.cls,a.act==='cancel'?label('取消订单','Отменить заказ'):bilingual(a.name));button.type='button';
         button.disabled=busy;
         button.addEventListener('click',function(){transition(g,a.act);});
         actions.appendChild(button);
       });
     }
-    if (!g.modern && g.status==='未支付') actions.appendChild(el('small','', label('旧版订单请人工核对','Старый заказ')));
+    if ((!order.paymentMode || order.paymentMode==='legacy') && g.status==='未支付') actions.appendChild(el('small','', label('旧版订单请人工核对','Старый заказ')));
     if (g.mixed) actions.appendChild(el('small','', label('请人工核对状态','Проверить вручную')));
     foot.appendChild(actions);article.appendChild(foot);return article;
   }

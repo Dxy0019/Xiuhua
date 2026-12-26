@@ -64,7 +64,7 @@ public class SiteMediaController {
         return Arrays.asList(SLOTS).contains(key);
     }
 
-    private Path mediaDir() throws IOException {
+    static Path mediaDir() throws IOException {
         String configured = System.getenv("XIUHUA_MEDIA_DIR");
         Path dir = configured == null || configured.trim().length() == 0
                 ? new File(System.getProperty("user.home"), ".xiuhua-media").toPath()
@@ -163,10 +163,9 @@ public class SiteMediaController {
 
     private boolean admin(HttpServletRequest request) {
         // The legacy token interceptor has already verified the Token header.
-        javax.servlet.http.HttpSession session = request.getSession(false);
-        return session != null && "管理员".equals(session.getAttribute("role"))
-                && "users".equals(session.getAttribute("tableName"))
-                && session.getAttribute("userId") != null;
+        return "管理员".equals(request.getAttribute("role"))
+                && "users".equals(request.getAttribute("tableName"))
+                && request.getAttribute("userId") != null;
     }
 
     private boolean sameOrigin(HttpServletRequest request) {
@@ -186,12 +185,16 @@ public class SiteMediaController {
         return admin(request) ? R.ok().put("admin", true) : R.error(403, "需要管理员权限 / Нужны права администратора");
     }
 
-    private static class ValidImage {
+    static class ValidImage {
         byte[] bytes;
         String ext;
     }
 
     private ValidImage validateAndEncode(MultipartFile file) throws IOException {
+        return validateAndEncode(file, false);
+    }
+
+    static ValidImage validateAndEncode(MultipartFile file, boolean avatar) throws IOException {
         if (file == null || file.isEmpty()) throw new IOException("请选择图片 / Выберите фото");
         if (file.getSize() > MAX_BYTES) throw new IOException("图片不能超过 8MB / Максимум 8 МБ");
         byte[] input = file.getBytes();
@@ -211,7 +214,7 @@ public class SiteMediaController {
                     throw new IOException("仅支持 JPG、PNG / Только JPG и PNG");
                 }
                 int w = reader.getWidth(0), h = reader.getHeight(0);
-                if (w < 100 || h < 100 || w > 8000 || h > 8000 || (long)w * h > 36000000L)
+                if (w < (avatar ? 1 : 100) || h < (avatar ? 1 : 100) || w > 8000 || h > 8000 || (long)w * h > (avatar ? 4194304L : 36000000L))
                     throw new IOException("图片尺寸不合适（100–8000 像素）/ Неверный размер изображения");
                 image = reader.read(0);
             } finally { reader.dispose(); }

@@ -2,8 +2,9 @@ name: Deploy business staging
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths: ['Xiuhua_Source_Clean/**', '.github/workflows/business-staging.yml']
   push:
-    branches: [main]
     paths:
       - 'Xiuhua_Source_Clean/**'
       - 'Xiuhua_PROJECT_KNOWLEDGE_BASE/**'
@@ -18,7 +19,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: docker pull mysql:5.7
+      - run: node Xiuhua_Source_Clean/qa/check.cjs
   staging:
+    needs: checks
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

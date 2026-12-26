@@ -6,6 +6,9 @@ import java.util.List;
 public class CheckoutRequest {
     private String requestId;
     private String mode;
+    private String paymentMode;
+    public String getPaymentMode() { return paymentMode; }
+    public void setPaymentMode(String paymentMode) { this.paymentMode = paymentMode; }
     private Long addressId;
     private String name;
     private String phone;

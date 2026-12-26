@@ -2,6 +2,8 @@ package com.controller;
 
 import com.entity.dto.CheckoutRequest;
 import com.service.CheckoutService;
+import com.service.impl.OrderConflict;
+import org.springframework.dao.ConcurrencyFailureException;
 import com.utils.R;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,12 +19,16 @@ public class CheckoutController {
 
     @RequestMapping(value = "/submit", method = RequestMethod.POST)
     public R submit(@RequestBody CheckoutRequest payload, HttpServletRequest request) {
-        Object uid = request.getSession().getAttribute("userId");
-        String table = String.valueOf(request.getSession().getAttribute("tableName"));
+        Object uid = request.getAttribute("userId");
+        String table = String.valueOf(request.getAttribute("tableName"));
         if (!(uid instanceof Long) || !"yonghu".equals(table))
             return R.error(403, "请使用顾客账号登录 / Войдите как покупатель");
         try {
             return R.ok().put("data", checkoutService.createCheckout(payload, (Long) uid));
+        } catch (OrderConflict e) {
+            return R.error(409, e.getMessage());
+        } catch (ConcurrencyFailureException e) {
+            return R.error(409, "订单繁忙，请按原请求重试 / Повторите тот же запрос");
         } catch (IllegalArgumentException e) {
             return R.error(400, e.getMessage());
         }

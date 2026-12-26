@@ -35,7 +35,8 @@ public final class PasswordSecurity {
     }
 
     public static boolean matches(String supplied, String stored) {
-        if (supplied == null || stored == null) return false;
+        if (supplied == null || supplied.isEmpty() || supplied.length() > 256 || stored == null || stored.isEmpty()) return false;
+        if (TestPhoneOtp.production() && !isHashed(stored)) return false;
         if (!isHashed(stored)) {
             // Legacy plaintext account: upgraded to PBKDF2 after successful login.
             return MessageDigest.isEqual(supplied.getBytes(StandardCharsets.UTF_8),

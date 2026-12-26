@@ -1,83 +1,127 @@
 package com.controller;
 
-import java.io.File;
+import com.service.YonghuService;
+import com.utils.R;
 import java.io.IOException;
-import java.util.Date;
-
+import java.io.InputStream;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.UUID;
+import java.util.regex.Pattern;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.annotation.IgnoreAuth;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
-import com.entity.ConfigEntity;
-import com.entity.EIException;
-import com.service.ConfigService;
-import com.utils.R;
-
-/**
- * 上传文件映射表
- */
 @RestController
-@RequestMapping("file")
-@SuppressWarnings({"unchecked","rawtypes"})
-public class FileController{
-	@Autowired
-    private ConfigService configService;
-	/**
-	 * 上传文件
-	 */
-	@RequestMapping("/upload")
-	public R upload(@RequestParam("file") MultipartFile file, String type,HttpServletRequest request) throws Exception {
-		if (file.isEmpty()) {
-			throw new EIException("上传文件不能为空");
-		}
-		String fileExt = file.getOriginalFilename().substring(file.getOriginalFilename().lastIndexOf(".")+1);
-		String fileName = new Date().getTime()+"."+fileExt;
-		File dest = new File(request.getSession().getServletContext().getRealPath("/upload")+"/"+fileName);
-		file.transferTo(dest);
-		if(StringUtils.isNotBlank(type) && type.equals("1")) {
-			ConfigEntity configEntity = configService.selectOne(new EntityWrapper<ConfigEntity>().eq("name", "faceFile"));
-			if(configEntity==null) {
-				configEntity = new ConfigEntity();
-				configEntity.setName("faceFile");
-				configEntity.setValue(fileName);
-			} else {
-				configEntity.setValue(fileName);
-			}
-			configService.insertOrUpdate(configEntity);
-		}
-		return R.ok().put("file", fileName);
-	}
-	
-	/**
-	 * 下载文件
-	 */
-	@IgnoreAuth
-	@RequestMapping("/download")
-	public void download(@RequestParam String fileName, HttpServletRequest request, HttpServletResponse response) {
-		try {
-			File file = new File(request.getSession().getServletContext().getRealPath("/upload")+"/"+fileName);
-			if (file.exists()) {
-				response.reset();
-				response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName+"\"");
-				response.setHeader("Cache-Control", "no-cache");
-				response.setHeader("Access-Control-Allow-Credentials", "true");
-				response.setContentType("application/octet-stream; charset=UTF-8");
-				IOUtils.write(FileUtils.readFileToByteArray(file), response.getOutputStream());
-			}
+@RequestMapping("/file")
+public class FileController {
+    private static final Pattern PUBLIC_IMAGE = Pattern.compile("[A-Za-z0-9_-]{1,128}\\.(?:jpg|jpeg|png)");
+    private static final Pattern AVATAR = Pattern.compile("[a-f0-9]{32}");
+    private static final String PREFIX = "file/avatar/";
+    @Autowired private YonghuService customers;
 
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-	}
-	
+    private static Path avatarDirectory(long user) throws IOException {
+        return SiteMediaController.mediaDir().resolve("avatars").resolve(Long.toString(user));
+    }
+
+    private static Path publicDirectory(HttpServletRequest request) throws IOException {
+        String path = request.getServletContext().getRealPath("/upload");
+        if (path == null) throw new IOException("Upload directory unavailable");
+        return Paths.get(path);
+    }
+
+    private static Path findAvatar(long user, String name) throws IOException {
+        if (!AVATAR.matcher(name).matches()) return null;
+        Path dir = avatarDirectory(user);
+        for (String extension : new String[]{".jpg", ".png"}) {
+            Path image = dir.resolve(name + extension);
+            if (Files.isRegularFile(image, LinkOption.NOFOLLOW_LINKS)) return image;
+        }
+        return null;
+    }
+
+    static boolean ownsAvatar(long user, String value) {
+        try {
+            return value.startsWith(PREFIX) && findAvatar(user, value.substring(PREFIX.length())) != null;
+        } catch (IOException ex) { return false; }
+    }
+
+    // Keep the saved avatar and recent previews while bounding per-customer storage.
+    private synchronized boolean savePreview(long user, String name, byte[] bytes) throws IOException {
+        Path dir = Files.createDirectories(avatarDirectory(user));
+        String active = customers.selectById(user).getXiangpian();
+        int count = 0;
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(dir)) {
+            for (Path item : files) {
+                String filename = item.getFileName().toString();
+                if (!filename.matches("[a-f0-9]{32}\\.(jpg|png)")) continue;
+                if (!(PREFIX + filename.substring(0,32)).equals(active) &&
+                        Files.getLastModifiedTime(item).toMillis() < System.currentTimeMillis() - 86400000L) {
+                    Files.deleteIfExists(item);
+                } else count++;
+            }
+        }
+        if (count >= 12) return false;
+        Files.write(dir.resolve(name), bytes, StandardOpenOption.CREATE_NEW);
+        return true;
+    }
+
+    @PostMapping("/upload")
+    public R upload(@RequestParam("file") MultipartFile file, HttpServletRequest request) {
+        boolean customer = "yonghu".equals(request.getAttribute("tableName"));
+        if (customer && file.getSize() > 5 * 1024 * 1024) return R.error(413, "图片过大 / Слишком большой файл");
+        try {
+            SiteMediaController.ValidImage image = SiteMediaController.validateAndEncode(file, customer);
+            String key = UUID.randomUUID().toString().replace("-", "");
+            String name = key + "." + image.ext;
+            if (customer) {
+                long user = (Long)request.getAttribute("userId");
+                if (!savePreview(user, name, image.bytes)) return R.error(429, "今日上传过多 / Лимит загрузок");
+                return R.ok().put("avatarPath", PREFIX + key);
+            }
+            if (!"users".equals(request.getAttribute("tableName"))) return R.error(403,"无权限");
+            Path dir = Files.createDirectories(publicDirectory(request));
+            Files.write(dir.resolve(name), image.bytes, StandardOpenOption.CREATE_NEW);
+            return R.ok().put("file", name);
+        } catch (IOException ex) {
+            return R.error(400, "无法保存图片 / Не удалось сохранить изображение");
+        }
+    }
+
+    @GetMapping("/avatar/{name}")
+    public void avatar(@PathVariable("name") String name, HttpServletRequest request,
+                       HttpServletResponse response) throws IOException {
+        long user = (Long)request.getAttribute("userId");
+        send(findAvatar(user, name), response);
+    }
+
+    @GetMapping("/download")
+    public void download(@RequestParam("fileName") String name, HttpServletRequest request,
+                         HttpServletResponse response) throws IOException {
+        if (!PUBLIC_IMAGE.matcher(name).matches()) { response.sendError(404); return; }
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + name + "\"");
+        send(publicDirectory(request).resolve(name), response);
+    }
+
+    private static void send(Path image, HttpServletResponse response) throws IOException {
+        if (image == null || !Files.isRegularFile(image, LinkOption.NOFOLLOW_LINKS)) {
+            response.sendError(404);
+            return;
+        }
+        response.setContentType(image.toString().endsWith(".png") ? "image/png" : "image/jpeg");
+        try (InputStream stream = Files.newInputStream(image, LinkOption.NOFOLLOW_LINKS)) {
+            org.springframework.util.StreamUtils.copy(stream, response.getOutputStream());
+        }
+    }
 }

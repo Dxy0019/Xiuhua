@@ -44,8 +44,8 @@ import com.utils.LoginThrottle;
 /**
  * 用户
  * 后端接口
- * @author 
- * @email 
+ * @author
+ * @email
  * @date 2021-03-16 10:41:17
  */
 @RestController
@@ -53,10 +53,23 @@ import com.utils.LoginThrottle;
 public class YonghuController {
     @Autowired
     private YonghuService yonghuService;
-    
+    @Autowired private com.service.AccountAccessService access;
+
+    @RequestMapping(value="/access/{id}", method=RequestMethod.POST)
+    public R updateAccess(@PathVariable("id") Long id, @RequestBody Map<String,Boolean> body, HttpServletRequest request) {
+        if (!"users".equals(request.getAttribute("tableName"))) return R.error(403,"无权限");
+        Boolean disabled=body.get("disabled");
+        if (disabled==null) return R.error(400,"缺少账号状态");
+        Long actor=(Long)request.getAttribute("userId");
+        if (!access.updateDisabled(id,disabled,actor)) return R.error(404,"账号不存在");
+        java.util.logging.Logger.getLogger(YonghuController.class.getName()).info(
+            "account policy actor="+actor+" account="+id+" disabled="+disabled);
+        return R.ok();
+    }
+
 	@Autowired
 	private TokenService tokenService;
-	
+
     private static final Pattern ACCOUNT = Pattern.compile("^[\\p{L}\\p{N}_.@-]{3,32}$");
     private static final Pattern PHONE = Pattern.compile("^[+0-9()\\s-]{7,22}$");
 
@@ -66,12 +79,15 @@ public class YonghuController {
     public R login(String username, String password, HttpServletRequest request) {
         String account = username == null ? "" : username.trim();
         if (account.toLowerCase(java.util.Locale.ROOT).startsWith(com.utils.TestPhoneOtp.ACCOUNT_PREFIX)) return R.error(403, "请使用测试验证码登录 / Войдите по тестовому коду");
-        String throttleKey = "customer:" + request.getRemoteAddr() + ":" + account;
-        if (LoginThrottle.blocked(throttleKey)) return R.error(429, "尝试次数过多，请10分钟后再试 / Слишком много попыток");
+        if (account.length() > 100) return R.error(400, "账号格式无效 / Неверный логин");
+        String source = "customer:ip:" + request.getRemoteAddr();
+        String throttleKey = "customer:account:" + account.toLowerCase(java.util.Locale.ROOT);
+        if (LoginThrottle.blocked(source, 30) || LoginThrottle.blocked(throttleKey)) return R.error(429, "尝试次数过多，请10分钟后再试 / Слишком много попыток");
         if (account.isEmpty() || password == null || password.isEmpty()) return R.error("请输入账号和密码 / Введите логин и пароль");
         YonghuEntity user = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("gerenzhanghao", account));
-        if (user == null || !PasswordSecurity.matches(password, user.getMima())) {
+        if (user == null || access.disabled(user.getId()) || !PasswordSecurity.matches(password, user.getMima())) {
             LoginThrottle.fail(throttleKey);
+            LoginThrottle.fail(source);
             return R.error("账号或密码不正确 / Неверный логин или пароль");
         }
         LoginThrottle.success(throttleKey);
@@ -106,7 +122,7 @@ public class YonghuController {
         user.setXingming(name);
         user.setShoujihaoma(phone);
         user.setMima(PasswordSecurity.hash(input.getMima()));
-        user.setMoney(0.0f);
+        user.setMoney(java.math.BigDecimal.ZERO);
         try {
             yonghuService.insert(user);
         } catch (org.springframework.dao.DuplicateKeyException ex) {
@@ -129,8 +145,8 @@ public class YonghuController {
     /** Only the current authenticated customer's data is returned. */
     @RequestMapping("/session")
     public R getCurrUser(HttpServletRequest request) {
-        if (!"yonghu".equals(request.getSession().getAttribute("tableName"))) return R.error(403, "无权限 / Доступ запрещён");
-        Long id = (Long) request.getSession().getAttribute("userId");
+        if (!"yonghu".equals(request.getAttribute("tableName"))) return R.error(403, "无权限 / Доступ запрещён");
+        Long id = (Long) request.getAttribute("userId");
         YonghuEntity user = yonghuService.selectById(id);
         if (user == null) return R.error(401, "用户不存在 / Пользователь не найден");
         return R.ok().put("data", user);
@@ -145,8 +161,8 @@ public class YonghuController {
     /** Change own password using the old password. No insecure unauthenticated reset. */
     @RequestMapping(value = "/changePassword", method = RequestMethod.POST)
     public R changePassword(@RequestBody Map<String, String> data, HttpServletRequest request) {
-        if (!"yonghu".equals(request.getSession().getAttribute("tableName"))) return R.error(403, "无权限");
-        Long id = (Long) request.getSession().getAttribute("userId");
+        if (!"yonghu".equals(request.getAttribute("tableName"))) return R.error(403, "无权限");
+        Long id = (Long) request.getAttribute("userId");
         YonghuEntity user = yonghuService.selectById(id);
         if (user != null && user.getGerenzhanghao().startsWith(com.utils.TestPhoneOtp.ACCOUNT_PREFIX)) return R.error(403, "验证码账号无需密码 / Пароль не нужен");
         if (user == null || !PasswordSecurity.matches(data.get("currentPassword"), user.getMima()))
@@ -165,7 +181,7 @@ public class YonghuController {
      * 后端列表
      */
     @RequestMapping("/page")
-    public R page(@RequestParam Map<String, Object> params,YonghuEntity yonghu, 
+    public R page(@RequestParam Map<String, Object> params,YonghuEntity yonghu,
 		HttpServletRequest request){
 
         EntityWrapper<YonghuEntity> ew = new EntityWrapper<YonghuEntity>();
@@ -173,7 +189,7 @@ public class YonghuController {
 		request.setAttribute("data", page);
         return R.ok().put("data", page);
     }
-    
+
     /**
      * 前端列表
      */
@@ -191,7 +207,7 @@ public class YonghuController {
     @RequestMapping("/lists")
     public R list( YonghuEntity yonghu){
        	EntityWrapper<YonghuEntity> ew = new EntityWrapper<YonghuEntity>();
-      	ew.allEq(MPUtil.allEQMapPre( yonghu, "yonghu")); 
+        ew.allEq(MPUtil.allEQMapPre( yonghu, "yonghu"));
         return R.ok().put("data", yonghuService.selectListView(ew));
     }
 
@@ -201,11 +217,11 @@ public class YonghuController {
     @RequestMapping("/query")
     public R query(YonghuEntity yonghu){
         EntityWrapper< YonghuEntity> ew = new EntityWrapper< YonghuEntity>();
- 		ew.allEq(MPUtil.allEQMapPre( yonghu, "yonghu")); 
+        ew.allEq(MPUtil.allEQMapPre( yonghu, "yonghu"));
 		YonghuView yonghuView =  yonghuService.selectView(ew);
 		return R.ok("查询用户成功").put("data", yonghuView);
     }
-	
+
     /**
      * 后端详情
      */
@@ -225,13 +241,13 @@ public class YonghuController {
         YonghuEntity yonghu = yonghuService.selectById(id);
         return R.ok().put("data", yonghu);
     }
-    
+
 
 
 
     private boolean canReadUser(Long id, HttpServletRequest request) {
-        String table = (String) request.getSession().getAttribute("tableName");
-        Long current = (Long) request.getSession().getAttribute("userId");
+        String table = (String) request.getAttribute("tableName");
+        Long current = (Long) request.getAttribute("userId");
         return "users".equals(table) || ("yonghu".equals(table) && current != null && current.equals(id));
     }
 
@@ -253,7 +269,7 @@ public class YonghuController {
         yonghuService.insert(yonghu);
         return R.ok();
     }
-    
+
     /**
      * 前端保存
      */
@@ -278,13 +294,12 @@ public class YonghuController {
      */
     @RequestMapping("/update")
     public R update(@RequestBody YonghuEntity yonghu, HttpServletRequest request){
-        String table = (String) request.getSession().getAttribute("tableName");
-        Long currentId = (Long) request.getSession().getAttribute("userId");
+        String table = (String) request.getAttribute("tableName");
+        Long currentId = (Long) request.getAttribute("userId");
         if (!"users".equals(table) && (!"yonghu".equals(table) || currentId == null || !currentId.equals(yonghu.getId())))
             return R.error(403, "无权限修改此账号 / Нельзя изменить чужой профиль");
         if (!"users".equals(table)) {
-            // Keep account ID and password protected. The legacy demo wallet still uses
-            // this update path; replace it with a server-side transaction before production.
+            // Bind profile fields only. Wallet mutations require the transaction service.
             YonghuEntity current = yonghuService.selectById(currentId);
             if (current == null) return R.error(404, "账号不存在");
             current.setXingming(yonghu.getXingming() == null ? current.getXingming() : yonghu.getXingming());
@@ -293,9 +308,13 @@ public class YonghuController {
             current.setXingbie(yonghu.getXingbie() == null ? current.getXingbie() : yonghu.getXingbie());
             current.setNianling(yonghu.getNianling() == null ? current.getNianling() : yonghu.getNianling());
             current.setShenfenzhenghaoma(yonghu.getShenfenzhenghaoma() == null ? current.getShenfenzhenghaoma() : yonghu.getShenfenzhenghaoma());
-            current.setXiangpian(yonghu.getXiangpian() == null ? current.getXiangpian() : yonghu.getXiangpian());
-            // Legacy wallet compatibility only. NOT safe for real payments.
-            current.setMoney(yonghu.getMoney() == null ? current.getMoney() : yonghu.getMoney());
+            String photo = yonghu.getXiangpian();
+            if (photo != null && !photo.equals(current.getXiangpian())) {
+                if (!photo.isEmpty() && !FileController.ownsAvatar(currentId, photo)) return R.error(400, "头像无效 / Неверное фото");
+                current.setXiangpian(photo);
+            }
+            current.setMoney(null);
+            current.setMima(null);
             yonghuService.updateById(current);
         } else {
             // Admin may update profile data; never accept a raw password in the old update route.
@@ -304,26 +323,28 @@ public class YonghuController {
         }
         return R.ok();
     }
-    
+
 
     /**
      * 删除
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
+        if (ids==null || ids.length==0 || Arrays.asList(ids).contains(null)) return R.error(400,"请选择账号");
+        tokenService.delete(new EntityWrapper<com.entity.TokenEntity>().eq("tablename","yonghu").in("userid",Arrays.asList(ids)));
         yonghuService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
     }
-    
+
     /**
      * 提醒接口
      */
 	@RequestMapping("/remind/{columnName}/{type}")
-	public R remindCount(@PathVariable("columnName") String columnName, HttpServletRequest request, 
+	public R remindCount(@PathVariable("columnName") String columnName, HttpServletRequest request,
 						 @PathVariable("type") String type,@RequestParam Map<String, Object> map) {
 		map.put("column", columnName);
 		map.put("type", type);
-		
+
 		if(type.equals("2")) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 			Calendar c = Calendar.getInstance();
@@ -331,7 +352,7 @@ public class YonghuController {
 			Date remindEndDate = null;
 			if(map.get("remindstart")!=null) {
 				Integer remindStart = Integer.parseInt(map.get("remindstart").toString());
-				c.setTime(new Date()); 
+				c.setTime(new Date());
 				c.add(Calendar.DAY_OF_MONTH,remindStart);
 				remindStartDate = c.getTime();
 				map.put("remindstart", sdf.format(remindStartDate));
@@ -344,7 +365,7 @@ public class YonghuController {
 				map.put("remindend", sdf.format(remindEndDate));
 			}
 		}
-		
+
 		Wrapper<YonghuEntity> wrapper = new EntityWrapper<YonghuEntity>();
 		if(map.get("remindstart")!=null) {
 			wrapper.ge(columnName, map.get("remindstart"));
@@ -357,8 +378,8 @@ public class YonghuController {
 		int count = yonghuService.selectCount(wrapper);
 		return R.ok().put("count", count);
 	}
-	
-	
+
+
 
 
 }

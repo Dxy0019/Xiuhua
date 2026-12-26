@@ -1,7 +1,7 @@
 @import url("../../front/assets/cyrillic-font.css?v=1");
 :root{--red:#953537;--line:#d5dee8;--muted:#627284;--rose:#f8eeee;--ink:#24292d;--surface:#fff;accent-color:var(--red)}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);background:white;font:16px/1.5 "Xiuhua Cyrillic",Manrope,"Century Gothic","Segoe UI","Microsoft YaHei",sans-serif}
+body{margin:0;color:var(--ink);background:#ffffffd3;;font:16px/1.5 "Xiuhua Cyrillic",Manrope,"Century Gothic","Segoe UI","Microsoft YaHei",sans-serif}
 button,input,textarea,select{font:inherit;color:inherit}
 button,a,summary{cursor:pointer;border:none;background:none;text-decoration:none;color:inherit;padding:0;transition:color .18s,background .18s,transform .18s}
 button:hover,a:hover,[aria-current=page]{color:var(--red)}

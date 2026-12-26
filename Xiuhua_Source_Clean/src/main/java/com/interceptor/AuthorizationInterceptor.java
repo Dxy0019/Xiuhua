@@ -1,110 +1,97 @@
 package com.interceptor;
 
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.HashMap;
-import java.util.Map;
-import com.alibaba.fastjson.JSONObject;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.HandlerInterceptor;
-
 import com.annotation.IgnoreAuth;
-import com.entity.EIException;
 import com.entity.TokenEntity;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.service.AccountAccessService;
 import com.service.TokenService;
 import com.utils.R;
+import com.utils.TestPhoneOtp;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.logging.Logger;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.HandlerMapping;
 
-/**
- * 权限(Token)验证
- */
-@Component
+/** Authorize Spring's resolved endpoint, never a user-provided resource name. */
 public class AuthorizationInterceptor implements HandlerInterceptor {
-
     public static final String LOGIN_TOKEN_KEY = "Token";
+    private static final Logger LOG = Logger.getLogger(AuthorizationInterceptor.class.getName());
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Set<String> CUSTOMER = new HashSet<>(Arrays.asList(
+        "/yonghu/session","/yonghu/logout","/yonghu/changePassword","/yonghu/update","/yonghu/info/{id}","/yonghu/detail/{id}",
+        "/menu/detail/{id}","/xiaochixinxi/detail/{id}","/xiaochixinxi/info/{id}","/storeup/list","/file/upload","/file/avatar/{name}",
+        "/address/page","/address/list","/address/info/{id}","/address/detail/{id}","/address/default",
+        "/address/add","/address/save","/address/update","/address/delete",
+        "/orders/page","/orders/list","/orders/info/{id}","/orders/detail/{id}","/orders/cancel",
+        "/cart/page","/cart/list","/cart/lists","/cart/query","/cart/info/{id}","/cart/detail/{id}",
+        "/cart/save","/cart/add","/cart/update","/cart/delete",
+        "/checkout/quote","/checkout/submit","/loyalty/summary","/payments/yookassa/create","/payments/yookassa/status"
+    ));
+    @Autowired private TokenService tokenService;
+    @Autowired private AccountAccessService access;
 
-    @Autowired
-    private TokenService tokenService;
-    
-	@Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    private boolean reject(HttpServletResponse response,int status) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        JSON.writeValue(response.getWriter(),R.error(status,status==401 ? "请先登录 / Войдите" : "无权限 / Доступ запрещён"));
+        return false;
+    }
 
-        //支持跨域请求
-		response.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE");
-        response.setHeader("Access-Control-Max-Age", "3600");
-        response.setHeader("Access-Control-Allow-Credentials", "true");
-        response.setHeader("Access-Control-Allow-Headers", "x-requested-with,request-source,Token, Origin,imgType, Content-Type, cache-control,postman-token,Cookie, Accept,authorization");
-        response.setHeader("Access-Control-Allow-Origin", request.getHeader("Origin"));
+    private boolean sameOrigin(HttpServletRequest request) {
+        String origin=request.getHeader("Origin");
+        if(origin==null) return true;
+        String expected=System.getenv("XIUHUA_PUBLIC_ORIGIN");
+        if(expected==null || expected.trim().isEmpty()) expected=request.getScheme()+"://"+request.getHeader("Host");
+        return origin.equalsIgnoreCase(expected);
+    }
 
-        IgnoreAuth annotation;
-        if (handler instanceof HandlerMethod) {
-            annotation = ((HandlerMethod) handler).getMethodAnnotation(IgnoreAuth.class);
-        } else {
-            return true;
-        }
+    @Override public boolean preHandle(HttpServletRequest request,HttpServletResponse response,Object handler) throws IOException {
+        if(!(handler instanceof HandlerMethod)) return true;
+        response.setHeader("X-Content-Type-Options","nosniff");
+        if(!sameOrigin(request)) return reject(response,403);
+        HandlerMethod endpoint=(HandlerMethod)handler;
+        String path=String.valueOf(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));
+        if(!path.startsWith("/")) path="/"+path;
+        if(path.startsWith("/payments/yookassa/") && (!"true".equalsIgnoreCase(System.getenv("XIUHUA_YOOKASSA_TEST_ONLY"))
+                || TestPhoneOtp.production() || !TestPhoneOtp.localHost(request.getServerName()))) return reject(response,403);
+        response.setHeader("Cache-Control","private, no-store");
+        if(endpoint.getMethodAnnotation(IgnoreAuth.class)!=null) return true;
+        String raw=request.getHeader(LOGIN_TOKEN_KEY);
+        TokenEntity token=raw==null || raw.isEmpty() || raw.length()>200 ? null : tokenService.getTokenEntity(raw);
+        if(token==null || !raw.equals(token.getToken()) ||
+            (("yonghu".equals(token.getTablename()) && token.getUsername()!=null
+                    && token.getUsername().startsWith(TestPhoneOtp.ACCOUNT_PREFIX) || raw.startsWith(TestPhoneOtp.TOKEN_PREFIX))
+                && (!TestPhoneOtp.enabled() || !TestPhoneOtp.localHost(request.getServerName())))
+            || !access.active(token)) return reject(response,401);
 
-        //从header中获取token
-        String token = request.getHeader(LOGIN_TOKEN_KEY);
-        
-        /**
-         * 不需要验证权限的方法直接放过
-         */
-        if(annotation!=null) {
-        	return true;
-        }
-        
-        TokenEntity tokenEntity = null;
-        if(StringUtils.isNotBlank(token)) {
-        	tokenEntity = tokenService.getTokenEntity(token);
-        }
-        
-        if (tokenEntity != null && token.startsWith(com.utils.TestPhoneOtp.TOKEN_PREFIX)
-                && !com.utils.TestPhoneOtp.localHost(request.getServerName())) tokenEntity = null;
-        if(tokenEntity != null) {
-            String path = request.getServletPath();
-            // Customer tokens cannot invoke administrative account or user-management APIs.
-            boolean menuWrite = (path.startsWith("/xiaochixinxi/") || path.startsWith("/menu/")
-                    || path.startsWith("/xiaochileixing/") || path.startsWith("/menu-categories/"))
-                    && (path.endsWith("/save") || path.endsWith("/add") || path.endsWith("/update") || path.endsWith("/delete"));
-            boolean adminOnly = menuWrite || path.startsWith("/users/")
-                    || path.equals("/yonghu/page") || path.equals("/yonghu/list")
-                    || path.equals("/yonghu/lists") || path.equals("/yonghu/query")
-                    || path.equals("/yonghu/save") || path.equals("/yonghu/add")
-                    || path.equals("/yonghu/delete");
-            boolean customerOnly = path.startsWith("/cart/") || path.startsWith("/checkout/")
-                    || path.equals("/orders/save") || path.equals("/orders/add");
-            if ((adminOnly && !"users".equals(tokenEntity.getTablename()))
-                    || (customerOnly && !"yonghu".equals(tokenEntity.getTablename()))) {
-                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                response.setCharacterEncoding("UTF-8");
-                response.setContentType("application/json; charset=utf-8");
-                response.getWriter().print(JSONObject.toJSONString(R.error(403, "无权限 / Доступ запрещён")));
-                return false;
-            }
-        	request.getSession().setAttribute("userId", tokenEntity.getUserid());
-        	request.getSession().setAttribute("role", tokenEntity.getRole());
-        	request.getSession().setAttribute("tableName", tokenEntity.getTablename());
-        	request.getSession().setAttribute("username", tokenEntity.getUsername());
-        	return true;
-        }
-        
-		PrintWriter writer = null;
-		response.setCharacterEncoding("UTF-8");
-		response.setContentType("application/json; charset=utf-8");
-		try {
-		    writer = response.getWriter();
-		    writer.print(JSONObject.toJSONString(R.error(401, "请先登录")));
-		} finally {
-		    if(writer != null){
-		        writer.close();
-		    }
-		}
-//				throw new EIException("请先登录", 401);
-		return false;
+        boolean admin="users".equals(token.getTablename()) && "管理员".equals(token.getRole());
+        boolean customer="yonghu".equals(token.getTablename());
+        boolean cart=path.startsWith("/cart/");
+        boolean customerOnly=cart || path.startsWith("/checkout/") || path.startsWith("/loyalty/")
+            || path.startsWith("/payments/yookassa/") || path.equals("/yonghu/session")
+            || path.equals("/storeup/list") || path.equals("/file/avatar/{name}") || path.equals("/yonghu/logout") || path.equals("/yonghu/changePassword");
+        if(!(admin && !customerOnly || customer && CUSTOMER.contains(path))) return reject(response,403);
+
+        // Controllers consume the verified principal on this request. Legacy JSPs still read the session.
+        request.setAttribute("userId",token.getUserid());
+        request.setAttribute("tableName",token.getTablename());
+        request.setAttribute("role",token.getRole());
+        request.setAttribute("username",token.getUsername());
+        HttpSession session=request.getSession();
+        session.setAttribute("userId",token.getUserid());
+        session.setAttribute("tableName",token.getTablename());
+        session.setAttribute("role",token.getRole());
+        session.setAttribute("username",token.getUsername());
+        if(admin && "POST".equals(request.getMethod()))
+            LOG.info("admin request actor="+token.getUserid()+" action="+endpoint.getMethod().getDeclaringClass().getSimpleName()+"."+endpoint.getMethod().getName());
+        return true;
     }
 }

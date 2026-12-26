@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.annotation.IgnoreAuth;
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
 import com.entity.ConfigEntity;
 import com.service.ConfigService;
@@ -27,7 +26,7 @@ import com.utils.ValidatorUtils;
 @RequestMapping("config")
 @RestController
 public class ConfigController{
-	
+
 	@Autowired
 	private ConfigService configService;
 
@@ -40,11 +39,11 @@ public class ConfigController{
     	PageUtils page = configService.queryPage(params);
         return R.ok().put("data", page);
     }
-    
+
 	/**
      * 列表
      */
-    @IgnoreAuth
+
     @RequestMapping("/list")
     public R list(@RequestParam Map<String, Object> params,ConfigEntity config){
         EntityWrapper<ConfigEntity> ew = new EntityWrapper<ConfigEntity>();
@@ -60,17 +59,17 @@ public class ConfigController{
         ConfigEntity config = configService.selectById(id);
         return R.ok().put("data", config);
     }
-    
+
     /**
      * 详情
      */
-    @IgnoreAuth
+
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") String id){
         ConfigEntity config = configService.selectById(id);
         return R.ok().put("data", config);
     }
-    
+
     /**
      * 根据name获取信息
      */
@@ -79,7 +78,7 @@ public class ConfigController{
         ConfigEntity config = configService.selectOne(new EntityWrapper<ConfigEntity>().eq("name", "faceFile"));
         return R.ok().put("data", config);
     }
-    
+
     /**
      * 保存
      */

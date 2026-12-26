@@ -2,7 +2,7 @@
   'use strict';
   var root = new URL('../../../', window.location.href);
   var params = new URLSearchParams(window.location.search);
-  // The original seating/points flows are kept separately to avoid changing their behavior.
+  // Legacy seating/points orders cannot be silently converted into paid takeout.
   if (params.get('seat') === '1' || params.get('type') === '2') {
     window.location.replace('confirm-legacy.jsp' + window.location.search);
     return;
@@ -77,7 +77,7 @@
       return {mode:'delivery',addresses:[],selectedAddressId:null,noIntercom:false,hasIntercom:false,addressError:'',mapUrl:'',originalAddress:'',deliveryContact:{name:'',phone:''},editingId:null,
         addressForm:freshAddress(),pickup:{name:'',phone:''},items:initialItems,
         loadingAddresses:true,loadingPrices:true,priceReady:false,savingAddress:false,submitting:false,error:'',success:null,
-        requestId:newId(),lang:XHLocale.lang};
+        requestId:newId(),lang:XHLocale.lang,quote:null,quoteIssue:'',quoteSeq:0};
     },
     computed:{
       delivery:function () {return this.mode==='delivery';},
@@ -87,8 +87,24 @@
         var id = this.selectedAddressId;
         return this.addresses.find(function (a) { return a.id === id; }) || null;
       },
-      subtotal:function () { return Math.round(this.items.reduce(function (n,i) { return n + Number(i.price)*Number(i.buynumber); }, 0)*100)/100; }
+      subtotal:function () {
+        if(this.quote)return this.quote.subtotal;
+        return Math.round(this.items.reduce(function (n,i) { return n + Number(i.price)*Number(i.buynumber); }, 0)*100)/100;
+      },
+      quoteRequest:function () {
+        if(!this.priceReady || this.loadingAddresses || !this.items.length || this.success || (this.delivery && !this.saved))return null;
+        return {mode:this.mode,addressId:this.delivery?this.selectedAddressId:null,
+          items:this.items.map(function(item){
+            return {tablename:item.tablename,goodid:item.goodid,buynumber:item.buynumber};
+          })};
+      },
+      totalKnown:function () {return !!this.quote && this.quote.total!==null;},
+      canSubmit:function () {
+        return !this.submitting && !this.savingAddress && !this.loadingAddresses && this.items.length>0 &&
+          !this.loadingPrices && this.priceReady && (this.delivery && !this.saved || !!this.quote);
+      }
     },
+    watch:{quoteRequest:'loadQuote'},
     methods:{
       displayAddress:function(value){return XHLocale.address(value);},
       setTitle:function(){document.title=this.t('确认订单 · 秀华餐厅','Оформление заказа · Ресторан Сюхуа');},
@@ -225,14 +241,33 @@
         } catch (e) {this.error=e.message || '获取最新价格失败，请刷新页面 / Не удалось обновить цены. Обновите страницу.';}
         finally {this.loadingPrices=false;}
       },
+      loadQuote:async function () {
+        var request=this.quoteRequest;
+        var seq=++this.quoteSeq;
+        this.quote=null;
+        this.quoteIssue='';
+        if(!request)return;
+        try {
+          var result=await post('checkout/quote',request);
+          if(seq!==this.quoteSeq || request!==this.quoteRequest)return;
+          var amount=function(value){return Number.isFinite(value) && value>=0;};
+          var pending=this.delivery && result.deliveryFee===null && result.total===null;
+          if(!amount(result.subtotal) || (!pending && (!amount(result.deliveryFee) || !amount(result.total))))throw new Error();
+          this.quote=result;
+        } catch(e) {
+          if(seq!==this.quoteSeq || request!==this.quoteRequest)return;
+          this.quoteIssue=e.code && /[一-龥].* \/ .*[а-яё]/i.test(e.message) ? e.message :
+            '暂时无法核算订单金额，请重试 / Не удалось рассчитать стоимость заказа. Попробуйте ещё раз.';
+        }
+      },
       submitOrder:async function () {
-        if (this.submitting || this.loadingPrices || !this.priceReady || !this.items.length) return;
+        if (!this.canSubmit) return;
         if (!localStorage.getItem('Token')) {this.fail('请先登录 / Войдите в аккаунт');return;}
         this.error='';
         this.submitting=true;
         try {
           if (this.mode==='delivery') {
-            if (!this.selectedAddressId) {this.openAddress();return;}
+            if (!this.saved) {this.openAddress();return;}
           } else {
             if (!this.pickup.name.trim() || !validPhone(this.pickup.phone)) {
               this.fail('请填写姓名和有效的俄罗斯手机号 / Укажите имя и телефон +7');return;

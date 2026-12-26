@@ -94,6 +94,6 @@
   <script src="${pageContext.request.contextPath}/resources/js/xiuhua-dashboard-v13.2.js?v=overview-3"></script>
   <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-data.js?v=3"></script>
   <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-workspace.js?v=21"></script>
-  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-orders-v13.2.js?v=workspace-2"></script>
+  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-orders-v13.2.js?v=20261227"></script>
 </body>
 </html>

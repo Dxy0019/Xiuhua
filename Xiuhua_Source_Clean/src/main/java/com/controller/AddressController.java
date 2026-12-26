@@ -33,11 +33,11 @@ public class AddressController {
     }
 
     private Long uid(HttpServletRequest request) {
-        Object id = request.getSession().getAttribute("userId");
+        Object id = request.getAttribute("userId");
         return id instanceof Long ? (Long) id : null;
     }
     private boolean admin(HttpServletRequest request) {
-        return "users".equals(request.getSession().getAttribute("tableName"));
+        return "users".equals(request.getAttribute("tableName"));
     }
     private boolean owns(AddressEntity address, HttpServletRequest request) {
         return address != null && (admin(request) || (uid(request) != null && uid(request).equals(address.getUserid())));
@@ -101,7 +101,7 @@ public class AddressController {
     @RequestMapping("/add")
     public R add(@RequestBody AddressEntity address, HttpServletRequest request) {
         Long userId = uid(request);
-        if (userId == null || !"yonghu".equals(request.getSession().getAttribute("tableName"))) return forbidden();
+        if (userId == null || !"yonghu".equals(request.getAttribute("tableName"))) return forbidden();
         try { validate(address); } catch (IllegalArgumentException e) { return R.error(400, e.getMessage()); }
         // Never trust a client-supplied id or userid.
         address.setId(nextId());

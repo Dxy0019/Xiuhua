@@ -1,0 +1,24 @@
+services:
+  database:
+    restart: "no"
+    volumes:
+      - type: tmpfs
+        target: /var/lib/mysql
+  web:
+    restart: "no"
+    image: xiuhua-phase1:qa
+    ports: !override
+      - "127.0.0.1::8080"
+    volumes: !override
+      - qa_media:/var/lib/xiuhua-media
+    environment:
+      XIUHUA_ENV: "qa"
+      XIUHUA_TRIAL_POINTS: "true"
+      XIUHUA_TRIAL_ZONE: "Synthetic "
+      XIUHUA_TRIAL_FEE: "100.25"
+      XIUHUA_TRIAL_MIN: "400.00"
+      XIUHUA_TRIAL_FREE: "1400.00"
+      XIUHUA_OTP_TEST_ONLY: "false"
+      XIUHUA_YOOKASSA_TEST_ONLY: "false"
+volumes:
+  qa_media:

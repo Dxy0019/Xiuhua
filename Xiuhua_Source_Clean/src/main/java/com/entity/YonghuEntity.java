@@ -1,5 +1,7 @@
 package com.entity;
 
+import java.math.BigDecimal;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import com.baomidou.mybatisplus.annotations.TableId;
@@ -106,7 +108,7 @@ public class YonghuEntity<T> implements Serializable {
 	 * 余额
 	 */
 					
-	private Float money;
+	private BigDecimal money;
 	
 	
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
@@ -226,13 +228,13 @@ public class YonghuEntity<T> implements Serializable {
 	/**
 	 * 设置：余额
 	 */
-	public void setMoney(Float money) {
+	public void setMoney(BigDecimal money) {
 		this.money = money;
 	}
 	/**
 	 * 获取：余额
 	 */
-	public Float getMoney() {
+	public BigDecimal getMoney() {
 		return money;
 	}
 

@@ -1,5 +1,6 @@
 package com.controller;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -60,9 +61,10 @@ public class XiaochixinxiController {
                 || (dish.getRussiancategory() != null && dish.getRussiancategory().length() > 200)
                 || (dish.getPortiontext() != null && dish.getPortiontext().length() > 120))
             return "菜品信息无效或过长 / Проверьте данные блюда";
-        Float price = dish.getPrice();
-        if (price != null && (!Float.isFinite(price) || price < 0 || price > 10000000))
-            return "价格无效 / Некорректная цена";
+        BigDecimal price = dish.getPrice();
+        if (price != null && (price.signum() < 0 || price.compareTo(BigDecimal.valueOf(10000000)) > 0
+                || price.stripTrailingZeros().scale() > 2))
+            return "价格无效，最多两位小数 / Укажите цену с точностью до копейки";
         return null;
     }
 

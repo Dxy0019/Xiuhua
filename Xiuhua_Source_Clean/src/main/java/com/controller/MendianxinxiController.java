@@ -147,8 +147,7 @@ public class MendianxinxiController {
     /**
      * 前端保存
      */
-	@IgnoreAuth
-    @RequestMapping("/add")
+	@RequestMapping("/add")
     public R add(@RequestBody MendianxinxiEntity mendianxinxi, HttpServletRequest request){
     	mendianxinxi.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
     	//ValidatorUtils.validateEntity(mendianxinxi);

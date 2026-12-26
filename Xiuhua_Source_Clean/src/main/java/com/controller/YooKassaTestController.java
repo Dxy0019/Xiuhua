@@ -42,6 +42,7 @@ public class YooKassaTestController {
     private static final String LINE_REGEX = "(?i)XH[0-9a-f]{32}[0-9]{2}";
     private final ObjectMapper json = new ObjectMapper();
     @Autowired private DataSource dataSource;
+    @Autowired private com.service.CommerceService commerce;
     @Autowired private OrdersService ordersService;
     private JdbcTemplate db;
 
@@ -64,8 +65,8 @@ public class YooKassaTestController {
     }
 
     private Long loggedCustomer(HttpServletRequest request) {
-        Object uid = request.getSession().getAttribute("userId");
-        if (!"yonghu".equals(request.getSession().getAttribute("tableName")) || !(uid instanceof Long))
+        Object uid = request.getAttribute("userId");
+        if (!"yonghu".equals(request.getAttribute("tableName")) || !(uid instanceof Long))
             return null;
         return (Long)uid;
     }
@@ -85,12 +86,21 @@ public class YooKassaTestController {
             if (id == null || !id.matches(LINE_REGEX) || !id.toUpperCase(Locale.ROOT).startsWith(prefix)
                     || !userId.equals(line.getUserid()) || !ids.add(id)
                     || line.getBuynumber() == null || line.getBuynumber() < 1
-                    || line.getPrice() == null || !Float.isFinite(line.getPrice()) || line.getPrice() <= 0
+                    || line.getPrice() == null || line.getPrice().signum() <= 0
                     || "已取消".equals(line.getStatus()))
                 throw new IllegalArgumentException("订单资料不一致或已取消，请联系餐厅");
-            total = total.add(new BigDecimal(line.getPrice().toString()).setScale(2, RoundingMode.HALF_UP)
+            total = total.add(line.getPrice().setScale(2, RoundingMode.UNNECESSARY)
                     .multiply(BigDecimal.valueOf(line.getBuynumber())));
         }
+        List<Map<String,Object>> headers=db.queryForList(
+                "SELECT subtotal,delivery_fee,line_count FROM xiuhua_orders WHERE order_prefix=? AND user_id=? "+
+                "AND payment_mode='prepaid' AND status<>'已取消' AND payment_status IN ('paid','unpaid')",
+                prefix,userId);
+        if (headers.size()!=1 || headers.get(0).get("delivery_fee")==null ||
+                !equalMoney(headers.get(0).get("subtotal"),total) ||
+                ((Number)headers.get(0).get("line_count")).intValue()!=lines.size())
+            throw new IllegalArgumentException("订单不可支付");
+        total=total.add((BigDecimal)headers.get(0).get("delivery_fee"));
         if (total.compareTo(BigDecimal.ZERO) <= 0 || total.compareTo(new BigDecimal("1000000.00")) > 0)
             throw new IllegalArgumentException("订单金额无效");
         return total.setScale(2, RoundingMode.HALF_UP);
@@ -101,9 +111,26 @@ public class YooKassaTestController {
         return found.isEmpty() ? null : found.get(0);
     }
 
-    private boolean equalMoney(Object object, BigDecimal expected) {
+    private static boolean equalMoney(Object object, BigDecimal expected) {
         try { return object != null && new BigDecimal(object.toString()).compareTo(expected) == 0; }
         catch (Exception e) { return false; }
+    }
+
+    static String verifyReply(JsonNode payment,String paymentId,String prefix,BigDecimal expected,String shop)
+            throws IOException {
+        if (!payment.path("test").booleanValue()) throw new IOException("拒绝非测试商店付款");
+        if (shop.isEmpty() || !shop.equals(payment.path("recipient").path("account_id").asText())
+                || !paymentId.equals(payment.path("id").asText())
+                || !prefix.equals(payment.path("metadata").path("xiuhua_order").asText())
+                || !"RUB".equals(payment.path("amount").path("currency").asText())
+                || !equalMoney(payment.path("amount").path("value").asText(), expected))
+            throw new IOException("付款编号、订单或金额不一致");
+        String state = payment.path("status").asText();
+        if (!("pending".equals(state) || "succeeded".equals(state) || "canceled".equals(state)
+                || "waiting_for_capture".equals(state))) throw new IOException("未知支付状态");
+        if ("succeeded".equals(state) && !payment.path("paid").booleanValue())
+            throw new IOException("Payment not confirmed");
+        return state;
     }
 
     /** Strictly confirm payment against YooKassa API, never trust browser or incoming webhook JSON. */
@@ -111,20 +138,9 @@ public class YooKassaTestController {
         if (row == null || row.get("payment_id") == null) return row;
         String paymentId = String.valueOf(row.get("payment_id"));
         JsonNode payment = call("GET", API + "/" + paymentId, null, null);
-        if (!payment.path("test").asBoolean(false)) throw new IOException("拒绝非测试商店付款");
-        if (!paymentId.equals(payment.path("id").asText())
-                || !prefix.equals(payment.path("metadata").path("xiuhua_order").asText())
-                || !"RUB".equals(payment.path("amount").path("currency").asText())
-                || !equalMoney(payment.path("amount").path("value").asText(), new BigDecimal(row.get("amount").toString())))
-            throw new IOException("付款编号、订单或金额不一致");
-        String state = payment.path("status").asText();
-        if (!("pending".equals(state) || "succeeded".equals(state) || "canceled".equals(state)
-                || "waiting_for_capture".equals(state))) throw new IOException("未知支付状态");
-        // Never allow a verified succeeded payment to be downgraded by a late callback.
-        if (!"succeeded".equals(String.valueOf(row.get("status"))) || "succeeded".equals(state)) {
-            db.update("UPDATE xiuhua_payment_attempts SET status=?,updated_at=NOW() WHERE order_prefix=? AND payment_id=?",
-                    state, prefix, paymentId);
-        }
+        String state=verifyReply(payment,paymentId,prefix,new BigDecimal(row.get("amount").toString()),
+                env("XIUHUA_YOOKASSA_SHOP_ID"));
+        commerce.verified(prefix,paymentId,state);
         return ledger(prefix);
     }
 
@@ -154,18 +170,7 @@ public class YooKassaTestController {
                     return R.ok().put("data",result);
                 }
             }
-            String idem;
-            if (row == null) {
-                idem = UUID.randomUUID().toString();
-                db.update("INSERT INTO xiuhua_payment_attempts (order_prefix,user_id,amount,status,idempotence_key) VALUES (?,?,?,'creating',?)",
-                        prefix,user,amount,idem);
-            } else if ("canceled".equals(String.valueOf(row.get("status")))) {
-                idem = UUID.randomUUID().toString();
-                db.update("UPDATE xiuhua_payment_attempts SET payment_id=NULL,confirmation_url=NULL,idempotence_key=?,status='creating',updated_at=NOW() WHERE order_prefix=?",
-                        idem,prefix);
-            } else {
-                idem = String.valueOf(row.get("idempotence_key"));
-            }
+            String idem=commerce.reservePayment(prefix,user,amount);
             Map<String,Object> payload = new LinkedHashMap<String,Object>();
             Map<String,Object> money = new LinkedHashMap<String,Object>();
             money.put("value",amount.toPlainString()); money.put("currency","RUB");
@@ -179,15 +184,17 @@ public class YooKassaTestController {
             payload.put("description","Xiuhua Restaurant TEST " + prefix.substring(0,Math.min(prefix.length(),20)));
             payload.put("metadata",Collections.singletonMap("xiuhua_order",prefix));
             JsonNode created = call("POST",API,json.writeValueAsString(payload),idem);
-            if (!created.path("test").asBoolean(false)) throw new IOException("非测试商店付款，已拒绝");
+
             String paymentId = created.path("id").asText();
+            verifyReply(created,paymentId,prefix,amount,env("XIUHUA_YOOKASSA_SHOP_ID"));
             String url = created.path("confirmation").path("confirmation_url").asText();
             if (!paymentId.matches("[0-9a-zA-Z-]{20,80}") || !url.startsWith("https://"))
                 throw new IOException("支付平台返回数据无效");
-            db.update("UPDATE xiuhua_payment_attempts SET payment_id=?,confirmation_url=?,status=?,updated_at=NOW() WHERE order_prefix=? AND idempotence_key=?",
-                    paymentId,url,created.path("status").asText("pending"),prefix,idem);
+            if (db.update("UPDATE xiuhua_payment_attempts SET payment_id=?,confirmation_url=?,status='pending' "+
+                    "WHERE order_prefix=? AND idempotence_key=? AND status='creating'",
+                    paymentId,url,prefix,idem)!=1) throw new IOException("Payment state changed");
             Map<String,Object> result = new HashMap<String,Object>();
-            result.put("status",created.path("status").asText("pending"));
+            result.put("status","pending");
             result.put("confirmationUrl",url);
             result.put("test",true);
             result.put("amount",amount.toPlainString());
@@ -240,6 +247,7 @@ public class YooKassaTestController {
         String username = env("XIUHUA_YOOKASSA_SHOP_ID");
         String password = env("XIUHUA_YOOKASSA_SECRET_KEY");
         HttpURLConnection conn = (HttpURLConnection)new URL(endpoint).openConnection();
+        conn.setInstanceFollowRedirects(false);
         conn.setConnectTimeout(10000);conn.setReadTimeout(15000);
         conn.setRequestMethod(method);conn.setRequestProperty("Accept","application/json");
         String basic = username + ":" + password;

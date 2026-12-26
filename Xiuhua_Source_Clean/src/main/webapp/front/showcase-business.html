@@ -997,6 +997,58 @@ html[data-localizing] body{visibility:hidden}
 .admin-menu-mode .site-language{display:none}
 @media(max-width:680px){.site-language summary{font-size:11px;gap:4px;padding-inline:2px}.site-language summary svg{width:14px;height:14px}}
 </style>
+<style>
+.mobile-dock,.mobile-menu-tools{display:none}
+@media(max-width:760px){
+  #siteHeader .header-inner:not(:has(>.nav-cart)){grid-template-columns:82px minmax(0,1fr) 82px;gap:0;min-height:56px;padding:4px 8px}
+  #siteHeader .mobile-menu-toggle{grid-column:1;justify-self:start}
+  #siteHeader .brand{grid-column:2;justify-self:center;gap:6px;min-width:0}
+  #siteHeader .brand-logo{width:35px;height:35px;flex-basis:35px}
+  #siteHeader .brand-words{display:flex;min-width:0}
+  #siteHeader .brand-words strong{font-size:clamp(11px,3.3vw,16px);line-height:1.15;white-space:normal}
+  #siteHeader .header-actions{grid-column:3;justify-self:end}
+  #siteHeader .desktop-loyalty{display:none}
+  #siteHeader .header-inner:not(:has(>.nav-cart)){grid-template-columns:90px minmax(0,1fr) 90px}
+  #siteHeader .main-nav{left:10px;right:auto;max-width:calc(100vw - 20px)}
+  #siteHeader :is(#headerFavorites,.header-actions .nav-cart,.header-reservations,.header-inner>.mobile-phones){display:none}
+  #siteHeader .mobile-menu-tools{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+  #siteHeader .mobile-menu-tools .mobile-phones{display:block}
+  #siteHeader .mobile-menu-tools .phone-list,#siteHeader .mobile-menu-tools .account-dropdown,#siteHeader .mobile-menu-tools .site-language-options{left:0;right:auto}
+  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .mobile-dock{position:fixed;z-index:20;inset:auto 12px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;max-width:480px;margin:auto;padding:6px;background:#f8eee8f5;backdrop-filter:blur(16px);border:1px solid #fff9;border-radius:32px;box-shadow:0 5px 24px #35241f30}
+  .mobile-dock :is(a,button){display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:50px;padding:4px 0;border:0;border-radius:24px;background:transparent;color:#655857;text-decoration:none;font:inherit;font-size:clamp(10px,2.95vw,13px);line-height:1.15;cursor:pointer}
+  .mobile-dock :is([aria-current=true],[aria-pressed=true],a:active,button:active){color:#953537;background:#fff9}
+  .mobile-dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+  .admin-menu-mode .mobile-dock{display:none}
+  html.admin-menu-mode body{padding-bottom:0}
+}
+</style>
+<style>
+.mobile-gallery{display:none}
+@media(max-width:760px){
+  #siteHeader{position:sticky;inset:0 0 auto}
+  #top.hero{width:auto;height:auto;min-height:0;margin:0;padding:12px 12px 0;background:none;overflow:visible}
+  #top #heroStage,#story,.feature-band,a[href="#story"]{display:none}
+  .mobile-gallery{display:block}
+  .mobile-photo-rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:14px;background:#ebe5dd}
+  .mobile-photo-rail::-webkit-scrollbar{display:none}
+  .mobile-photo-rail img{display:block;flex:0 0 100%;width:100%;min-width:0;aspect-ratio:1.75;object-fit:contain;scroll-snap-align:start;scroll-snap-stop:always}
+  .mobile-photo-dots{height:20px;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .2s}
+  .mobile-photo-dots.is-visible{opacity:1}
+  .mobile-photo-dots span{width:5px;height:5px;border-radius:50%;background:#a9948a;transition:transform .18s}
+  .mobile-photo-dots .is-active{transform:scale(1.65);background:var(--red)}
+  #menu.menu-section{padding-top:24px}
+}
+@media(prefers-reduced-motion:reduce){.mobile-photo-dots,.mobile-photo-dots span{transition:none}}
+</style>
+<style>
+@media(max-width:760px){
+  html:not(.admin-menu-mode) #menuLayoutSwitch{display:none}
+  #menuList .menu-category-heading{grid-column:1/-1;margin:18px 0 2px;color:var(--ink);font:600 clamp(19px,5vw,25px)/1.25 "Xiuhua Cyrillic",var(--sans)}
+  #menuList .menu-category-heading:first-child{margin-top:0}
+  #menuList .menu-category-heading[hidden]{display:none}
+}
+</style>
 </head>
 <body data-static-copy>
 <a class="skip-link" href="#main">Перейти к содержанию / 跳转到正文</a>
@@ -1011,7 +1063,7 @@ html[data-localizing] body{visibility:hidden}
 <a data-nav="" href="#top"><span>Главная</span></a>
 <a data-nav="" href="#story"><span>О нас</span></a>
 <a data-nav="" href="#menu"><span>Меню</span></a>
-<a data-nav="" href="#contacts"><span>Контакты</span></a></nav>
+<a data-nav="" href="#contacts"><span>Контакты</span></a><div class="mobile-menu-tools"><a class="loyalty-link" data-loyalty-link href="./pages/account/hub.jsp?view=loyalty" aria-label="Программа лояльности / 会员积分" hidden>Б 0</a></div></nav>
 <div class="header-reservations" aria-label="Бронирование столиков">
   <span class="reservation-label">Бронирование</span>
   <a class="reservation-primary" href="tel:+79657898999">☎ <span>+7 (965) 789-89-99</span></a>
@@ -1028,7 +1080,7 @@ html[data-localizing] body{visibility:hidden}
 <button type="button" class="header-icon" id="headerDishSearch" aria-label="Поиск блюд / 搜索菜品"><span class="header-magnifier" aria-hidden="true"></span></button>
 <button type="button" class="header-icon" id="headerFavorites" aria-label="Избранное / 我的喜欢" aria-pressed="false">♡</button>
 <a class="nav-cart" href="?cart=1#menu" aria-label="Корзина / 购物车"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></a>
-<a class="loyalty-link" id="headerLoyalty" href="./pages/account/hub.jsp?view=loyalty" aria-label="Программа лояльности / 会员积分" hidden>Б 0</a>
+<a class="loyalty-link desktop-loyalty" data-loyalty-link href="./pages/account/hub.jsp?view=loyalty" aria-label="Программа лояльности / 会员积分" hidden>Б 0</a>
 <div class="header-account"><a class="nav-account" href="./pages/login/phone-test.jsp" aria-label="Вход по телефону / 手机号登录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span class="account-initial" aria-hidden="true" hidden></span><img alt="" hidden></a>
 <nav class="account-dropdown" aria-label="Личный кабинет / 个人中心" hidden>
 <span class="account-dropdown-phone"></span>
@@ -1047,8 +1099,21 @@ html[data-localizing] body{visibility:hidden}
 <button aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню / 打开导航" class="mobile-menu-toggle" type="button"><span></span><span></span></button>
 </div>
 </header>
+<nav class="mobile-dock" aria-label="Навигация / 主导航">
+  <a href="#menu" data-dock-section="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h1m3 0h4M8 12h1m3 0h4m-8 4h1m3 0h4"/></svg><span>Меню / 菜单</span></a>
+  <a href="./pages/login/phone-test.jsp" id="mobileProfile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 7 0 0 1 13 0"/></svg><span>Профиль / 个人中心</span></a>
+  <button type="button" id="mobileFavorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.5 13C-1 7 7 1 12 7c5-6 13 0 7.5 6Z"/></svg><span>Избранное / 喜欢</span></button>
+  <a class="nav-cart" href="?cart=1#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Корзина / 购物车</span></a>
+</nav>
 <main id="main">
 <section aria-labelledby="hero-title" class="hero" id="top">
+<div class="mobile-gallery"><div class="mobile-photo-rail" role="region" aria-label="Фото ресторана и блюд / 餐厅与菜品照片" tabindex="0">
+  <img src="./assets/site-images/taste-of-china.jpg?v=d9ed4760" alt="Вкус Китая — Баклажаны по-домашнему 600 ₽, Дапаньцзи 980 ₽, Свинина Го Бао 680 ₽ / 地道中国味 · 风味茄子、大盘鸡、锅包肉" loading="lazy" fetchpriority="high">
+  <img src="./assets/site-images/hero.jpg?v=14.3.7" alt="Интерьер ресторана / 餐厅内景">
+  <img src="./assets/site-images/intro-left.jpg?v=14.3.7" alt="Блюда ресторана Сюхуа / 秀华餐厅菜品" loading="lazy">
+  <img src="./assets/site-images/intro-right.jpg?v=14.3.7" alt="Блюда, приготовленные с заботой / 精心烹制的菜品" loading="lazy">
+  <img src="./assets/site-images/feature.jpg?v=14.3.7" alt="Баклажаны / 茄子" loading="lazy">
+</div><div class="mobile-photo-dots" aria-hidden="true"></div></div>
 <div class="hero-stage" id="heroStage">
 <div aria-label="Блюда ресторана Сюхуа / 秀华餐厅美食" class="hero-image" role="img"></div>
 <div class="hero-shade"></div>
@@ -1325,9 +1390,52 @@ html[data-localizing] body{visibility:hidden}
  function loadCard(card){if(card.dataset.imageLoaded)return;card.dataset.imageLoaded='1';resolveImage(card).then(url=>paintImage(card.querySelector('.dish-photo'),url,card.querySelector('.dish-name').textContent));}
  const imgObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){imgObserver.unobserve(e.target);loadCard(e.target);}}),{rootMargin:'180px'}):null;
  cards.forEach(card=>imgObserver?imgObserver.observe(card):loadCard(card));
- let current='';const categoryFilters=$('categoryFilters');const categories=new Map(cards.map(c=>[c.dataset.category,c.dataset.categoryRu]));
- function makeFilter(key,cn,ru){const b=document.createElement('button');b.type='button';b.dataset.category=key;b.setAttribute('aria-pressed',String(key===current));b.append(document.createTextNode(XHLocale.t(cn,ru)));b.addEventListener('click',()=>{current=key;applyFilters();});categoryFilters.append(b);}
- makeFilter('','全部','Все');categories.forEach((ru,cn)=>makeFilter(cn,cn,ru));
+ let current='';
+ const categoryFilters=$('categoryFilters');
+ const categories=new Map();
+ for (const card of cards) {
+   const key=card.dataset.category;
+   if (!categories.has(key)) {
+     const heading=document.createElement('h3');
+     heading.className='menu-category-heading';
+     heading.textContent=XHLocale.t(key,card.dataset.categoryRu);
+     categories.set(key,{heading,cards:[]});
+   }
+   categories.get(key).cards.push(card);
+ }
+
+ const groupedMenu=()=>mobileLayout.matches && !window.XiuhuaAdminMenuMode;
+ function arrangeMenu(){
+   current='';
+   setMenuLayout('double');
+   if (groupedMenu()) {
+     const grouped=[...categories.values()].flatMap(group=>[group.heading,...group.cards]);
+     menuList.replaceChildren(...grouped);
+   } else {
+     menuList.replaceChildren(...cards);
+   }
+   applyFilters();
+ }
+ function makeFilter(key,label){
+   const button=document.createElement('button');
+   button.type='button';
+   button.dataset.category=key;
+   button.textContent=label;
+   button.setAttribute('aria-pressed',String(key===current));
+   button.addEventListener('click',()=>{
+     current=key;
+     applyFilters();
+     if (groupedMenu()) {
+       const heading=categories.get(key)?.heading;
+       const target=heading && !heading.hidden ? heading : $('menu');
+       target.scrollIntoView({block:'start'});
+     }
+   });
+   categoryFilters.append(button);
+ }
+ makeFilter('',XHLocale.t('全部','Все'));
+ for (const [key,group] of categories) makeFilter(key,group.heading.textContent);
+ mobileLayout.addEventListener('change',arrangeMenu);
  const categoryRail=$('categoryRail'),categoryPrev=$('categoryPrev'),categoryNext=$('categoryNext');
  function updateCategoryRail(){
    const max=Math.max(0,categoryFilters.scrollWidth-categoryFilters.clientWidth);
@@ -1349,8 +1457,8 @@ html[data-localizing] body{visibility:hidden}
  window.addEventListener('resize',updateCategoryRail);
  if('ResizeObserver' in window)new ResizeObserver(updateCategoryRail).observe(categoryFilters);
  updateCategoryRail();
- function applyFilters(){const query=$('dishSearch').value.normalize('NFC').trim().toLocaleLowerCase();let count=0;cards.forEach(card=>{const hay=(card.querySelector('.dish-name').textContent+' '+card.dataset.chinese+' '+(itemById.get(card.dataset.id)?.russianname||'')+' '+JSON.parse(card.dataset.imageKeys).join(' ')).normalize('NFC').toLocaleLowerCase();const show=(!current||card.dataset.category===current)&&hay.includes(query)&&(window.XiuhuaAdminMenuMode||$('headerFavorites').getAttribute('aria-pressed')!=='true'||liked.has(card.dataset.id));card.hidden=!show;if(show)count++;});categoryFilters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===current)));$('menuCount').textContent=XHLocale.lang==='zh'?'共 '+count+' 项':count+' '+(count%100>=11&&count%100<=14?'позиций':count%10===1?'позиция':count%10>=2&&count%10<=4?'позиции':'позиций');$('emptyResults').hidden=count!==0;}
- $('dishSearch').addEventListener('input',applyFilters);applyFilters();
+ function applyFilters(){const query=$('dishSearch').value.normalize('NFC').trim().toLocaleLowerCase();let count=0;cards.forEach(card=>{const hay=(card.querySelector('.dish-name').textContent+' '+card.dataset.chinese+' '+(itemById.get(card.dataset.id)?.russianname||'')+' '+JSON.parse(card.dataset.imageKeys).join(' ')).normalize('NFC').toLocaleLowerCase();const show=(groupedMenu()||!current||card.dataset.category===current)&&hay.includes(query)&&(window.XiuhuaAdminMenuMode||$('headerFavorites').getAttribute('aria-pressed')!=='true'||liked.has(card.dataset.id));card.hidden=!show;if(show)count++;});for(const group of categories.values())group.heading.hidden=group.cards.every(card=>card.hidden);categoryFilters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===current)));$('menuCount').textContent=XHLocale.lang==='zh'?'共 '+count+' 项':count+' '+(count%100>=11&&count%100<=14?'позиций':count%10===1?'позиция':count%10>=2&&count%10<=4?'позиции':'позиций');$('emptyResults').hidden=count!==0;}
+ $('dishSearch').addEventListener('input',applyFilters);arrangeMenu();
  const dialog=$('dishDialog');let selected=null, previousFocus=null;
  const favoriteKey='xiuhua_favorite_dishes';
  let liked;
@@ -1515,7 +1623,8 @@ html[data-localizing] body{visibility:hidden}
 <script>
 (() => {
   const account = document.querySelector('#siteHeader .nav-account');
-  const loyalty = document.getElementById('headerLoyalty');
+  const loyaltyLinks = document.querySelectorAll('[data-loyalty-link]');
+  const mobileProfile = document.getElementById('mobileProfile');
   const loginUrl = account.getAttribute('href');
 
   const dropdown = document.querySelector('.account-dropdown');
@@ -1534,10 +1643,38 @@ html[data-localizing] body{visibility:hidden}
   const initial = account.querySelector('.account-initial');
   const avatar = account.querySelector('img');
 
+  async function updateLoyalty(token) {
+    let balance = '—';
+    let label = XHLocale.t('暂时无法读取积分','Бонусы временно недоступны');
+    try {
+      const response = await fetch(new URL('loyalty/summary', root), {
+        headers:{Token:token}, cache:'no-store', redirect:'error'
+      });
+      if (response.ok) {
+        const {code,data} = await response.json();
+        if (code === 0 && data && data.enabled === true && Number.isSafeInteger(data.points)) {
+          balance = data.points;
+          label = XHLocale.t('会员积分','Программа лояльности')+' · '+balance;
+        } else if (code === 0 && data && data.enabled === false) {
+          balance = 0;
+          label = XHLocale.t('积分规则预览','Предварительные условия программы лояльности');
+        }
+      }
+    } catch { /* The account menu remains available if the balance cannot be read. */ }
+    if (token !== localStorage.getItem('Token')) return;
+    loyaltyLinks.forEach(link => {
+      link.textContent = 'Б '+balance;
+      link.title = label;
+      link.setAttribute('aria-label', label);
+      link.hidden = false;
+    });
+  }
+
   async function updateAccount() {
-    loyalty.hidden = true;
+    loyaltyLinks.forEach(link => link.hidden = true);
     dropdown.hidden = true;
     account.href = loginUrl;
+    mobileProfile.href = loginUrl;
     account.setAttribute('aria-label', loginLabel);
     icon.hidden = false;
     initial.hidden = true;
@@ -1552,12 +1689,13 @@ html[data-localizing] body{visibility:hidden}
       });
       if (!response.ok) return;
       const result = await response.json();
-      if (result.code !== 0 || !result.data) return;
+      if (result.code !== 0 || !result.data || token !== localStorage.getItem('Token')) return;
       const customer = result.data;
-      loyalty.hidden = false;
+      updateLoyalty(token);
       dropdown.hidden = false;
       dropdown.querySelector('.account-dropdown-phone').textContent = customer.shoujihaoma || '';
       account.href = './pages/account/hub.jsp?view=profile';
+      mobileProfile.href = account.href;
       account.setAttribute('aria-label', XHLocale.t('个人中心','Личный кабинет'));
 
       const photo = String(customer.xiangpian || '').split(',')[0].trim();
@@ -1569,7 +1707,15 @@ html[data-localizing] body{visibility:hidden}
         icon.hidden = true;
         initial.hidden = true;
       };
-      avatar.src = imageUrl.href;
+      if (/^file\/avatar\/[a-f0-9]{32}$/.test(photo)) {
+        const image = await fetch(imageUrl, {headers: {Token: token}, redirect: 'error'});
+        if (!image.ok) return;
+        const preview = URL.createObjectURL(await image.blob());
+        avatar.addEventListener('load', () => URL.revokeObjectURL(preview), {once:true});
+        avatar.src = preview;
+      } else {
+        avatar.src = imageUrl.href;
+      }
     } catch (error) {
       // Keep the login link when the existing session cannot be verified.
     }
@@ -1600,5 +1746,116 @@ html[data-localizing] body{visibility:hidden}
 <script src="./js/vue.js"></script>
 <script src="./assets/cart-drawer.js?v=21"></script>
 
+<script>
+{
+  const mobile = matchMedia('(max-width:760px)');
+  const menuTools = document.querySelector('.mobile-menu-tools');
+  const controls = ['.header-account','.mobile-phones'].map(selector => {
+    const element = document.querySelector(selector);
+    const anchor = document.createComment('Desktop header position');
+    element.before(anchor);
+    return {element,anchor};
+  });
+  const placeControls = () => {
+    for (const {element,anchor} of controls) {
+      if (mobile.matches) menuTools.append(element);
+      else anchor.after(element);
+    }
+  };
+  mobile.addEventListener('change',placeControls);
+  placeControls();
+
+  const desktopFavorites = document.getElementById('headerFavorites');
+  const favorites = document.getElementById('mobileFavorites');
+  const sections = document.querySelectorAll('[data-dock-section]');
+  const updateDock = () => {
+    const showingFavorites = desktopFavorites.getAttribute('aria-pressed') === 'true';
+    favorites.setAttribute('aria-pressed',String(showingFavorites));
+    const section = location.hash ? location.hash.slice(1) : 'top';
+    for (const link of sections) {
+      link.setAttribute('aria-current',String(!showingFavorites && section === link.dataset.dockSection));
+    }
+  };
+  favorites.addEventListener('click',() => desktopFavorites.click());
+  for (const link of sections) link.addEventListener('click',() => {
+    if (desktopFavorites.getAttribute('aria-pressed') === 'true') desktopFavorites.click();
+  });
+  new MutationObserver(updateDock).observe(desktopFavorites,{attributes:true,attributeFilter:['aria-pressed']});
+  window.addEventListener('hashchange',updateDock);
+  updateDock();
+}
+</script>
+<script>
+{
+  const gallery = document.querySelector('.mobile-gallery');
+  const rail = gallery.querySelector('.mobile-photo-rail');
+  const dots = gallery.querySelector('.mobile-photo-dots');
+  const slides = [...rail.children];
+  const count = slides.length;
+  const indicators = slides.map(() => dots.appendChild(document.createElement('span')));
+  let page = 1;
+  let settleTimer;
+  let fadeTimer;
+  let lastWidth = 0;
+  let repositioning = null;
+  let touching = false;
+
+  if (count > 1) {
+    for (const [slide, position] of [[slides.at(-1), 'afterbegin'], [slides[0], 'beforeend']]) {
+      const clone = slide.cloneNode();
+      clone.alt = '';
+      clone.setAttribute('aria-hidden', 'true');
+      rail.insertAdjacentElement(position, clone);
+    }
+    const showIndicator = () => {
+      const active = (page - 1 + count) % count;
+      indicators.forEach((dot, index) => dot.classList.toggle('is-active', index === active));
+    };
+    const positionPage = () => {
+      repositioning = page * rail.clientWidth;
+      rail.scrollTo({left:repositioning, behavior:'instant'});
+      showIndicator();
+    };
+    const settle = () => {
+      if (!rail.clientWidth || touching || rail.scrollLeft === repositioning) return;
+      clearTimeout(settleTimer);
+      page = Math.round(rail.scrollLeft / rail.clientWidth);
+      if (page === 0 || page === count + 1) {
+        page = page === 0 ? count : 1;
+        positionPage();
+      }
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => dots.classList.remove('is-visible'), 1000);
+    };
+    rail.addEventListener('scroll', () => {
+      if (!rail.clientWidth) return;
+      if (rail.scrollLeft === repositioning) return;
+      repositioning = null;
+      page = Math.round(rail.scrollLeft / rail.clientWidth);
+      showIndicator();
+      dots.classList.add('is-visible');
+      clearTimeout(fadeTimer);
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settle, 120);
+    }, {passive:true});
+    rail.addEventListener('scrollend', settle);
+    rail.addEventListener('touchstart', () => { touching = true; }, {passive:true});
+    for (const event of ['touchend', 'touchcancel']) {
+      rail.addEventListener(event, () => {
+        touching = false;
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(settle, 120);
+      }, {passive:true});
+    }
+    new ResizeObserver(() => {
+      const width = rail.clientWidth;
+      if (!width || width === lastWidth) return;
+      lastWidth = width;
+      page = ((page - 1 + count) % count) + 1;
+      positionPage();
+    }).observe(rail);
+  }
+}
+</script>
 </body>
 </html>

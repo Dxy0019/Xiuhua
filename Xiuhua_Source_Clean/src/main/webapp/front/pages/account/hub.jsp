@@ -10,7 +10,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Xiuhua</title>
-<link rel="stylesheet" href="../../assets/account.css?v=13">
+<link rel="stylesheet" href="../../assets/account.css?v=20261227">
 <script src="../../assets/locale.js?v=1"></script>
 </head>
 <body>
@@ -53,22 +53,38 @@
 
 
 <section v-show="tab==='loyalty'">
+<div v-if="loadingLoyalty" class="ac-loading" role="status">{{t('正在读取积分…','Загрузка бонусов…')}}</div>
+<div v-else-if="loyaltyError" class="ac-notice" role="alert">
+  {{t('暂时无法读取积分','Не удалось загрузить бонусы')}}
+  <button @click="loadLoyalty">{{t('重试','Повторить')}}</button>
+</div>
+<template v-else>
 <div class="club">
-<div class="progress"><div><b>{{levels[0].name}}</b><br>{{t('距离下一级还需消费','До следующего уровня')}} 5 000 ₽</div><progress max="5000" value="0" :aria-label="titles.loyalty"></progress></div>
+<div v-if="loyalty" class="progress">
+  <div><b>{{levels[loyalty.level].name}}</b><br>
+    <span v-if="loyalty.next===null">{{t('已达到最高等级','Вы достигли высшего уровня')}}</span>
+    <span v-else>{{t('距离下一级还需消费','До следующего уровня')}} {{money(loyalty.remaining)}}</span>
+  </div>
+  <progress :max="loyalty.next || 1" :value="loyalty.next===null ? 1 : loyalty.spend" :aria-label="titles.loyalty"></progress>
+</div>
+<div v-else class="progress">{{t('积分规则预览 · 尚未启用','Предварительные условия · Программа ещё не запущена')}}</div>
 <div class="carousel">
 <button @click="slide(-1)" :aria-label="t('上一级','Назад')">‹</button>
 <div class="tiers" ref="tiers">
-<article v-for="(level,i) in levels" :key="i">
+<article v-for="(level,i) in levels" :key="i" :aria-current="loyalty && loyalty.level===i ? 'true' : null">
 <h3>{{level.name}}</h3>
-<small>{{i?t('累计消费','Заказы от')+' '+level.limit+' ₽':t('基础等级','Базовый уровень')+' ✓'}}</small>
+<small>{{i?t('累计消费','Заказы от')+' '+level.limit+' ₽':t('基础等级','Базовый уровень')}} {{loyalty && loyalty.level===i?'✓':''}}</small>
 <div><b>{{level.delivery}}%</b>{{t('外送返积分','Бонусы за доставку')}}</div>
-<div><b>{{level.restaurant}}%</b>{{t('到店返积分','Бонусы в ресторане')}}</div>
+<div v-if="!loyalty"><b>{{level.restaurant}}%</b>{{t('到店返积分','Бонусы в ресторане')}}</div>
 </article>
 </div>
 <button @click="slide(1)" :aria-label="t('下一级','Далее')">›</button>
 </div></div>
-<div class="benefits"><div class="membership"><img src="../../assets/site-images/logo.png" alt=""><b>0 {{t('积分','Б')}}</b>{{t('积分规则预览','Предварительные условия')}}</div>
-<div><h3>{{t('专属优惠','Персональные акции')}}</h3>{{t('累计消费满 30 000 ₽ 可享专属优惠','Доступны при сумме заказов от 30 000 ₽')}}</div></div>
+<div v-if="loyalty" class="benefits">
+  <div class="membership"><img src="../../assets/site-images/logo.png" alt=""><b>{{loyalty.points}} {{t('积分','Б')}}</b>{{t('当前积分','Баланс бонусов')}}</div>
+  <div><h3>{{t('累计消费','Сумма заказов')}}</h3>{{money(loyalty.spend)}}</div>
+</div>
+</template>
 </section>
         <div v-show="tab==='orders'" class="ac-section">
           <button type="button" class="ac-outline" @click="loadOrders">{{t('↻ 刷新','↻ Обновить')}}</button>
@@ -85,9 +101,10 @@
           <div v-else class="ac-orders">
             <article v-for="(group,index) in orderGroups" :key="group.key" class="ac-order-card">
               <div class="ac-order-head"><div><small>{{t('订单编号','№ заказа')}}</small><strong>{{group.orderid}}</strong><span class="ac-order-date">{{formatDate(group.addtime)}}</span></div><span class="ac-status-pill" :class="statusClass(group.status)">{{statusLabel(group.status)}}</span></div>
+              <small>{{paymentLabel(group)}}</small>
               <div class="ac-order-items"><div class="ac-order-item" v-for="item in group.items" :key="item.id"><img :src="dishImage(item)" @error="dishError" alt="" loading="lazy"><div class="ac-item-name"><strong>{{dishName(item) || t('菜品','Блюдо')}}</strong><small>{{money(item.price)}} × {{item.buynumber}}</small></div><b>{{money(lineTotal(item))}}</b></div></div>
-              <div class="ac-order-footer"><div class="ac-order-address"><span>{{t('配送信息','Адрес')}}</span><p>{{orderAddress(group.address) || '—'}}</p></div><div class="ac-order-price"><small>{{t('菜品合计','Сумма блюд')}}</small><strong>{{money(group.subtotal)}}</strong><small v-if="isDelivery(group)">{{t('配送费另行确认','Доставка отдельно')}}</small></div></div>
-              <div class="ac-order-action" v-if="group.status==='已发货' && group.isNew"><button class="ac-outline" type="button" @click="confirmOrder(group)" :disabled="confirmingOrder">{{t('确认收货','Подтвердить получение')}}</button></div>
+              <div class="ac-order-footer"><div class="ac-order-address"><span>{{t('配送信息','Адрес')}}</span><p>{{orderAddress(group.address) || '—'}}</p></div><div class="ac-order-price"><small>{{t('菜品合计','Сумма блюд')}}</small><strong>{{money(group.subtotal)}}</strong><small v-if="isDelivery(group)">{{group.deliveryFee==null ? t('配送费另行确认','Доставка отдельно') : t('配送费','Доставка')+' '+money(group.deliveryFee)}}</small></div></div>
+              <div class="ac-order-action" v-if="group.canCancel && group.status==='未支付'"><button class="ac-outline" type="button" @click="cancelOrder(group)" :disabled="confirmingOrder">{{t('取消整笔订单','Отменить заказ')}}</button></div>
             </article>
           </div>
           <div v-if="orderTotal>orderLimit" class="ac-pager"><button type="button" :disabled="orderPage<=1 || loadingOrders" @click="goOrderPage(orderPage-1)">{{t('← 上一页','← Назад')}}</button><span>{{orderPage}} / {{Math.ceil(orderTotal/orderLimit)}}</span><button type="button" :disabled="orderPage*orderLimit>=orderTotal || loadingOrders" @click="goOrderPage(orderPage+1)">{{t('下一页 →','Далее →')}}</button></div>
@@ -120,6 +137,6 @@
 <script>window.XIUHUA_ACCOUNT_INITIAL_VIEW = '<%= initialView %>';</script>
 <script src="../../js/vue.js"></script>
 <script src="../../assets/cart-images.js?v=1"></script>
-<script src="../../assets/account.js?v=20"></script>
+<script src="../../assets/account.js?v=20261227b"></script>
 </body>
 </html>

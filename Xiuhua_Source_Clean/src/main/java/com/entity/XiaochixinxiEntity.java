@@ -1,5 +1,7 @@
 package com.entity;
 
+import java.math.BigDecimal;
+
 import com.baomidou.mybatisplus.annotations.TableId;
 import com.baomidou.mybatisplus.annotations.TableName;
 import javax.validation.constraints.NotBlank;
@@ -125,7 +127,7 @@ public class XiaochixinxiEntity<T> implements Serializable {
 	 * 价格
 	 */
 					
-	private Float price;
+	private BigDecimal price;
 	private String russianname;
 	private String russiancategory;
 	private String portiontext;
@@ -302,13 +304,13 @@ public class XiaochixinxiEntity<T> implements Serializable {
 	/**
 	 * 设置：价格
 	 */
-	public void setPrice(Float price) {
+	public void setPrice(BigDecimal price) {
 		this.price = price;
 	}
 	/**
 	 * 获取：价格
 	 */
-	public Float getPrice() {
+	public BigDecimal getPrice() {
 		return price;
 	}
 

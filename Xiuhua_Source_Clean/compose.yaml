@@ -15,6 +15,10 @@ services:
       - ./db/migrations/V15_showcase_schema.sql:/docker-entrypoint-initdb.d/03-showcase-schema.sql:ro
       - ./db/migrations/V15_showcase_menu.sql:/docker-entrypoint-initdb.d/04-showcase-menu.sql:ro
       - ./db/migrations/V16_category_russian_name.sql:/docker-entrypoint-initdb.d/05-category-russian-name.sql:ro
+      - ./db/migrations/V17_identity.sql:/docker-entrypoint-initdb.d/06-V17_identity.sql:ro
+      - ./db/migrations/V18_amounts.sql:/docker-entrypoint-initdb.d/07-V18_amounts.sql:ro
+      - ./db/migrations/V19_orders.sql:/docker-entrypoint-initdb.d/08-V19_orders.sql:ro
+      - ./db/migrations/V20_commerce.sql:/docker-entrypoint-initdb.d/09-V20_commerce.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysql -h127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" \"$$MYSQL_DATABASE\" -e 'SELECT COUNT(*) FROM users' >/dev/null 2>&1"]
       interval: 5s

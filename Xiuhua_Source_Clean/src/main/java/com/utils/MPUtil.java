@@ -102,6 +102,7 @@ public class MPUtil {
 		public static Wrapper between(Wrapper wrapper,Map<String, Object> params) {
 			for(String key : params.keySet()) {
 				String columnName = "";
+				if (!key.matches("[A-Za-z][A-Za-z0-9_]{0,62}_(start|end)")) continue;
 				if(key.endsWith("_start")) {
 					columnName = key.substring(0, key.indexOf("_start"));
 					if(StringUtils.isNotBlank(params.get(key).toString())) {
@@ -123,7 +124,7 @@ public class MPUtil {
 			if(params.get("order") != null && StringUtils.isNotBlank(params.get("order").toString())) {
 				order = params.get("order").toString();
 			}
-			if(params.get("sort") != null && StringUtils.isNotBlank(params.get("sort").toString())) {
+			if(params.get("sort") != null && params.get("sort").toString().matches("[A-Za-z][A-Za-z0-9_]{0,63}")) {
 				if(order.equalsIgnoreCase("desc")) {
 					wrapper.orderDesc(Arrays.asList(params.get("sort")));
 				} else {

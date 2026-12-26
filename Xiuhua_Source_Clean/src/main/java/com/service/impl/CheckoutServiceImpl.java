@@ -1,165 +1,174 @@
 package com.service.impl;
 
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
-import com.entity.AddressEntity;
-import com.entity.CartEntity;
-import com.entity.OrdersEntity;
-import com.entity.XiaochixinxiEntity;
 import com.entity.dto.CheckoutRequest;
-import com.service.AddressService;
-import com.service.CartService;
 import com.service.CheckoutService;
-import com.service.OrdersService;
-import com.service.XiaochixinxiService;
+import com.service.CommerceService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicLong;
+import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 /**
- * Creates unpaid orders using trusted DB prices. Does not deduct wallet balances,
- * change payment state, charge delivery, or reserve stock. Service transaction is
- * provided by spring-mybatis.xml (com.service..* advice).
+ * The com.service..* XML transaction covers header, details, reservations,
+ * cart deletion, and history. Let every write failure escape to roll back.
  */
 @Service("checkoutService")
 public class CheckoutServiceImpl implements CheckoutService {
-    private static final AtomicLong LAST_ID = new AtomicLong();
-    private static long nextId() {
-        while (true) {
-            long previous = LAST_ID.get();
-            long next = Math.max(System.currentTimeMillis() * 1000L, previous + 1L);
-            if (LAST_ID.compareAndSet(previous, next)) return next;
-        }
+    private final JdbcTemplate db;
+    private final CommerceService commerce;
+
+    @Autowired public CheckoutServiceImpl(DataSource source, CommerceService commerce) {
+        this.db = new JdbcTemplate(source);
+        this.commerce = commerce;
     }
-    @Autowired private AddressService addressService;
-    @Autowired private CartService cartService;
-    @Autowired private OrdersService ordersService;
-    @Autowired private XiaochixinxiService dishService;
 
     private String required(String input, int max, String message) {
         String value = input == null ? "" : input.trim();
-        if (value.isEmpty() || value.length() > max || value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0)
+        if (value.isEmpty() || value.length() > max || value.contains("\n") || value.contains("\r"))
             throw new IllegalArgumentException(message);
         return value;
     }
 
-    private boolean russianPhone(String phone) {
-        return phone.replaceAll("[^0-9]", "").matches("(?:7|8)[0-9]{10}");
+    private static BigDecimal amount(Map<String,Object> row, String key) {
+        return (BigDecimal)row.get(key);
     }
 
-    @Override
-    public Map<String, Object> createCheckout(CheckoutRequest request, Long userId) {
+    private static Map<String,Object> receipt(String prefix, BigDecimal subtotal, BigDecimal fee,
+                                               String status, int count, boolean duplicate) {
+        Map<String,Object> result = new HashMap<>();
+        result.put("orderId", prefix+"01");
+        result.put("count", count);
+        result.put("subtotal", subtotal);
+        result.put("deliveryFee", fee);
+        result.put("status", status);
+        result.put("alreadySubmitted", duplicate);
+        return result;
+    }
+
+    // Length prefixes distinguish missing, empty, and delimiter-containing text.
+    private String fingerprint(CheckoutRequest request, List<CheckoutRequest.Line> items, String payment) {
+        StringBuilder text = new StringBuilder();
+        for (Object field : Arrays.asList(request.getMode(), payment, request.getAddressId(), request.getName(),
+                request.getPhone(), request.isNoIntercom())) {
+            if (field == null) text.append("-:");
+            else text.append(field.toString().length()).append(':').append(field);
+        }
+        for (CheckoutRequest.Line line : items)
+            text.append(';').append(line.getGoodid()).append(':').append(line.getBuynumber()).append(':').append(line.getCartId());
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(text.toString().getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Override public Map<String,Object> createCheckout(CheckoutRequest request, Long userId) {
         if (request == null || userId == null) throw new IllegalArgumentException("请先登录 / Авторизуйтесь");
         String requestId = required(request.getRequestId(), 36, "订单请求编号无效 / Некорректный запрос").replace("-", "");
         if (!requestId.matches("[a-fA-F0-9]{32}"))
             throw new IllegalArgumentException("订单请求编号无效 / Некорректный запрос");
         if (request.getItems() == null || request.getItems().isEmpty() || request.getItems().size() > 30)
             throw new IllegalArgumentException("请选择 1–30 道菜品 / Выберите от 1 до 30 блюд");
-
         String mode = request.getMode();
-        String name;
-        String phone;
-        String destination;
-        if ("delivery".equals(mode)) {
-            if (request.getAddressId() == null) throw new IllegalArgumentException("请选择或保存收货地址 / Выберите адрес");
-            AddressEntity address = addressService.selectById(request.getAddressId());
-            if (address == null || !userId.equals(address.getUserid()))
-                throw new IllegalArgumentException("收货地址无效 / Адрес недоступен");
-            name = required(address.getName(), 80, "收货人姓名无效 / Проверьте имя");
-            phone = required(address.getPhone(), 24, "联系电话无效 / Проверьте телефон");
-            destination = required(address.getAddress(), 200, "收货地址无效 / Проверьте адрес");
-        } else if ("pickup".equals(mode)) {
-            name = required(request.getName(), 80, "请填写姓名 / Укажите имя");
-            phone = required(request.getPhone(), 24, "请填写电话 / Укажите телефон");
-            destination = "";
-        } else {
-            throw new IllegalArgumentException("配送方式无效 / Способ получения не поддерживается");
-        }
-        if (!russianPhone(phone)) throw new IllegalArgumentException("请输入有效的俄罗斯手机号 / Проверьте номер +7");
-        String snapshot = ("delivery".equals(mode) ? "外卖 / Доставка" : "自取 / Самовывоз")
-                + " | " + name + " | " + phone + ("delivery".equals(mode) ? " | " + destination : "");
-        if ("delivery".equals(mode) && request.isNoIntercom()) {
-            snapshot += " | Не звонить в домофон";
-        }
-        if (snapshot.length() > 200)
-            throw new IllegalArgumentException("地址信息过长，请缩短备注 / Слишком длинный адрес");
+        boolean delivery = "delivery".equals(mode);
+        String payment = request.getPaymentMode() == null ? "offline" : request.getPaymentMode();
+        if ((!delivery && !"pickup".equals(mode)) || (!"offline".equals(payment) && !"prepaid".equals(payment)))
+            throw new IllegalArgumentException("配送或支付方式无效 / Некорректный способ доставки или оплаты");
 
-        String prefix = "XH" + requestId.toUpperCase();
-        String firstOrderId = prefix + "01";
-        OrdersEntity existing = ordersService.selectOne(new EntityWrapper<OrdersEntity>().eq("orderid", firstOrderId));
-        if (existing != null) {
-            if (!userId.equals(existing.getUserid())) throw new IllegalArgumentException("订单编号冲突，请刷新页面");
-            Map<String, Object> duplicate = new HashMap<String, Object>();
-            duplicate.put("alreadySubmitted", true);
-            duplicate.put("orderId", firstOrderId);
-            return duplicate;
-        }
-
-        Set<Long> goods = new HashSet<Long>();
-        Set<Long> cartIds = new HashSet<Long>();
-        List<OrdersEntity> orders = new ArrayList<OrdersEntity>();
-        BigDecimal subtotal = BigDecimal.ZERO;
-        int index = 0;
-        for (CheckoutRequest.Line line : request.getItems()) {
+        List<CheckoutRequest.Line> items = new ArrayList<>(request.getItems());
+        Set<Long> goods = new HashSet<>(), carts = new HashSet<>();
+        for (CheckoutRequest.Line line : items) {
             if (line == null || !"xiaochixinxi".equals(line.getTablename()) || line.getGoodid() == null
-                    || line.getBuynumber() == null || line.getBuynumber() < 1 || line.getBuynumber() > 99)
+                    || line.getBuynumber() == null || line.getBuynumber() < 1 || line.getBuynumber() > 99
+                    || !goods.add(line.getGoodid()) || (line.getCartId()!=null && !carts.add(line.getCartId())))
                 throw new IllegalArgumentException("购物车商品无效 / Некорректная позиция корзины");
-            if (!goods.add(line.getGoodid())) throw new IllegalArgumentException("请合并重复菜品 / Повторяющееся блюдо");
-            XiaochixinxiEntity dish = dishService.selectById(line.getGoodid());
-            if (dish == null || dish.getPrice() == null || !Float.isFinite(dish.getPrice()) || dish.getPrice() < 0)
-                throw new IllegalArgumentException("部分菜品已下架或价格无效，请返回购物车 / Блюдо недоступно");
-            BigDecimal unitPrice = new BigDecimal(dish.getPrice().toString()).setScale(2, RoundingMode.HALF_UP);
-            BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(line.getBuynumber()));
-            subtotal = subtotal.add(lineTotal);
-            if (subtotal.compareTo(new BigDecimal("10000000")) > 0)
+        }
+        // All checkouts acquire dish locks in the same order.
+        items.sort(Comparator.comparing(CheckoutRequest.Line::getGoodid));
+        String hash = fingerprint(request,items,payment);
+        String prefix = "XH"+requestId.toUpperCase(Locale.ROOT);
+        // Claim before reading any mutable cart/address rows. A concurrent retry
+        // waits for commit, then sees the original receipt under a current read.
+        db.update("INSERT INTO xiuhua_orders(order_prefix,user_id,request_hash,mode,payment_mode,status) "+
+                  "VALUES(?,?,?,?,?,'creating') ON DUPLICATE KEY UPDATE order_prefix=order_prefix",
+                  prefix,userId,hash,mode,payment);
+        Map<String,Object> header=db.queryForMap("SELECT * FROM xiuhua_orders WHERE order_prefix=? FOR UPDATE",prefix);
+        if (!userId.equals(header.get("user_id")) || !hash.equals(header.get("request_hash")))
+            throw new OrderConflict("订单编号已使用，请核对订单 / Номер заказа уже использован");
+        if (!"creating".equals(header.get("status")))
+            return receipt(prefix,amount(header,"subtotal"),amount(header,"delivery_fee"),
+                           (String)header.get("status"),(int)header.get("line_count"),true);
+
+        String name=request.getName(), phone=request.getPhone(), destination="";
+        if (delivery) {
+            List<Map<String,Object>> addresses=db.queryForList(
+                "SELECT name,phone,address FROM address WHERE id=? AND userid=? FOR UPDATE",request.getAddressId(),userId);
+            if (addresses.isEmpty()) throw new IllegalArgumentException("收货地址无效 / Адрес недоступен");
+            Map<String,Object> address=addresses.get(0);
+            name=(String)address.get("name");
+            phone=(String)address.get("phone");
+            destination=required((String)address.get("address"),200,"收货地址无效 / Проверьте адрес");
+        }
+        name=required(name,80,"请填写姓名 / Укажите имя");
+        phone=required(phone,24,"请填写电话 / Укажите телефон");
+        if (!phone.matches("[+0-9 ()-]+") || !phone.replaceAll("[^0-9]", "").matches("(?:7|8)[0-9]{10}"))
+            throw new IllegalArgumentException("请输入有效的俄罗斯手机号 / Проверьте номер +7");
+        String snapshot=(delivery?"外卖 / Доставка":"自取 / Самовывоз")+" | "+name+" | "+phone
+                +(delivery?" | "+destination:"")+(delivery && request.isNoIntercom()?" | Не звонить в домофон":"");
+
+        BigDecimal subtotal=BigDecimal.ZERO;
+        int index=0;
+        for (CheckoutRequest.Line line : items) {
+            long dishId=line.getGoodid();
+            int quantity=line.getBuynumber();
+            List<Map<String,Object>> dishes=db.queryForList(
+                "SELECT price,xiaochimingcheng,meishitupian FROM xiaochixinxi WHERE id=? FOR UPDATE",dishId);
+            if (dishes.isEmpty() || amount(dishes.get(0),"price")==null || amount(dishes.get(0),"price").signum()<0)
+                throw new IllegalArgumentException("菜品已下架或价格无效 / Блюдо недоступно");
+            Map<String,Object> dish=dishes.get(0);
+            BigDecimal price=amount(dish,"price").setScale(2,RoundingMode.UNNECESSARY);
+            BigDecimal total=price.multiply(BigDecimal.valueOf(quantity));
+            subtotal=subtotal.add(total);
+            if (subtotal.compareTo(new BigDecimal("10000000"))>0)
                 throw new IllegalArgumentException("订单金额超出限制 / Превышен лимит суммы");
 
-            if (line.getCartId() != null) {
-                if (!cartIds.add(line.getCartId())) throw new IllegalArgumentException("重复购物车项目 / Дубликат корзины");
-                CartEntity cart = cartService.selectById(line.getCartId());
-                if (cart == null || !userId.equals(cart.getUserid()) || !line.getGoodid().equals(cart.getGoodid())
-                        || !"xiaochixinxi".equals(cart.getTablename()))
-                    throw new IllegalArgumentException("购物车已更新，请返回购物车刷新 / Обновите корзину");
-            }
-            OrdersEntity order = new OrdersEntity();
-            order.setId(nextId());
-            order.setOrderid(prefix + String.format("%02d", ++index));
-            order.setTablename("xiaochixinxi");
-            order.setUserid(userId);
-            order.setGoodid(dish.getId());
-            order.setGoodname(dish.getXiaochimingcheng());
-            order.setPicture(dish.getMeishitupian());
-            order.setBuynumber(line.getBuynumber());
-            order.setPrice(unitPrice.floatValue());
-            order.setDiscountprice(unitPrice.floatValue());
-            order.setTotal(lineTotal.floatValue());
-            order.setDiscounttotal(lineTotal.floatValue());
-            order.setType(1);
-            order.setStatus("未支付");
-            order.setAddress(snapshot);
-            orders.add(order);
+            boolean reserve=!db.queryForList("SELECT dish_id FROM xiuhua_stock WHERE dish_id=? FOR UPDATE",dishId).isEmpty();
+            if (reserve && db.update("UPDATE xiuhua_stock SET available=available-? WHERE dish_id=? AND available>=?",
+                                     quantity,dishId,quantity)!=1)
+                throw new OrderConflict("菜品库存不足 / Недостаточно порций");
+            if (line.getCartId()!=null && db.update("DELETE FROM cart WHERE id=? AND userid=? AND goodid=? "+
+                    "AND tablename='xiaochixinxi' AND buynumber=?",line.getCartId(),userId,dishId,quantity)!=1)
+                throw new OrderConflict("购物车已更新，请刷新 / Обновите корзину");
+            db.update("INSERT INTO orders(order_prefix,orderid,userid,goodid,goodname,picture,buynumber,price,"+
+                      "discountprice,total,discounttotal,type,status,address,tablename,stock_reserved) "+
+                      "VALUES(?,?,?,?,?,?,?,?,?,?,?,1,'未支付',?,'xiaochixinxi',?)",
+                      prefix,prefix+String.format(Locale.ROOT,"%02d",++index),userId,dishId,dish.get("xiaochimingcheng"),
+                      dish.get("meishitupian"),quantity,price,price,total,total,snapshot,reserve);
         }
-        // DB has UNIQUE(orderid). One order row per dish, all rows share the same request prefix.
-        for (OrdersEntity order : orders) {
-            if (!ordersService.insert(order)) throw new IllegalStateException("保存订单失败 / Не удалось сохранить заказ");
-        }
-        for (Long cartId : cartIds) {
-            if (!cartService.deleteById(cartId)) throw new IllegalStateException("更新购物车失败 / Не удалось обновить корзину");
-        }
-        Map<String, Object> result = new HashMap<String, Object>();
-        result.put("orderId", firstOrderId);
-        result.put("count", orders.size());
-        result.put("subtotal", subtotal);
-        result.put("deliveryFee", null); // No delivery fee integration yet.
-        result.put("status", "未支付");
-        result.put("alreadySubmitted", false);
-        return result;
+        BigDecimal fee=delivery?commerce.quote(mode,destination,subtotal):BigDecimal.ZERO;
+        if (delivery && fee==null && "prepaid".equals(payment))
+            throw new OrderConflict("待确认配送费 / Требуется расчёт доставки");
+        db.update("UPDATE xiuhua_orders SET recipient=?,phone=?,destination=?,no_intercom=?,subtotal=?,delivery_fee=?,"+
+                  "line_count=?,status='未支付',delivery_status=? WHERE order_prefix=?",
+                  name,phone,destination,delivery && request.isNoIntercom(),subtotal,fee,index,delivery?"waiting":"none",prefix);
+        db.update("INSERT INTO xiuhua_order_history(order_prefix,actor_type,actor_id,event_type,new_status) "+
+                  "VALUES(?,'customer',?,'submit','未支付')",prefix,userId);
+        return receipt(prefix,subtotal,fee,"未支付",index,false);
     }
 }

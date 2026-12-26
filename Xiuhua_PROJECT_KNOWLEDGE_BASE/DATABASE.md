@@ -1,15 +1,25 @@
 ---
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "DATABASE.md"
-software_version: "V14.0 OTP TEST + V13.2 TEST（源码混合基线；Maven 1.0-SNAPSHOT；实际生产版本待确认）"
-document_version: "2.0.0"
-last_updated: "2026-12-11"
+software_version: "local-20261227-v21 · 本地未发布 · Maven 1.0-SNAPSHOT"
+document_version: "2.3.1"
+last_updated: "2026-12-27"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
 analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A1 独立检查"
 ---
 
 # 数据库结构、字段字典与迁移
+
+## 2026-12-27 · 本机 18096 现用库为 xiuhua
+
+原库 `jspmh50w9` 按 V16 备份并恢复到新卷，在副本依次完成 V17 至 V21。原 16 表 92 行，新 22 表 93 行，新增的 1 行是版本标记。6 个表改名，2 个旧评论表为空，8 个金额列转换无精度损失，59 道菜补录原前端份量。购物车 6 行无重复或失联。原库已停，在原卷保留。后续备份以新库和新媒体卷为准。见[迁移清单及回退条件](LOCAL_UPGRADE_V21_2026-12-27.md)。以下说明按各自记录日期使用。
+
+## 2026-12-27 · V21 本地目标结构
+
+新建库为 xiuhua。V21 对 V20 恢复副本执行，保留旧库，不能对旧库原地运行或仅通过环境变量切换。yonghu → customers，xiaochixinxi → dishes，xiaochileixing → dish_categories，mendianxinxi → restaurants，storeup → favorites，yuyuexinxi → reservations。列名与业务标识保持兼容。升级脚本保留历史结构演进所需的旧名。
+
+购物车按 userid、tablename、goodid 建唯一索引，重复行触发中止。首次补录缺失的展示份量，版本写入 xiuhua_schema_history。旧评论表只在为空时清理。V19 复核迟到明细及订单头一致性。实际旧库尚未迁移。参见 [演练与切换限制](REFACTOR_2026-12-27.md)，以下为历史字典。
 
 ## 1. 数据库事实及边界
 

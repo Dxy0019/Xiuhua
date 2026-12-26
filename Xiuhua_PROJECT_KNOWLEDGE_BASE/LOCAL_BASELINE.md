@@ -1,5 +1,13 @@
 # 完整业务系统本地基线
 
+## 2026-12-27 · 18096 运行基线已更新
+
+本机从 01:34 起运行 `xiuhua_source_clean_v21-web-1` 与 `xiuhua_source_clean_v21-database-1`。数据库为 `xiuhua`，旧版停止保留。按[新版启动说明](../Xiuhua_Source_Clean/docs/LOCAL_XIUHUA.md)操作。备份、验证和回退见[本地切换记录](LOCAL_UPGRADE_V21_2026-12-27.md)。后面的旧项目名、端口与挂载说明只供追溯。
+
+## 2026-12-27 · 本地完整版新基线
+
+当前源码采用 V21。日常操作见 [本地说明](../Xiuhua_Source_Clean/docs/LOCAL_XIUHUA.md)。本次未重建 18096 实例，旧环境与新数据库之间不能直接切换。下文保留早期记录。
+
 日期：2026-12-18。应用基于本地 GitHub 工作树的 `Xiuhua_Source_Clean`。以工作区中的 `work/local-baseline` 副本构建 Docker 镜像并启动 Tomcat 9 / Java 8 和 MySQL 5.7；Maven 打包层命中缓存。Compose 项目名为 `xiuhua-local-baseline`，使用独立数据卷。旧端口 18081 已被占用，本次仅监听 `127.0.0.1:18089`。测试首页为 `http://127.0.0.1:18089/jspmh50w9/front/index.jsp`。
 
 测试库保留原始表结构，清掉历史 INSERT，使用本机专用的测试管理员、两个分类、两道菜及临时注册的合成顾客。测试数据与日志留在本地。按默认 Compose 启动，未开启 OTP / YooKassa 测试覆盖配置。

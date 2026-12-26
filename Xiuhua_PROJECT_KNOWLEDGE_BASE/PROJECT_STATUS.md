@@ -1,8 +1,8 @@
 ---
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "PROJECT_STATUS.md"
-software_version: "V14.0 OTP TEST + V13.2 TEST（源码混合基线；Maven 1.0-SNAPSHOT；实际生产版本待确认）"
-document_version: "2.2.1"
+software_version: "local-20261227-v21 · 本地未发布 · Maven 1.0-SNAPSHOT"
+document_version: "2.3.2"
 last_updated: "2026-12-27"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
@@ -10,6 +10,22 @@ analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A
 ---
 
 # 当前开发进度与测试状态
+
+## 2026-12-27 · 七项整改及 V21 归档
+
+[完整版源码 f297ea6](https://github.com/Dxy0019/Xiuhua/commit/f297ea66a66dc5aa1098eb141d50378eff02d65e) · [本次加权复评](V21_REVIEW_2026-12-27.md) · [迁移验收](LOCAL_UPGRADE_V21_2026-12-27.md)
+
+本地完整版 75.81 分，B 级。原有 18096 已使用 V21，保留离线旧实例。代码及文档提交到 `codex/menu-weights`。数据库和图片备份仅留本机。正式浏览版未变，未合并至 main。真实支付、收银、配送、短信、隐私与经营规则仍需分别验收，暂缓商业上线。以下按记录日期追溯。
+
+## 2026-12-27 · 18096 已实际切换至 V21
+
+当前本地完整版使用独立的 `xiuhua` 库和外部媒体卷。原库 92 行已逐行核对，22 个上传文件全部一致。原容器停止保留。L4、单独 Java 构建和 18096 前后台只读复核均通过。正式浏览版和 18081 未动，未推送。见[迁移与验收](LOCAL_UPGRADE_V21_2026-12-27.md)和[日常启动说明](../Xiuhua_Source_Clean/docs/LOCAL_XIUHUA.md)。以下为切换前的历史记录。
+
+## 2026-12-27 · 本地候选 local-20261227-v21
+
+[七项整改与验证](REFACTOR_2026-12-27.md) · [逐文件清单](FILE_AUDIT_2026-12-27.md) · [旧模板与素材](ASSETS_2026-12-27.md)
+
+在 a2e3e71 上更改本地商业完整版。首页拆分、后台入口收敛、服务分层、V21 副本迁移、购物车并发与订单复核已进入同一候选。L4 本地检查通过。未推送，未发布。正式展示站、开发实例和既有业务数据未升级，当前源码不能直接覆盖旧卷。下文为先前状态。
 
 ## 2026-12-27 · 商业完整版版本记录
 

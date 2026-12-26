@@ -1,15 +1,21 @@
 ---
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "ARCHITECTURE.md"
-software_version: "V14.0 OTP TEST + V13.2 TEST（源码混合基线；Maven 1.0-SNAPSHOT；实际生产版本待确认）"
-document_version: "2.0.0"
-last_updated: "2026-12-11"
+software_version: "local-20261227-v21 · 本地未发布 · Maven 1.0-SNAPSHOT"
+document_version: "2.3.0"
+last_updated: "2026-12-27"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
 analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A1 独立检查"
 ---
 
 # 系统架构、模块关系与 API 索引
+
+## 2026-12-27 · 当前本地完整版 V21
+
+- 顾客入口 `front/index.jsp` 组装 `WEB-INF/storefront/*.jspf`。静态资源在 `front/assets/`，首页初始化、导航、轮播、目录、卡片、收藏、购物车与结账分开维护。后台入口为 `index.jsp`，真实业务模块由工作台或受控嵌入页提供。旧订单链接返回 303。
+- 控制器保留 HTTP 与权限边界，`PagedService` 复用默认分页。写入集中在 DishEditor、AddressBookService、DishFavoritesService、CartOperationsService、CheckoutService、OrderWorkflow 和 CommerceService。查询参数与返回结构由 Query、MPUtil 和 PageUtils 维护。
+- Java 类型及六张实体表改用业务名称。历史接口路径与兼容 JSON、令牌身份、购物车 tablename 值仍保留。固定的兼容分类查询继续使用 CommonDao。恢复演练与接口测试见 [七项整改](REFACTOR_2026-12-27.md)。以下为历史架构。
 
 ## 1. 系统架构与请求链路
 

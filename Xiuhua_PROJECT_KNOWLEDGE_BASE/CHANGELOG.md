@@ -1,15 +1,27 @@
 ---
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "CHANGELOG.md"
-software_version: "V14.0 OTP TEST + V13.2 TEST（源码混合基线；Maven 1.0-SNAPSHOT；实际生产版本待确认）"
-document_version: "2.0.0"
-last_updated: "2026-12-11"
+software_version: "local-20261227-v21 · 本地未发布 · Maven 1.0-SNAPSHOT"
+document_version: "2.3.2"
+last_updated: "2026-12-27"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
 analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A1 独立检查"
 ---
 
 # 版本及修改记录
+
+## 2026-12-27 · 文档 2.3.2 与 V21 完整版归档
+
+开发分支 `codex/menu-weights` 的[源码提交 f297ea6](https://github.com/Dxy0019/Xiuhua/commit/f297ea66a66dc5aa1098eb141d50378eff02d65e)归档七项整改、本地运行与迁移配置和隔离回归。新增[复评与验收缺口](V21_REVIEW_2026-12-27.md)。本次未部署。
+
+## 2026-12-27 · local-20261227-v21 已在本机 18096 启用
+
+`compose.local.yaml` 固定独立项目、三个外部卷、本机回环端口和 V21 健康检查，移除已不存在的启动命令。原 V16 实例离线保留。详见[切换验收](LOCAL_UPGRADE_V21_2026-12-27.md)。
+
+## 2026-12-27 · 本地未发布 local-20261227-v21
+
+清理旧界面、插件、模板图片与冗余对象，拆分首页资源并统一后台入口。优化分页、默认地址、收藏、库存、结账报价复核与并发删除。V21 在隔离副本完成迁移和回退演练。详见 [整改与验证](REFACTOR_2026-12-27.md)。
 
 ## [Unreleased / 待批准] — 展示版及安全升级
 

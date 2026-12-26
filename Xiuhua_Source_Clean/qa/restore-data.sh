@@ -3,8 +3,13 @@
 set -eu
 umask 077
 export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"
-target="qa_restore_$1"
-test "$MYSQL_DATABASE" = "jspmh50w9"
+case "$1" in *[!a-z0-9]*) exit 1 ;; esac
+printf '%s\n' "$1" | grep -Eq '^xhqa[0-9a-f]{12}$'
+case "$2" in ''|0*|*[!0-9]*) exit 1 ;; esac
+test "$MYSQL_DATABASE" = xiuhua
+test "$MYSQL_USER" = restaurant
+grep -q ' /var/lib/mysql tmpfs ' /proc/mounts
+target="restore$1"
 work=$(mktemp -d)
 cd "$work"
 # The parent removes this entire disposable container after the drill.
@@ -25,4 +30,10 @@ sha256sum -c before.sha256 >/dev/null
 db "$target" < before.sql
 dump "$target" > after.sql
 test "$(sha256sum < before.sql)" = "$(sha256sum < after.sql)"
-db "$target" -e 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE(); SELECT COUNT(*) FROM orders;'
+# Tag one row only after verifying the restored bytes. A menu response from the
+# original QA schema would still be successful, but cannot contain this price.
+db "$target" -e "UPDATE dishes SET price=price+0.01 WHERE id=$2;
+  SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE();
+  SELECT COUNT(*) FROM orders;
+  SELECT price FROM dishes WHERE id=$2;"
+db -e "GRANT SELECT ON $target.* TO '$MYSQL_USER'@'%'"

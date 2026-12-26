@@ -1,3 +1,21 @@
+.menu-admin-controls button:last-child{position:absolute;top:12px;right:12px;z-index:1}
+.admin-menu-mode .mobile-dock,.admin-menu-mode #showcaseCart,.admin-menu-mode #showcaseCartStatus{display:none!important}
+#menuAdminToolbar{display:none}
+.admin-menu-mode #siteHeader,.admin-menu-mode main > section:not(#menu),.admin-menu-mode .site-footer{display:none!important}
+.admin-menu-mode #menuAdminToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+#menuAdminToolbar a{padding:9px 14px;border:1px solid #baaaa0;border-radius:6px;background:#fff;color:#5a3024}
+.admin-menu-mode #menuAdminToolbar #menuAdminAdd:not([hidden]){display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:600}
+#menuAdminToolbar #menuAdminAdd:hover{background:#742120}
+#menuAdminToolbar #menuAdminAdd span{font-size:17px;line-height:1}
+#menuAdminNotice{padding:10px;background:#fff2dc;color:#5a3024}
+.menu-admin-controls{display:flex;justify-content:space-between;gap:8px;padding:8px}
+.menu-admin-controls button,#menuAdminDialog button{padding:7px 12px;background:white}
+#menuAdminDialog{width:min(32rem,calc(100% - 2rem));max-height:90vh;padding:1.25rem}
+#menuAdminDialog::backdrop{background:#0007}
+
+#menuAdminDialog form,#menuAdminDialog label{display:grid;gap:6px}
+#menuAdminDialog form{gap:12px}
+#menuAdminDialog input,#menuAdminDialog textarea,#menuAdminDialog select{width:100%;padding:6px;border:1px solid #baaaa0;border-radius:4px}
 .admin-menu-mode body{--red:#953537;background:white}
 .admin-menu-mode #menu{background:white;width:100%;max-width:none;padding-inline:0}
 .admin-menu-mode #menu .menu-heading-copy{display:none}

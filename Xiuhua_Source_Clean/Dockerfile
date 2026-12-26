@@ -1,4 +1,3 @@
-# Xiuhua V5: durable legacy uploads / 菜品图片持久化修复
 # Local development only; this legacy application is not production-hardened.
 FROM maven:3.9-eclipse-temurin-17 AS builder
 WORKDIR /project
@@ -17,9 +16,6 @@ RUN mkdir -p /usr/local/tomcat/webapps/xiuhua \
     && cd /usr/local/tomcat/webapps/xiuhua \
     && jar -xf /tmp/xiuhua.war \
     && rm /tmp/xiuhua.war \
-    && mkdir -p /opt/xiuhua-default-uploads \
-    && cp -a /usr/local/tomcat/webapps/xiuhua/upload/. /opt/xiuhua-default-uploads/
-COPY docker/xiuhua-start.sh /usr/local/bin/xiuhua-start.sh
-RUN chmod 755 /usr/local/bin/xiuhua-start.sh
+    && mkdir -p /usr/local/tomcat/webapps/xiuhua/upload
 EXPOSE 8080
-CMD ["/usr/local/bin/xiuhua-start.sh"]
+CMD ["/usr/local/tomcat/bin/catalina.sh", "run"]

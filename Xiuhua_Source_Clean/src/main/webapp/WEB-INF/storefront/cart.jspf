@@ -1,0 +1,20 @@
+<%@ page pageEncoding="UTF-8" %>
+<div id="menuCartStatus" role="status"></div>
+
+<dialog id="cartDrawer" aria-labelledby="cartDrawerTitle">
+<div id="cartDrawerApp" v-cloak :class="{'is-working':isWorking}" :aria-busy="String(isWorking)">
+  <header class="drawer-head"><h2 id="cartDrawerTitle">{{t('购物车','Корзина')}}</h2><button class="drawer-clear" @click="clear" :disabled="isWorking || !dataList.length">{{t('清空','Очистить')}}</button><button class="drawer-close" @click="close" :aria-label="t('关闭购物车','Закрыть корзину')">×</button></header>
+  <section class="drawer-scroll" :aria-label="t('已选菜品','Ваш заказ')">
+    <p v-if="loading && !loaded" role="status">{{t('正在加载…','Загрузка…')}}</p>
+    <div v-else-if="error && !loaded" class="drawer-message" role="alert"><p>{{t('暂时无法读取购物车','Не удалось загрузить корзину')}}</p><a v-if="loginRequired" href="./pages/login/login.jsp">{{t('请先登录','Войдите в аккаунт')}} →</a><button v-else @click="loadCart">{{t('重试','Повторить')}}</button></div>
+    <div v-else-if="!dataList.length" class="drawer-empty"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 10h8l8 32h29l8-24H15M23 51a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M42 51a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0"/></svg><h3>{{t('购物车还是空的','В корзине пока нет блюд')}}</h3><button @click="close">{{t('继续点菜','Открыть меню')}} →</button></div>
+    <article v-else v-for="item in dataList" :key="item.id" class="drawer-item">
+      <div class="drawer-photo"><img v-if="photo(item)" :src="photo(item)" @error="photoError($event)" alt=""></div>
+      <div class="drawer-item-copy"><h3>{{itemName(item)}}</h3><strong>{{formatMoney(item.price)}}</strong><small v-if="issue(item)" role="alert">{{issue(item)}}</small></div>
+      <div class="drawer-item-actions"><button class="drawer-remove" @click="remove(item)" :disabled="isWorking" :aria-label="t('移除菜品','Удалить блюдо')+' '+itemName(item)">×</button><div class="drawer-stepper"><button @click="change(item,-1)" :disabled="isWorking" :aria-label="t('减少一份','Уменьшить')">−</button><output>{{item.buynumber}}</output><button @click="change(item,1)" :disabled="isWorking || !!issue(item) || item.buynumber >= 99" :aria-label="t('增加一份','Увеличить')">+</button></div></div>
+    </article>
+    <p v-if="error && loaded" class="drawer-notice" role="alert">{{error}}</p>
+    <p v-if="notice" class="drawer-notice" role="status">{{notice}}</p>
+  </section>
+  <footer class="drawer-footer"><div><span>{{t('合计','Итого')}}</span><strong>{{formatMoney(totalPrice)}}</strong></div><button class="drawer-checkout" @click="checkout" :disabled="isWorking || !!error || blocked || !dataList.length" :aria-busy="String(isWorking)" :aria-label="isWorking?t('正在更新购物车','Обновление корзины'):t('去结算','Перейти к оформлению')"><span class="drawer-checkout-label" :class="{'is-hidden':isWorking}">{{t('去结算','Перейти к оформлению')}}</span><span v-show="isWorking" class="drawer-spinner" aria-hidden="true"></span></button><small>{{t('配送费用以结算页面为准','Доставка рассчитывается при оформлении')}}</small></footer>
+</div></dialog>

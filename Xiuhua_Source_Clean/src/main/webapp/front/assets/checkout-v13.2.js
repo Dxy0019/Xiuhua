@@ -20,6 +20,7 @@
       if (payload.code !== 0) {
         var err = new Error(payload.msg || '请求失败 / Ошибка запроса');
         err.code = payload.code;
+        err.quoteChanged = payload.quoteChanged===true;
         throw err;
       }
       return payload.data;
@@ -40,7 +41,7 @@
   function freshAddress() {
     return {name:'',phone:'',street:'',apartment:'',floor:'',entrance:'',intercom:'',note:'',isDefault:false};
   }
-  function validPhone(phone) { return /^(?:7|8)\d{10}$/.test(String(phone || '').replace(/\D/g, '')); }
+  function validPhone(phone) { return window.XiuhuaPhone.valid(phone); }
   function validateAddress(form) {
     if (!form.name || !form.name.trim()) return '请填写收货人姓名 / Укажите имя получателя';
     if (!validPhone(form.phone)) return '请输入有效的俄罗斯手机号 / Укажите номер в формате +7 999 123-45-67';
@@ -69,6 +70,15 @@
     } catch (e) { return []; }
   }
   var initialItems = getCart();
+  // Persist only the request ID and cart identity, never the address or phone.
+  // Refreshing after an uncertain network response must not create another order.
+  var checkoutKey='xh-checkout-'+localStorage.getItem('userid')+'-'+initialItems.map(function (item) {
+    return [item.id,item.goodid,item.buynumber].join(':');
+  }).sort().join(';');
+  function checkoutId() {
+    try { return sessionStorage.getItem(checkoutKey) || newId(); }
+    catch (e) { return newId(); }
+  }
   var returnOrder = params.get('submitted');
   function validOrder(id) { return /^XH[0-9a-f]{32}01$/i.test(String(id || '')); }
   new Vue({
@@ -76,8 +86,8 @@
     data:function () {
       return {mode:'delivery',addresses:[],selectedAddressId:null,noIntercom:false,hasIntercom:false,addressError:'',mapUrl:'',originalAddress:'',deliveryContact:{name:'',phone:''},editingId:null,
         addressForm:freshAddress(),pickup:{name:'',phone:''},items:initialItems,
-        loadingAddresses:true,loadingPrices:true,priceReady:false,savingAddress:false,submitting:false,error:'',success:null,
-        requestId:newId(),lang:XHLocale.lang,quote:null,quoteIssue:'',quoteSeq:0};
+        loadingAddresses:true,savingAddress:false,submitting:false,error:'',success:null,reconfirm:false,
+        requestId:checkoutId(),lang:XHLocale.lang,quote:null,quoteIssue:'',quoteSeq:0};
     },
     computed:{
       delivery:function () {return this.mode==='delivery';},
@@ -87,12 +97,9 @@
         var id = this.selectedAddressId;
         return this.addresses.find(function (a) { return a.id === id; }) || null;
       },
-      subtotal:function () {
-        if(this.quote)return this.quote.subtotal;
-        return Math.round(this.items.reduce(function (n,i) { return n + Number(i.price)*Number(i.buynumber); }, 0)*100)/100;
-      },
+      displayItems:function () {return this.quote ? this.quote.lines : this.items;},
       quoteRequest:function () {
-        if(!this.priceReady || this.loadingAddresses || !this.items.length || this.success || (this.delivery && !this.saved))return null;
+        if(this.loadingAddresses || !this.items.length || this.success || (this.delivery && !this.saved))return null;
         return {mode:this.mode,addressId:this.delivery?this.selectedAddressId:null,
           items:this.items.map(function(item){
             return {tablename:item.tablename,goodid:item.goodid,buynumber:item.buynumber};
@@ -101,7 +108,7 @@
       totalKnown:function () {return !!this.quote && this.quote.total!==null;},
       canSubmit:function () {
         return !this.submitting && !this.savingAddress && !this.loadingAddresses && this.items.length>0 &&
-          !this.loadingPrices && this.priceReady && (this.delivery && !this.saved || !!this.quote);
+          (this.delivery && !this.saved || !!this.quote);
       }
     },
     watch:{quoteRequest:'loadQuote'},
@@ -175,7 +182,7 @@
             page++;
           }
           this.addresses=all;
-          var selected=all.find(function (a) {return a.isdefault==='是';}) || all[0];
+          var selected=all.find(a=>a.id===this.selectedAddressId) || all.find(a=>a.isdefault==='是') || all[0];
           if (selected) this.selectedAddressId=selected.id;
           else this.selectedAddressId=null;
         } catch (e) {
@@ -224,23 +231,6 @@
         } catch(e) {this.addressError=e.message;}
         finally {this.savingAddress=false;}
       },
-      loadPrices:async function () {
-        this.loadingPrices=true;this.priceReady=false;
-        try {
-          for (var i=0;i<this.items.length;i++) {
-            var item=this.items[i];
-            if (item.tablename!=='xiaochixinxi') throw new Error('部分商品暂不支持此下单方式 / Недоступный товар');
-            var dish=await api('xiaochixinxi/detail/'+encodeURIComponent(item.goodid));
-            if (!dish || !Number.isFinite(Number(dish.price)) || Number(dish.price)<0)
-              throw new Error('菜品已下架，请返回购物车 / Блюдо недоступно');
-            this.$set(item,'price',Number(dish.price));
-            if (dish.xiaochimingcheng) this.$set(item,'goodname',dish.xiaochimingcheng);
-            this.$set(item,'ruName',dish.russianname || '');
-          }
-          this.priceReady=true;
-        } catch (e) {this.error=e.message || '获取最新价格失败，请刷新页面 / Не удалось обновить цены. Обновите страницу.';}
-        finally {this.loadingPrices=false;}
-      },
       loadQuote:async function () {
         var request=this.quoteRequest;
         var seq=++this.quoteSeq;
@@ -253,6 +243,8 @@
           var amount=function(value){return Number.isFinite(value) && value>=0;};
           var pending=this.delivery && result.deliveryFee===null && result.total===null;
           if(!amount(result.subtotal) || (!pending && (!amount(result.deliveryFee) || !amount(result.total))))throw new Error();
+          if(!result.quoteId || !Array.isArray(result.lines) || result.lines.length!==request.items.length ||
+              result.lines.some(line=>!amount(line.price) || !amount(line.total)))throw new Error();
           this.quote=result;
         } catch(e) {
           if(seq!==this.quoteSeq || request!==this.quoteRequest)return;
@@ -273,27 +265,38 @@
               this.fail('请填写姓名和有效的俄罗斯手机号 / Укажите имя и телефон +7');return;
             }
           }
-          var payload={requestId:this.requestId,mode:this.mode,
+          var payload={requestId:this.requestId,quoteId:this.quote.quoteId,mode:this.mode,
             addressId:this.mode==='delivery'?this.selectedAddressId:null,
             noIntercom:this.delivery && this.noIntercom,
             name:this.mode==='pickup'?this.pickup.name.trim():null,
             phone:this.mode==='pickup'?this.pickup.phone.trim():null,
             items:this.items.map(function (i) {return {tablename:i.tablename,goodid:i.goodid,
               buynumber:i.buynumber,cartId:i.id || null};})};
+          try { sessionStorage.setItem(checkoutKey,this.requestId); } catch (ignore) {}
           var result=await post('checkout/submit',payload);
           this.success=result;
-          if (validOrder(result.orderId)) {
-            sessionStorage.setItem('xh-last-order',result.orderId);
-            var resume=new URL(window.location.href);
-            resume.searchParams.set('submitted',result.orderId);
-            window.history.replaceState(null,'',resume.toString());
-          }
-          localStorage.removeItem('orderGoods');
-          localStorage.setItem('xiuhua_cart_refresh',String(Date.now()));
+          try {
+            sessionStorage.removeItem(checkoutKey);
+            if (validOrder(result.orderId)) {
+              sessionStorage.setItem('xh-last-order',result.orderId);
+              var resume=new URL(window.location.href);
+              resume.searchParams.set('submitted',result.orderId);
+              window.history.replaceState(null,'',resume.toString());
+            }
+            localStorage.removeItem('orderGoods');
+            localStorage.setItem('xiuhua_cart_refresh',String(Date.now()));
+          } catch (ignore) { /* A committed order stays successful if storage is unavailable. */ }
           window.scrollTo({top:0,behavior:'smooth'});
         } catch (e) {
-          this.fail(e.message || '提交订单失败，请重试 / Не удалось оформить заказ');
-          console.error('Checkout failed',e);
+          if (e.quoteChanged) {
+            this.reconfirm=true;
+            this.quote=null;
+            // Re-read the selected address before requesting new, displayable prices.
+            if (this.delivery) await this.loadAddresses();
+            else await this.loadQuote();
+          }
+          this.fail(e.code ? e.message :
+            '未收到订单确认，请核对我的订单或按原信息重试 / Нет подтверждения. Проверьте раздел заказов или повторите запрос с теми же данными');
         } finally {this.submitting=false;}
       }
     },
@@ -312,7 +315,6 @@
           self.pickup.phone=self.selectedAddress.phone || '';
         }
       });
-      this.loadPrices();
     }
   });
 })();

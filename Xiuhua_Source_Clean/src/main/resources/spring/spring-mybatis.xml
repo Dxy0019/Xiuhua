@@ -53,8 +53,6 @@
         <!-- 自动扫描Mapping.xml文件 -->
         <property name="mapperLocations" value="classpath:mapper/*.xml"/>
         <property name="configLocation" value="classpath:mybatis/mybatis-config.xml"/>
-        <property name="typeAliasesPackage" value="com..model.*"/>
-        <property name="typeEnumsPackage" value="com.model.enums"/>
         <property name="plugins">
             <array>
                 <!-- 分页插件配置 -->

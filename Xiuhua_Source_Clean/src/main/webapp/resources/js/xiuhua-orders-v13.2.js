@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   var workspace = document.getElementById('adminOrderWorkspace');
-  var ctx = window.XIUHUA_ORDERS_CONTEXT || document.body.dataset.context || '/xiuhua/';
+  var ctx = document.body.dataset.context;
   var dishNames={};
-  function label(zh, ru) { return !workspace ? zh+' / '+ru : document.documentElement.lang === 'ru' ? ru : zh; }
+  function label(zh, ru) { return document.documentElement.lang === 'ru' ? ru : zh; }
   function bilingual(value) {
     var parts = value.split(' / ');
     return parts.length === 2 ? label(parts[0],parts[1]) : value;
@@ -87,13 +87,13 @@
     var main=el('div','xho-card-main'),items=el('div','xho-items');
     g.items.forEach(function (it) {
       var line=el('div','xho-item');
-      line.appendChild(el('span','xho-item-name',(workspace && dishNames[it.goodid]?.[XHLocale.lang])||it.goodname||label('菜品','Блюдо')));
+      line.appendChild(el('span','xho-item-name',dishNames[it.goodid]?.[XHLocale.lang]||it.goodname||label('菜品','Блюдо')));
       line.appendChild(el('span','xho-quantity','× '+String(it.buynumber||1)));
       line.appendChild(el('span','xho-item-price',formatMoney(it.total != null? it.total: Number(it.price||0)*Number(it.buynumber||1))));
       items.appendChild(line);
     });
     main.appendChild(items);
-    var address=el('div','xho-address');address.appendChild(el('h3','', label('配送及联系人','Доставка и контакт')));address.appendChild(el('p','',workspace?XHLocale.orderAddress(g.address):g.address||'—'));main.appendChild(address);
+    var address=el('div','xho-address');address.appendChild(el('h3','', label('配送及联系人','Доставка и контакт')));address.appendChild(el('p','',XHLocale.orderAddress(g.address)));main.appendChild(address);
     article.appendChild(main);
     var foot=el('div','xho-card-foot'),total=el('div','xho-total');total.appendChild(el('span','', label('菜品合计','Сумма')));total.appendChild(el('strong','',formatMoney(g.total)));foot.appendChild(total);
     var actions=el('div','xho-actions');
@@ -140,11 +140,11 @@
       if(currentGeneration!==generation)return;
       var data=res.data||{};page=Number(data.currPage||page);
       rows=Array.isArray(data.list)?data.list:[];
-      if(workspace && rows.length)XHLocale.dishNames().then(names=>{dishNames=names;if(!busy)render();});
+      if(rows.length)XHLocale.dishNames().then(names=>{dishNames=names;if(!busy)render();});
       total=Number(data.total||0);
       totalPage=Math.max(1,Number(data.totalPage||Math.ceil(total/size)||1));
       busy=false;render();
-    }).catch(function (err){if(currentGeneration!==generation)return;busy=false;listEl.textContent='';listEl.appendChild(el('div','xho-empty',label('订单读取失败','Ошибка загрузки')));msg(workspace?XHLocale.message(err.message):err.message,true);updatePageInfo([]);});
+    }).catch(function (err){if(currentGeneration!==generation)return;busy=false;listEl.textContent='';listEl.appendChild(el('div','xho-empty',label('订单读取失败','Ошибка загрузки')));msg(XHLocale.message(err.message),true);updatePageInfo([]);});
   }
   function transition(g, action) {
     if(busy)return;
@@ -154,7 +154,7 @@
     if (!window.confirm(russian[action] ? label(prompt,russian[action]) : bilingual(prompt))) return;
     busy=true;document.querySelectorAll('.xho-actions button').forEach(function(b){b.disabled=true;});
     api('orders/admin/transition',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderid:g.orderid,action:action})})
-      .then(function (response){msg(workspace ? label('订单状态已更新','Статус обновлён') : response.msg || '订单状态已更新 / Статус обновлён');busy=false;load();})
+      .then(function (){msg(label('订单状态已更新','Статус обновлён'));busy=false;load();})
       .catch(function (error){busy=false;msg(error.message,true);render();});
   }
   document.getElementById('xho-refresh').addEventListener('click',function(){page=1;load();});
@@ -172,8 +172,6 @@
     page = 1;
     load();
   }
-  if (workspace) {
-    window.addEventListener('xiuhua:orders-open', function(event){openOrders(event.detail);});
-    window.addEventListener('xiuhua:admin-locale', function(){if(!workspace.hidden&&!busy)render();});
-  } else openOrders(location.search);
+  window.addEventListener('xiuhua:orders-open', function(event){openOrders(event.detail);});
+  window.addEventListener('xiuhua:admin-locale', function(){if(!workspace.hidden&&!busy)render();});
 }());

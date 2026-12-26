@@ -1,0 +1,20 @@
+<%@ page pageEncoding="UTF-8" %>
+<dialog aria-labelledby="dialogTitle" class="dish-dialog" id="dishDialog">
+<button aria-label="Закрыть / 关闭" class="dialog-close" id="dialogClose" type="button">×</button>
+<div class="dialog-layout">
+<div class="dialog-media image-slot" id="dialogImage"><span aria-hidden="true" class="image-empty"></span></div>
+<div class="dialog-info">
+<p class="eyebrow">Ресторан Сюхуа</p>
+<h2 id="dialogTitle"></h2>
+
+<p class="dish-price dialog-price" id="dialogPrice" hidden></p>
+<button type="button" id="favoriteDish" class="header-icon" aria-label="Избранное / 收藏菜品" aria-pressed="false">♡</button><div id="showcaseCart" class="cart-control"></div><p id="showcaseCartStatus" role="status"></p><p class="dialog-label">Информация о блюде / 菜品信息</p><p class="dialog-description" hidden="" id="dialogDescription"></p>
+
+</div>
+</div>
+</dialog>
+
+<template id="dishCardTemplate"><article class="dish-card">
+  <button class="dish-photo image-slot" type="button" ><span class="image-empty" aria-hidden="true"></span></button>
+  <div class="dish-body"><div class="dish-title-row"><h3 class="dish-name"></h3></div><div class="dish-purchase"><p class="dish-price" hidden></p><div class="cart-control"></div></div></div>
+</article></template>

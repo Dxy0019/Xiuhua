@@ -11,7 +11,7 @@ public class CommonController {
     private final CommonService common;
     public CommonController(CommonService common) { this.common = common; }
 
-    /** Legacy dish editor uses this single category selector. */
+    /** Compatibility endpoint for the public category name list. */
     @IgnoreAuth
     @GetMapping("/option/xiaochileixing/xiaochileixing")
     public R categories() {

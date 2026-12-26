@@ -41,7 +41,7 @@
     <aside class="sidebar">
       <nav class="navigation" aria-label="管理导航" data-ru-aria="Управление">
         <a aria-current="page" href="#mainContent" data-ru="Обзор">运营总览</a>
-        <a href="${pageContext.request.contextPath}/jsp/modules/orders/list.jsp" data-ru="Заказы">订单管理</a>
+        <a href="${pageContext.request.contextPath}/index.jsp?section=orders" data-ru="Заказы">订单管理</a>
         <a href="${pageContext.request.contextPath}/front/index.jsp?view=menu-admin-v4#menu" data-ru="Редактор меню">编辑菜品</a>
         <a href="${pageContext.request.contextPath}/index.jsp?section=xiaochileixing" data-ru="Категории блюд">菜品分类</a>
         <a href="${pageContext.request.contextPath}/index.jsp?section=yonghu" data-ru="Гости">顾客管理</a>
@@ -57,13 +57,13 @@
       <div id="overviewContent">
       <div class="page-title"><h1 data-ru="Обзор ресторана">运营总览</h1></div>
       <section class="metrics" aria-label="经营数据" data-ru-aria="Показатели ресторана">
-        <a class="metric" href="${pageContext.request.contextPath}/jsp/modules/orders/list.jsp"><h2 data-ru="Всего заказов">订单总数</h2><strong id="statOrders">—</strong></a>
-        <a class="metric" href="${pageContext.request.contextPath}/jsp/modules/orders/list.jsp?orderStatus=%E6%9C%AA%E6%94%AF%E4%BB%98"><h2 data-ru="Ожидают принятия">待接单</h2><strong id="statPending">—</strong></a>
+        <a class="metric" href="${pageContext.request.contextPath}/index.jsp?section=orders"><h2 data-ru="Всего заказов">订单总数</h2><strong id="statOrders">—</strong></a>
+        <a class="metric" href="${pageContext.request.contextPath}/index.jsp?section=orders&amp;orderStatus=%E6%9C%AA%E6%94%AF%E4%BB%98"><h2 data-ru="Ожидают принятия">待接单</h2><strong id="statPending">—</strong></a>
         <a class="metric" href="${pageContext.request.contextPath}/index.jsp?section=yonghu"><h2 data-ru="Гости">顾客账户</h2><strong id="statCustomers">—</strong></a>
         <a class="metric" href="${pageContext.request.contextPath}/front/index.jsp?view=menu-admin-v4#menu"><h2 data-ru="Блюда в меню">菜品数量</h2><strong id="statDishes">—</strong></a>
       </section>
       <section class="orders" aria-labelledby="recentTitle">
-        <div class="orders-heading"><h2 id="recentTitle" data-ru="Последние заказы">最近订单</h2><a href="${pageContext.request.contextPath}/jsp/modules/orders/list.jsp" data-ru="Все заказы →">全部订单 →</a></div>
+        <div class="orders-heading"><h2 id="recentTitle" data-ru="Последние заказы">最近订单</h2><a href="${pageContext.request.contextPath}/index.jsp?section=orders" data-ru="Все заказы →">全部订单 →</a></div>
         <div class="table-wrap" tabindex="0" role="region" aria-label="最近订单" data-ru-aria="Последние заказы">
           <table><thead><tr>
             <th scope="col" data-ru="Номер заказа">订单编号</th><th scope="col" data-ru="Блюда">菜品</th><th scope="col" data-ru="Сумма">金额</th><th scope="col" data-ru="Статус">状态</th><th scope="col" data-ru="Действие">操作</th>
@@ -91,9 +91,9 @@
       </section>
     </main>
   </div>
-  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-dashboard-v13.2.js?v=overview-3"></script>
+  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-dashboard-v13.2.js?v=20261227"></script>
   <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-data.js?v=3"></script>
-  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-workspace.js?v=21"></script>
-  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-orders-v13.2.js?v=20261227"></script>
+  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-workspace.js?v=20261227"></script>
+  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-orders-v13.2.js?v=20261227-2"></script>
 </body>
 </html>

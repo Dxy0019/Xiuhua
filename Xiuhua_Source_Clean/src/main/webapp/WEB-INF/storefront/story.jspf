@@ -1,0 +1,47 @@
+<%@ page pageEncoding="UTF-8" %>
+<section aria-labelledby="hero-title" class="hero" id="top">
+<div class="mobile-gallery"><div class="mobile-photo-rail" role="region" aria-label="Фото ресторана и блюд / 餐厅与菜品照片" tabindex="0">
+  <img src="./assets/site-images/taste-of-china.jpg?v=d9ed4760" alt="Вкус Китая — Баклажаны по-домашнему 600 ₽, Дапаньцзи 980 ₽, Свинина Го Бао 680 ₽ / 地道中国味 · 风味茄子、大盘鸡、锅包肉" loading="lazy" fetchpriority="high">
+  <img src="./assets/site-images/hero.jpg?v=14.3.7" alt="Интерьер ресторана / 餐厅内景">
+  <img src="./assets/site-images/intro-left.jpg?v=14.3.7" alt="Блюда ресторана Сюхуа / 秀华餐厅菜品" loading="lazy">
+  <img src="./assets/site-images/intro-right.jpg?v=14.3.7" alt="Блюда, приготовленные с заботой / 精心烹制的菜品" loading="lazy">
+  <img src="./assets/site-images/feature.jpg?v=14.3.7" alt="Баклажаны / 茄子" loading="lazy">
+</div><div class="mobile-photo-dots" aria-hidden="true"></div></div>
+<div class="hero-stage" id="heroStage">
+<div aria-label="Блюда ресторана Сюхуа / 秀华餐厅美食" class="hero-image" role="img"></div>
+<div class="hero-shade"></div>
+<div class="hero-content">
+<p class="eyebrow hero-eyebrow">Ресторан Сюхуа</p>
+<h1 id="hero-title">Настоящий вкус Китая</h1>
+
+<a class="button button-light" href="#menu"><span class="button-copy">Смотреть меню </span><span aria-hidden="true">↗</span></a>
+</div>
+
+<span class="hero-scroll">ДАЛЕЕ <span aria-hidden="true">↓</span></span>
+</div>
+</section>
+<section aria-labelledby="story-title" class="intro section-wrap" id="story">
+<div class="section-kicker reveal"><span class="kicker-line"></span> О НАС <span class="kicker-line"></span></div>
+<div class="intro-grid">
+<div class="intro-photo intro-photo-left reveal"><img alt="Блюда ресторана Сюхуа" data-site-image="intro-left" loading="lazy" src="./assets/site-images/intro-left.jpg?v=14.3.7"/></div>
+<div class="intro-copy reveal">
+<span aria-hidden="true" class="seal"><img src="./assets/site-images/logo.png" width="38" height="38" alt=""></span>
+<h2 id="story-title">Острое и не очень<br/>на одном столе</h2>
+
+
+
+<a class="text-link" href="#menu">Перейти к меню <span aria-hidden="true">↗</span></a>
+</div>
+<div class="intro-photo intro-photo-right reveal"><img alt="Блюда, приготовленные с заботой" data-site-image="intro-right" loading="lazy" src="./assets/site-images/intro-right.jpg?v=14.3.7"/></div>
+</div>
+</section>
+<section aria-label="Наш подход / 我们的理念" class="feature-band section-wrap reveal">
+<div class="feature-image"><img alt="Изысканные блюда китайской кухни" data-site-image="feature" loading="lazy" src="./assets/site-images/feature.jpg?v=14.3.7"/></div>
+<div class="feature-content">
+<h2>В каждом блюде —<br/>частичка души</h2>
+
+<p class="feature-ru">Баклажаны, ради которых стоит зайти</p>
+
+<a class="text-link" href="#menu">Наши блюда <span aria-hidden="true">↗</span></a>
+</div>
+</section>

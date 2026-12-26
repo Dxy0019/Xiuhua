@@ -10,10 +10,11 @@ function verifyTarget({base, docker, compose, project}) {
   const port = docker(compose('port','web','8080'))
   assert.match(port,/^127\.0\.0\.1:[1-9]\d+$/)
   assert.equal(base,'http://'+port+'/xiuhua/')
-  const images={}
+  const images={}, containers={}
   for(const service of ['database','web']) {
     const id = docker(compose('ps','-q',service))
     assert.match(id,/^[a-f0-9]{64}$/)
+    containers[service]=id
     const details = docker(['inspect','--format',
       '{{index .Config.Labels "com.docker.compose.project"}} {{.Image}} {{json .Mounts}}',id])
     assert(details.startsWith(project+' '))
@@ -26,10 +27,10 @@ function verifyTarget({base, docker, compose, project}) {
       assert(mounts.every(m=>m.Type==='tmpfs'||(!m.RW && m.Destination.startsWith('/docker-entrypoint-initdb.d/'))))
     } else {
       assert(mounts.some(m=>m.Destination==='/var/lib/xiuhua-media' && m.Name===project+'_qa_media'))
-      assert(mounts.every(m=>m.Type==='volume' && m.Name.startsWith(project+'_')))
+      assert(mounts.length===1 && mounts[0].Type==='volume' && mounts[0].RW)
     }
   }
-  return images
+  return {images,containers}
 }
 
 function manifest(images){
@@ -77,24 +78,71 @@ async function sample(base,concurrency=1) {
   }
 }
 
+async function checkRestoredApp(base,id,price,hash) {
+  // Wait for the application endpoint, not just for the Tomcat port to open.
+  const deadline=performance.now()+60000
+  let menu
+  while(performance.now()<deadline) {
+    try {
+      const response=await fetch(base+'menu/list?page=1&limit=1&id='+id,{
+        redirect:'error',signal:AbortSignal.timeout(3000)
+      })
+      const body=await response.json()
+      if(response.ok && body.code===0) {
+        menu=body.data?.list
+        break
+      }
+    } catch { /* The restarted connector may not be listening yet. */ }
+    await new Promise(resolve=>setTimeout(resolve,500))
+  }
+  assert(Array.isArray(menu) && menu.length===1,'restored menu unavailable')
+  assert.equal(String(menu[0].id),id,'wrong restored dish')
+  assert.equal(Number(menu[0].price),price,'web did not read the restored schema')
+  const photo=await fetch(base+'site-media/dish/'+id,{
+    redirect:'error',signal:AbortSignal.timeout(5000)
+  })
+  assert.equal(photo.status,200,'restored dish image unavailable')
+  assert.match(photo.headers.get('content-type')||'',/^image\/png(?:;|$)/i)
+  const bytes=Buffer.from(await photo.arrayBuffer())
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,'restored image mismatch')
+}
+
 async function acceptance(ctx) {
-  const {base, docker, compose, project}=ctx
-  const images=verifyTarget(ctx)
+  const {docker, compose, project, sql}=ctx
+  const target=verifyTarget(ctx)
+  const {images,containers}=target
   const emit=(event, info)=>console.log(JSON.stringify({event,run:project,...info}))
   emit('qa_candidate',manifest(images))
-  const restore=(service,file)=>{
+  const restore=(service,file,id)=>{
     const script=fs.readFileSync(path.join(__dirname,file),'utf8').replaceAll('\r\n','\n')
-    return docker(compose('exec','-T',service,'sh','-s','--',project),script)
+    return docker(['exec','-i',containers[service],'sh','-s','--',project,id],script)
   }
   const metrics={recovered:false}
   try {
     const started=performance.now()
-    const counts=restore('database','restore-data.sh').split(/\s+/).map(Number)
-    assert(counts.length===2 && counts.every(n=>Number.isSafeInteger(n) && n>0),'restore table/order counts')
+    const original=()=>sql('SELECT id,price FROM dishes WHERE showcaseorder=1')
+    const before=original()
+    assert.match(before,/^[1-9]\d*\s+\d+\.\d{2}$/)
+    const [id,price]=before.split(/\s+/)
+    const counts=restore('database','restore-data.sh',id).split(/\s+/).map(Number)
+    assert(counts.length===3 && counts.slice(0,2).every(n=>Number.isSafeInteger(n) && n>0),'restore table/order counts')
     metrics.tables=counts[0]
     metrics.orders=counts[1]
-    metrics.files=Number(restore('web','restore-media.sh'))
+    assert.equal(Math.round(counts[2]*100),Math.round(Number(price)*100)+1,'restore marker price')
+    const [hash,files]=restore('web','restore-media.sh',id).split(/\s+/)
+    assert.match(hash,/^[a-f0-9]{64}$/)
+    metrics.files=Number(files)
     assert(Number.isSafeInteger(metrics.files) && metrics.files>0,'restore media count')
+    // Restart only the exact QA container inspected above. Docker may reassign
+    // the random host port, so validate the new binding before issuing HTTP.
+    docker(['restart',containers.web])
+    const base='http://'+docker(compose('port','web','8080'))+'/xiuhua/'
+    assert.deepEqual(verifyTarget({...ctx,base}),target,'QA target changed across restart')
+    await checkRestoredApp(base,id,counts[2],hash)
+    assert.equal(original(),before,'source QA dish changed during restore')
+    metrics.webRestarted=true
+    metrics.restoredMenu=true
+    metrics.restoredMedia=true
     metrics.drillMs=Math.ceil(performance.now()-started)
     metrics.recovered=true
     Object.assign(metrics,await sample(base))
@@ -107,7 +155,7 @@ async function acceptance(ctx) {
   } finally {
     for(const code of alarms(metrics)) emit('qa_alert',{code})
   }
-  console.log('PASS isolated SQL and media round trip, local menu probe')
+  console.log('PASS isolated application restart on restored SQL and media, local menu probe')
 }
 
 module.exports=acceptance

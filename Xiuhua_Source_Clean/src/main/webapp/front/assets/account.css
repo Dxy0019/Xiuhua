@@ -68,6 +68,8 @@ h3,p{margin:0}
 .ac-order-card :is(strong,small){display:block}
 .ac-order-footer,.ac-pager{margin:18px 0;flex-wrap:wrap}
 .ac-favorites{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:24px}
+.ac-favorite{position:relative}
+.ac-remove-favorite{position:absolute;top:8px;left:8px;width:36px;height:36px;background:#fff;color:#a43c3e;border:0;border-radius:50%;font-size:22px;cursor:pointer}
 .ac-favorite img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:18px}
 .ac-favorite span{display:block;color:var(--red);font-size:14px}
 .club{background:#f6f6f6;border-radius:32px;padding:32px 0 16px}

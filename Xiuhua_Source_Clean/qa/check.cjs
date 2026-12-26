@@ -13,6 +13,7 @@ const sha = data => createHash('sha256').update(data).digest('hex')
 function snapshot(){
   const files = git('ls-files','-z','--cached','--others','--exclude-standard','--','.',
     '../.github/workflows/business-staging.yml','../deployment/xiuhua-business-release.py',
+    '../deployment/test_xiuhua_business_release.py',
     '../Xiuhua_PROJECT_KNOWLEDGE_BASE').split('\0').filter(Boolean)
   const result = {}
   for(const name of files){
@@ -28,7 +29,7 @@ function risk(name){
   if(/\.md$/i.test(name)) return 1
   if(!name.startsWith('src/main/webapp/')) return 3
   if(/\.(css|woff2?|ttf|png|jpe?g|webp)$/i.test(name)) return 1
-  if(/\/front\/(showcase-business\.html|assets\/[^/]*(menu|cart|favou?rite|gallery|locale)[^/]*\.js)$/i.test(name)
+  if(/\/front\/(assets\/[^/]*(menu|cart|favou?rite|gallery|locale|navigation|storefront|catalog|dish-card)[^/]*\.js)$/i.test(name)
       && !/(checkout|payment|auth|admin|login|order)/i.test(name)) return 2
   return 3
 }

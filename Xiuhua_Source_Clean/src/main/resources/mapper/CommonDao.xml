@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.dao.CommonDao">
     <select id="categories" resultType="String">
-        SELECT DISTINCT xiaochileixing FROM xiaochileixing
+        SELECT DISTINCT xiaochileixing FROM dish_categories
         WHERE xiaochileixing IS NOT NULL AND xiaochileixing != ''
         ORDER BY xiaochileixing
     </select>

@@ -10,7 +10,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Xiuhua</title>
-<link rel="stylesheet" href="../../assets/account.css?v=20261227">
+<link rel="stylesheet" href="../../assets/account.css?v=20261227c">
 <script src="../../assets/locale.js?v=1"></script>
 </head>
 <body>
@@ -37,17 +37,17 @@
 
           <div v-if="loadingProfile" class="ac-loading">{{t('正在加载资料','Загрузка профиля…')}}</div>
           <form v-else @submit.prevent="saveProfile" class="ac-profile-form">
-            <div class="ac-profile-intro"><div class="ac-avatar-large"><img v-if="avatarSrc" :src="avatarSrc" :alt="t('头像','Фото')" @error="avatarSrc=''"/><span v-else>{{initials}}</span></div><div><strong>{{t('个人头像','Фото профиля')}}</strong><p>JPG, PNG, WEBP ≤ 5 MB</p><label class="ac-upload" for="ac-avatar-file">{{uploading?t('上传中…','Загрузка…'):t('更换头像','Загрузить')}}</label><input id="ac-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" :disabled="uploading" @change="uploadAvatar" hidden></div></div>
+            <div class="ac-profile-intro"><div class="ac-avatar-large"><img v-if="avatarSrc" :src="avatarSrc" :alt="t('头像','Фото')" @error="avatarSrc=''"/><span v-else>{{initials}}</span></div><div><strong>{{t('个人头像','Фото профиля')}}</strong><p>JPG, PNG, WEBP ≤ 5 MB</p><label class="ac-upload" for="ac-avatar-file">{{uploading?t('上传中…','Загрузка…'):t('更换头像','Загрузить')}}</label><input id="ac-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" :disabled="uploading || savingProfile" @change="uploadAvatar" hidden></div></div>
             <div class="ac-form-grid">
               <label v-if="!profile.gerenzhanghao.startsWith('otp_test_')" class="ac-field"><span>{{t('个人账号','Логин')}}</span><input :value="profile.gerenzhanghao || ''" readonly class="readonly" autocomplete="username"></label>
               <label class="ac-field"><span>{{t('姓名','Имя')}}</span><input v-model.trim="profile.xingming" maxlength="80" autocomplete="name" :placeholder="t('请输入姓名','Ваше имя')"></label>
-              <label class="ac-field"><span>{{t('手机号码','Телефон')}}</span><input v-model.trim="profile.shoujihaoma" :readonly="profile.gerenzhanghao.startsWith('otp_test_')" maxlength="24" autocomplete="tel" type="tel" placeholder="+7 999 123-45-67"></label>
+              <label class="ac-field"><span>{{t('手机号码','Телефон')}}</span><input required v-model.trim="profile.shoujihaoma" :readonly="profile.gerenzhanghao.startsWith('otp_test_')" maxlength="24" autocomplete="tel" type="tel" placeholder="+7 999 123-45-67"></label>
               <label class="ac-field"><span>{{t('性别','Пол')}}</span><select v-model="profile.xingbie"><option value="">{{t('不填写','Не указывать')}}</option><option value="男">{{t('男','Мужской')}}</option><option value="女">{{t('女','Женский')}}</option></select></label>
               <label class="ac-field"><span>{{t('年龄','Возраст')}}</span><input v-model="profile.nianling" type="number" min="1" max="120" placeholder="—"></label>
             </div>
             <div class="ac-balance-note"><div><span>{{t('历史账户余额','Баланс (демо)')}}</span><strong>{{profile.money === null || profile.money === undefined ? "—" : profile.money}}</strong></div><p>{{t('仅供查看，暂未开通在线充值或余额支付。','Пополнение и оплата балансом недоступны.')}}</p></div>
             <div v-if="!profile.gerenzhanghao.startsWith('otp_test_')" class="ac-profile-bottom"><div><span>{{t('密码安全','Безопасность')}}</span><p>{{t('建议定期更新登录密码','Регулярно обновляйте пароль')}}</p></div><a class="ac-outline" href="../yonghu/password.jsp">{{t('修改密码','Сменить пароль ↗')}}</a></div>
-            <div class="ac-form-actions"><button type="submit" class="ac-primary" :disabled="savingProfile">{{savingProfile?t('保存中…','Сохранение…'):t('保存修改','Сохранить')}} <span>→</span></button></div>
+            <div class="ac-form-actions"><button type="submit" class="ac-primary"  :disabled="savingProfile || uploading">{{savingProfile?t('保存中…','Сохранение…'):t('保存修改','Сохранить')}} <span>→</span></button></div>
           </form>
         </div>
 
@@ -127,7 +127,7 @@
 <g v-for="x in [0,1,2]" :key="x" :transform="'translate('+(79+x*40)+' '+(x===1?61:75)+')'">
 <path d="M0 22Q20 -18 40 22Q21 39 0 22ZM3 20Q11 20 14 10L18 17L22 7L26 16L30 12L37 22"/></g>
 <path d="M120 45q-9-8 0-17t0-17M140 37q-7-8 2-17M158 44q-8-7 0-15t0-16M221 126L258 23l4 2-41 101M228 129l44-99 4 2-48 97"/>
-<path stroke="#953537" d="M55 49C21 29 50 16 55 31C60 16 89 29 55 49Z"/></svg><strong>{{t('还没有收藏的菜品','Избранного пока нет')}}</strong><a class="ac-primary" href="../../index.jsp#menu">{{t('浏览菜单','В меню →')}}</a></div><div v-else class="ac-favorites"><a v-for="fav in favorites" :key="fav.id" :href="favoriteUrl(fav)" class="ac-favorite"><img :src="dishImage(fav)" @error="dishError" alt=""><strong>{{dishName(fav)}}</strong><span>{{t('查看菜品 ↗','К блюду ↗')}}</span></a></div>
+<path stroke="#953537" d="M55 49C21 29 50 16 55 31C60 16 89 29 55 49Z"/></svg><strong>{{t('还没有收藏的菜品','Избранного пока нет')}}</strong><a class="ac-primary" href="../../index.jsp#menu">{{t('浏览菜单','В меню →')}}</a></div><div v-else class="ac-favorites"><article v-for="fav in favorites" :key="fav.id" class="ac-favorite"><a :href="favoriteUrl(fav)"><img :src="dishImage(fav)" @error="dishError" alt=""><strong>{{dishName(fav)}}</strong><span>{{t('查看菜品 ↗','К блюду ↗')}}</span></a><button type="button" class="ac-remove-favorite" @click="removeFavorite(fav)" :aria-label="t('取消收藏','Убрать из избранного')+' '+dishName(fav)">♥</button></article></div>
         </div>
       </section>
     </div>
@@ -137,6 +137,8 @@
 <script>window.XIUHUA_ACCOUNT_INITIAL_VIEW = '<%= initialView %>';</script>
 <script src="../../js/vue.js"></script>
 <script src="../../assets/cart-images.js?v=1"></script>
-<script src="../../assets/account.js?v=20261227b"></script>
+<script src="../../assets/phone.js?v=1"></script>
+<script src="../../assets/favorites.js?v=1"></script>
+<script src="../../assets/account.js?v=20261227c"></script>
 </body>
 </html>

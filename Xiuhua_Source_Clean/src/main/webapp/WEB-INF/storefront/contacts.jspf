@@ -1,0 +1,26 @@
+<%@ page pageEncoding="UTF-8" %>
+<section aria-labelledby="contactTitle" class="contact-section section-wrap reveal" id="contacts">
+  <h2 id="contactTitle">Контакты </h2>
+  <div class="contact-grid">
+    <div><h3>Бронирование </h3>
+      <p class="contact-value"><a href="tel:+79657898999">+7 (965) 789-89-99</a><br/><a href="tel:+79657997888">+7 (965) 799-78-88</a></p>
+    </div>
+    <div><h3>Режим работы </h3>
+      <p class="contact-value">Ежедневно: 09:30–21:30<br/></p>
+    </div>
+    <div><h3>Адрес ресторана </h3>
+      <p class="contact-value" lang="ru" translate="no">Санкт-Петербург,<br/>Аптекарская набережная, 12</p>
+      <a class="map-link" href="https://yandex.ru/maps/?text=Санкт-Петербург%2C%20Аптекарская%20набережная%2C%2012" rel="noopener noreferrer" target="_blank">На карте <span aria-hidden="true">↗</span></a>
+    </div>
+    <div><h3>Электронная почта </h3>
+      <p class="contact-value"><a href="mailto:qiankun@mail.ru">qiankun@mail.ru</a></p>
+    </div>
+  </div>
+</section>
+<section class="closing section-wrap reveal">
+<span aria-hidden="true" class="closing-mark">✳</span>
+<p class="eyebrow">Вкусная еда · прекрасные моменты</p>
+<h2>До встречи в ресторане Сюхуа</h2>
+
+<a class="button button-dark" href="#menu"><span class="button-copy">Смотреть меню </span><span aria-hidden="true">↗</span></a>
+</section>

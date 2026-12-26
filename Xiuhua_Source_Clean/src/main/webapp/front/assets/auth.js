@@ -50,7 +50,7 @@
       if (!/^[\p{L}\p{N}_.@-]{3,32}$/u.test(account)) return XHLocale.t('账号应为3–32位字母、数字或 . _ @ -','Проверьте логин');
       if (input('xingming').length < 2 || input('xingming').length > 60) return XHLocale.t('请填写2–60个字符的姓名','Укажите имя');
       var phone = input('shoujihaoma');
-      if (!/^[+0-9()\s-]{7,22}$/.test(phone) || phone.replace(/\D/g,'').length < 7) return XHLocale.t('请输入有效的手机号','Проверьте телефон');
+      if (!XiuhuaPhone.valid(phone)) return XHLocale.t('请输入有效的手机号','Проверьте телефон');
       if (password('mima').length < 8 || password('mima').length > 72) return XHLocale.t('密码长度应为8–72位','Пароль: 8–72 символа');
       if (password('mima') !== password('confirmPassword')) return XHLocale.t('两次输入的密码不一致','Пароли не совпадают');
     } else if (mode === 'password') {
@@ -108,7 +108,7 @@
         show(XHLocale.t('欢迎回来！正在进入餐厅…','Добро пожаловать!'), true);
         window.location.assign(home);
       } else if (mode === 'register') {
-        var data = {gerenzhanghao:input('gerenzhanghao'),xingming:input('xingming'),shoujihaoma:input('shoujihaoma'),mima:password('mima')};
+        var data = {gerenzhanghao:input('gerenzhanghao'),xingming:input('xingming'),shoujihaoma:XiuhuaPhone.normalize(input('shoujihaoma')),mima:password('mima')};
         await request('yonghu/register', 'POST', data);
         sessionStorage.setItem('xiuhuaJustRegistered', data.gerenzhanghao);
         window.location.assign(loginPage);

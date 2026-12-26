@@ -90,7 +90,7 @@
   }
 
   const orderPage = 'orders/admin/payment-page';
-  const ordersUrl = prefix + 'jsp/modules/orders/list.jsp';
+  const ordersUrl = prefix + 'index.jsp?section=orders';
   const pendingPath = orderPage + '?page=1&limit=1&filter=' + encodeURIComponent('未支付');
   async function acceptOrder(orderId, payment, button) {
     if (transitions.has(orderId)) return;
@@ -128,7 +128,7 @@
       const row = body.insertRow();
       const orderId = group.first.orderid || '';
       const link = document.createElement('a');
-      link.href = ordersUrl + '?focus=' + encodeURIComponent(orderId);
+      link.href = ordersUrl + '&focus=' + encodeURIComponent(orderId);
       link.textContent = group.key;
       cell(row,'','xiuhua-order-number').append(link);
       cell(row,group.lines.map(line => dishNames[line.goodid]?.[XHLocale.lang] || line.goodname || text('菜品','Блюдо')).join(text('、',', ')));

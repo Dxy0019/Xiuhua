@@ -3,9 +3,9 @@ package com.controller;
 import com.annotation.IgnoreAuth;
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
 import com.entity.TokenEntity;
-import com.entity.YonghuEntity;
+import com.entity.CustomerEntity;
 import com.service.TokenService;
-import com.service.YonghuService;
+import com.service.CustomerService;
 import com.utils.PasswordSecurity;
 import com.utils.R;
 import com.utils.TestPhoneOtp;
@@ -16,12 +16,11 @@ import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 @RestController
 @RequestMapping("/phone-test")
 public class PhoneOtpTestController {
-    @Autowired private YonghuService users;
+    @Autowired private CustomerService users;
     @Autowired private TokenService tokens;
     @Autowired private com.service.AccountAccessService access;
     private final TestPhoneOtp otp = new TestPhoneOtp();
@@ -48,10 +47,10 @@ public class PhoneOtpTestController {
             return R.error(400,"验证码无效、已过期或尝试次数过多 / Код неверен или истёк");
         // Reserved test identity: never find or claim a legacy customer by unverified phone.
         String account = TestPhoneOtp.account(phone);
-        YonghuEntity user = users.selectOne(new EntityWrapper<YonghuEntity>().eq("gerenzhanghao",account));
+        CustomerEntity user = users.selectOne(new EntityWrapper<CustomerEntity>().eq("gerenzhanghao",account));
         if (user == null) {
-            user = new YonghuEntity();
-            user.setId(System.currentTimeMillis()*1000L + ThreadLocalRandom.current().nextInt(1000));
+            user = new CustomerEntity();
+
             user.setGerenzhanghao(account);
             user.setXingming("测试顾客 / Тестовый гость");
             user.setShoujihaoma(phone);

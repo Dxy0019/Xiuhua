@@ -17,7 +17,7 @@ module.exports = async function cart({base,a,b,owner,post,sql,goodid}) {
   await post('cart/add',b,item)
   const bId=Number(sql("SELECT id FROM cart WHERE userid=702 AND goodid="+goodid))
   assert(bId>0 && aId!==bId)
-  const valid = "SELECT COUNT(*) FROM cart c JOIN xiaochixinxi d ON c.goodid=d.id WHERE c.userid=702 "+
+  const valid = "SELECT COUNT(*) FROM cart c JOIN dishes d ON c.goodid=d.id WHERE c.userid=702 "+
     "AND c.goodname=d.xiaochimingcheng AND c.price=d.price AND c.discountprice=d.price"
   assert.equal(sql(valid),'1')
   for (const route of ['list','page','lists','query']) {
@@ -32,6 +32,9 @@ module.exports = async function cart({base,a,b,owner,post,sql,goodid}) {
   }
   assert.equal((await read('list',owner)).code,403)
   const before=state()
+  sql('UPDATE cart SET price=1 WHERE id='+bId)
+  assert.equal((await read('detail/'+bId,b)).data.price,480)
+  sql('UPDATE cart SET price=480 WHERE id='+bId)
   await post('cart/update',b,{id:aId,buynumber:7},404)
   await post('cart/delete',b,[bId,aId],404)
   await post('cart/delete',b,[bId,bId],400)

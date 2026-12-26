@@ -4,15 +4,15 @@
 
 ## 接口使用范围
 
-代码检索在三个旧页面发现分类选项调用，分别是 front/pages/xiaochixinxi/center.jsp、jsp/modules/xiaochixinxi/add-or-update.jsp、jsp/modules/xiaochixinxi/list.jsp。保留 GET /option/xiaochileixing/xiaochileixing，仅查询分类名称。原通用列名查询、统计、提醒、定位、人脸比对等接口的调用方未在当前站点业务代码中找到，已从 CommonController 和对应服务及映射删除。这个结论限于仓库内的调用方。
+2026-12-27 复核。旧编辑器已移除，保留固定的 option 分类列表接口并测试兼容性。前台使用 menu-categories/labels，后台通过分类管理维护名称。
 
 | 身份 | 范围 |
 | --- | --- |
-| 游客 | 明确标为 IgnoreAuth 的菜单和门店列表、公开评论列表、公开图片和清单、分类名、顾客注册和登录、管理员登录等。测试短信及支付通知另有环境限制 |
+| 游客 | 明确标为 IgnoreAuth 的菜单和门店列表、公开图片和清单、分类名、顾客注册和登录、管理员登录等。测试短信及支付通知另有环境限制 |
 | 顾客 | AuthorizationInterceptor 中列出的本人资料、头像、地址、购物车、订单、结账、积分，以及由测试开关保护的支付。具体资源归属由各业务接口再检查 |
 | 管理员 | users 表中具有管理员角色的有效账号。配置、后台及其他管理接口不能由顾客访问。管理员不能以顾客身份读取头像、购物车或提交订单 |
 
-应用启动前须先应用 V17_identity.sql。POST /yonghu/access/{id} 需要管理员 Token，JSON 字段 disabled 为布尔值，切换顾客状态时撤销该顾客已有令牌。新代码从 request.getAttribute 读取 userId、role、tableName 和 username，旧 JSP 兼容属性仍写入会话。会话 Cookie 本身不能代替 Token。
+应用启动前需要完整 V21 结构，身份字段由 V17_identity.sql 引入。POST /yonghu/access/{id} 需要管理员 Token，JSON 字段 disabled 为布尔值，切换顾客状态时撤销该顾客已有令牌。新代码从 request.getAttribute 读取 userId、role、tableName 和 username，旧 JSP 兼容属性仍写入会话。会话 Cookie 本身不能代替 Token。
 
 反向代理部署时设置 XIUHUA_PUBLIC_ORIGIN 为精确来源，例如含协议、无路径、无尾部斜线的公开站点地址。正式环境显式设置 XIUHUA_ENV=production 并关闭两个测试开关。正式模式拒绝旧明文密码，需先迁移账号并更换默认账号凭据。登录失败计数按来源及账号分别维护，单进程内 10 分钟内达到 30 次或 6 次后限制。多实例部署需要统一限流和可信代理 IP 配置。后台 POST 审计只记录发起者数字 ID 和处理方法，表示尝试，不表示成功，仍需独立集中审计。
 
@@ -30,4 +30,4 @@
 
 ## 自动验收范围
 
-qa/suite.cjs 的隔离环境调用 qa/identity.cjs，复用合成顾客 A、B 和管理员，额外创建编号 704 的合成顾客。检查登录前访问、角色越界、跨来源、固定分类查询、无效文件、本人及其他顾客头像读取、禁用后登录、重新启用后的旧令牌和退出撤销。该脚本不得在非测试数据库运行。生产代理、真实短信、真实支付、历史媒体及多实例部署不在这组测试范围内。
+qa/suite.cjs 的隔离环境调用 qa/identity.cjs，复用合成顾客 A、B 和管理员，另建数据库自动分配编号的合成顾客。检查登录前访问、角色越界、跨来源、固定分类查询、无效文件、本人及其他顾客头像读取、禁用后登录、重新启用后的旧令牌和退出撤销。该脚本不得在非测试数据库运行。生产代理、真实短信、真实支付、历史媒体及多实例部署不在这组测试范围内。

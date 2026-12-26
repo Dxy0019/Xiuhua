@@ -1,6 +1,6 @@
 package com.controller;
 
-import com.service.YonghuService;
+import com.service.CustomerService;
 import com.utils.R;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,7 +29,7 @@ public class FileController {
     private static final Pattern PUBLIC_IMAGE = Pattern.compile("[A-Za-z0-9_-]{1,128}\\.(?:jpg|jpeg|png)");
     private static final Pattern AVATAR = Pattern.compile("[a-f0-9]{32}");
     private static final String PREFIX = "file/avatar/";
-    @Autowired private YonghuService customers;
+    @Autowired private CustomerService customers;
 
     private static Path avatarDirectory(long user) throws IOException {
         return SiteMediaController.mediaDir().resolve("avatars").resolve(Long.toString(user));

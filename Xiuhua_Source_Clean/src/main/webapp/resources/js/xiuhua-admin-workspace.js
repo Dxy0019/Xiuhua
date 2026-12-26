@@ -5,8 +5,6 @@
   const overview = document.getElementById('overviewContent');
   const heading = document.getElementById('moduleTitle');
   const orderWorkspace = document.getElementById('adminOrderWorkspace');
-  const ordersPath = new URL('jsp/modules/orders/list.jsp', homeUrl()).pathname;
-  function homeUrl() { return new URL(document.body.dataset.context, location.origin); }
   const status = document.getElementById('moduleStatus');
   const links = [...document.querySelectorAll('.navigation a'), ...document.querySelectorAll('.account a')];
   const home = new URL(document.body.dataset.context + 'index.jsp', location.origin);
@@ -49,7 +47,7 @@
     activate(link);
     heading.textContent = link.textContent.trim();
     frame.title = heading.textContent;
-    const nativeOrder = url.pathname === ordersPath;
+    const nativeOrder = url.pathname === home.pathname && url.searchParams.get('section') === 'orders';
     orderWorkspace.hidden = !nativeOrder;
     const nativeData = window.XiuhuaAdminData.supports(url.searchParams.get('section'));
     if (!nativeData) window.XiuhuaAdminData.close();
@@ -127,9 +125,8 @@
     style.textContent = [
       'html,body{height:auto!important;min-height:0!important;background:transparent!important}',
       'body{margin:0!important}',
-      '.loading,.top-brand,.menu-nav,.breadcrumb-bar,.back-to-top,.xho-footer,.xho-hero,.site-header,.site-footer,main#main>section:not(#menu),#menuAdminToolbar a{display:none!important}',
-      '.wrapper,#content,main#main{margin:0!important;padding:0!important;width:100%!important;min-height:0!important}',
-      '#content>.container,.xho-workspace{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}',
+      '.site-header,.site-footer,main#main>section:not(#menu),#menuAdminToolbar a{display:none!important}',
+      'main#main{margin:0!important;padding:0!important;width:100%!important;min-height:0!important}',
       '#menu{padding-top:0!important}'
     ].join('');
     doc.head.append(style);
@@ -154,6 +151,10 @@
     frame.style.visibility = 'visible';
   });
   activate(links[0]);
-  const initial = route(new URL(location.href));
-  if (initial && initial !== links[0]) openModule(new URL(initial.href), initial);
+  // Wait until the order workspace listener has been installed.
+  document.addEventListener('DOMContentLoaded', () => {
+    const url = new URL(location.href);
+    const initial = route(url);
+    if (initial && initial !== links[0]) openModule(url, initial);
+  }, {once:true});
 })();

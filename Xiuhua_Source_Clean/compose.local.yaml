@@ -1,6 +1,26 @@
-# Local full website, started with compose.yaml plus this override.
+# Only for the upgraded local 18096 instance. Run with compose.yaml + this file.
+# These volumes must be provisioned from a verified backup. Never seed an old volume.
+name: xiuhua_source_clean_v21
 services:
+  database:
+    volumes: !override
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h127.0.0.1 -u\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -NBe 'SELECT version_no FROM xiuhua_schema_history WHERE version_no=21' | grep -qx 21"]
   web:
     ports: !override
       - "127.0.0.1:18096:8080"
-    command: ["/usr/local/bin/xiuhua-start.sh"]
+    volumes: !override
+      - xiuhua_media:/var/lib/xiuhua-media
+      - xiuhua_upload:/usr/local/tomcat/webapps/xiuhua/upload
+      - ./src/main/webapp/front/assets/dishes:/usr/local/tomcat/webapps/xiuhua/front/assets/dishes:ro
+volumes:
+  mysql_data:
+    external: true
+    name: xiuhua_18096_v21_mysql
+  xiuhua_media:
+    external: true
+    name: xiuhua_18096_v21_media
+  xiuhua_upload:
+    external: true
+    name: xiuhua_18096_v21_upload

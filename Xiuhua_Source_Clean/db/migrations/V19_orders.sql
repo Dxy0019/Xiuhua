@@ -60,8 +60,13 @@ DEALLOCATE PREPARE stmt;
 
 -- Reconcile only complete, unambiguous prefix groups. Do not invent personal
 -- fields or amounts from text. Unmapped lines remain readable for manual review.
+-- Freeze only new, previously unseen groups. Late legacy lines for an already
+-- migrated header must stay unmapped until reviewed, even if the owner matches.
+CREATE TEMPORARY TABLE v19_new_headers LIKE xiuhua_orders;
+CREATE TEMPORARY TABLE v19_check (assertion VARCHAR(64) PRIMARY KEY);
+INSERT INTO v19_check VALUES ('v19_line_reconciliation_failed');
 START TRANSACTION;
-INSERT INTO xiuhua_orders
+INSERT INTO v19_new_headers
   (order_prefix,user_id,mode,payment_mode,payment_status,status,delivery_status,
    subtotal,line_count,created_at)
 SELECT UPPER(LEFT(orderid,34)), MIN(userid),
@@ -70,16 +75,22 @@ SELECT UPPER(LEFT(orderid,34)), MIN(userid),
        'legacy', 'unverified', MIN(status),
        CASE WHEN MIN(status)='配送中' THEN 'in_transit' ELSE 'none' END,
        SUM(total),COUNT(*),MIN(addtime)
-FROM orders
-WHERE order_prefix IS NULL AND UPPER(orderid) REGEXP '^XH[0-9A-F]{32}[0-9]{2}$'
+FROM orders pending
+WHERE NOT EXISTS (SELECT 1 FROM xiuhua_orders existing
+                  WHERE BINARY existing.order_prefix=BINARY UPPER(LEFT(pending.orderid,34)))
+  AND order_prefix IS NULL AND UPPER(orderid) REGEXP '^XH[0-9A-F]{32}[0-9]{2}$'
 GROUP BY UPPER(LEFT(orderid,34))
 HAVING COUNT(*) BETWEEN 1 AND 30 AND MIN(userid)=MAX(userid)
    AND COUNT(status)=COUNT(*) AND MIN(status)=MAX(status)
    AND MIN(address)=MAX(address) AND COUNT(address)=COUNT(*)
-   AND MIN(RIGHT(orderid,2))='01' AND MAX(CAST(RIGHT(orderid,2) AS UNSIGNED))=COUNT(*)
-ON DUPLICATE KEY UPDATE order_prefix=xiuhua_orders.order_prefix;
+   AND MIN(RIGHT(orderid,2))='01' AND MAX(CAST(RIGHT(orderid,2) AS UNSIGNED))=COUNT(*);
+INSERT INTO xiuhua_orders
+  (order_prefix,user_id,mode,payment_mode,payment_status,status,delivery_status,
+   subtotal,line_count,created_at)
+SELECT order_prefix,user_id,mode,payment_mode,payment_status,status,delivery_status,
+       subtotal,line_count,created_at FROM v19_new_headers;
 
-UPDATE orders o JOIN xiuhua_orders h
+UPDATE orders o JOIN v19_new_headers h
 ON BINARY UPPER(LEFT(o.orderid,34))=BINARY h.order_prefix AND h.user_id=o.userid
 SET o.order_prefix=h.order_prefix
 WHERE o.order_prefix IS NULL AND h.payment_mode='legacy'
@@ -89,10 +100,14 @@ INSERT INTO xiuhua_order_history(order_prefix,actor_type,event_type,new_status)
 SELECT h.order_prefix,'system','migrate',h.status FROM xiuhua_orders h
 WHERE h.payment_mode='legacy' AND NOT EXISTS
   (SELECT 1 FROM xiuhua_order_history a WHERE a.order_prefix=h.order_prefix);
-COMMIT;
-
--- Reconcile counts and totals after upgrade and review every unmapped line.
-SELECT COUNT(*) AS unmapped_lines FROM orders WHERE order_prefix IS NULL;
+-- Stop before COMMIT if a header and its lines differ. Use mysql without
+-- --force. Disconnect on error to roll back DML and review the reported keys.
+CREATE TEMPORARY TABLE v19_mismatch AS
 SELECT h.order_prefix FROM xiuhua_orders h LEFT JOIN orders o ON o.order_prefix=h.order_prefix
-GROUP BY h.order_prefix,h.line_count,h.subtotal
-HAVING COUNT(o.id)<>h.line_count OR SUM(o.total)<>h.subtotal;
+GROUP BY h.order_prefix,h.user_id,h.line_count,h.subtotal
+HAVING COUNT(o.id)<>h.line_count OR SUM(o.total)<>h.subtotal OR MIN(o.userid)<>h.user_id OR MAX(o.userid)<>h.user_id;
+SELECT order_prefix FROM v19_mismatch;
+INSERT INTO v19_check SELECT 'v19_line_reconciliation_failed' FROM v19_mismatch LIMIT 1;
+COMMIT;
+DROP TEMPORARY TABLE v19_mismatch,v19_check,v19_new_headers;
+SELECT COUNT(*) AS unmapped_lines FROM orders WHERE order_prefix IS NULL;

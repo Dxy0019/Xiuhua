@@ -179,7 +179,7 @@ public class YooKassaTestController {
             Map<String,Object> confirmation = new HashMap<String,Object>();
             confirmation.put("type","redirect");
             confirmation.put("return_url",env("XIUHUA_PUBLIC_BASE_URL")
-                    + "/xiuhua/front/pages/order/confirm.jsp?paymentReturn=1&orderId=" + prefix + "01");
+                    + "/xiuhua/front/pages/order/confirm.jsp?submitted=" + prefix + "01");
             payload.put("confirmation",confirmation);
             payload.put("description","Xiuhua Restaurant TEST " + prefix.substring(0,Math.min(prefix.length(),20)));
             payload.put("metadata",Collections.singletonMap("xiuhua_order",prefix));

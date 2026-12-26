@@ -10,3 +10,6 @@ db
 README*
 
 data
+src/main/webapp/upload
+**/*.class
+src/main/resources/doc

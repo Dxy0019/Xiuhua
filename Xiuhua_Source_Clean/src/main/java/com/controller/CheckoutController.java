@@ -25,6 +25,8 @@ public class CheckoutController {
             return R.error(403, "请使用顾客账号登录 / Войдите как покупатель");
         try {
             return R.ok().put("data", checkoutService.createCheckout(payload, (Long) uid));
+        } catch (com.service.impl.CheckoutServiceImpl.CheckoutQuoteChanged e) {
+            return R.error(409,e.getMessage()).put("quoteChanged",true);
         } catch (OrderConflict e) {
             return R.error(409, e.getMessage());
         } catch (ConcurrencyFailureException e) {

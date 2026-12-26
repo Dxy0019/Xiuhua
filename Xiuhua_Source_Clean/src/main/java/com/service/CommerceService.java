@@ -42,32 +42,7 @@ public class CommerceService {
     }
 
     public Map<String,Object> findQuote(CheckoutRequest request,long user) {
-        String address = null;
-        if ("delivery".equals(request.getMode())) {
-            List<String> rows = db.queryForList("SELECT address FROM address WHERE userid=? AND id=?",
-                String.class,user,request.getAddressId());
-            if (rows.size()!=1) throw new IllegalArgumentException();
-            address = rows.get(0);
-        }
-        if (request.getItems()==null || request.getItems().isEmpty() || request.getItems().size()>30)
-            throw new IllegalArgumentException();
-        BigDecimal subtotal = BigDecimal.ZERO;
-        Set<Long> seen = new HashSet<>();
-        for (CheckoutRequest.Line line : request.getItems()) {
-            if (line==null || line.getGoodid()==null || !seen.add(line.getGoodid()) ||
-                !"xiaochixinxi".equals(line.getTablename()) || line.getBuynumber()==null ||
-                line.getBuynumber()<1 || line.getBuynumber()>99) throw new IllegalArgumentException();
-            List<BigDecimal> prices = db.queryForList("SELECT price FROM xiaochixinxi WHERE id=? AND price>=0",
-                BigDecimal.class,line.getGoodid());
-            if (prices.size()!=1) throw new IllegalArgumentException();
-            subtotal = subtotal.add(prices.get(0).multiply(BigDecimal.valueOf(line.getBuynumber())));
-        }
-        BigDecimal fee = quote(request.getMode(),address,subtotal);
-        Map<String,Object> result = new LinkedHashMap<>();
-        result.put("subtotal",subtotal);
-        result.put("deliveryFee",fee);
-        result.put("total",fee==null ? null : subtotal.add(fee));
-        return result;
+        return new CheckoutQuote(db,this,request,user,CheckoutQuote.validatedItems(request),false).response();
     }
 
     static int level(BigDecimal spend) {
@@ -109,7 +84,7 @@ public class CommerceService {
     // Same lock order for completion and refunds. Lock the owner before reading the tier,
     // including two different orders completed at the same time.
     private int lockTier(long user) {
-        db.queryForObject("SELECT id FROM yonghu WHERE id=? FOR UPDATE",Long.class,user);
+        db.queryForObject("SELECT id FROM customers WHERE id=? FOR UPDATE",Long.class,user);
         List<BigDecimal> rows=db.queryForList("SELECT net_food FROM xiuhua_points WHERE user_id=? FOR UPDATE",
             BigDecimal.class,user);
         BigDecimal spend=BigDecimal.ZERO;

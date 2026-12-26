@@ -29,15 +29,20 @@ async function test() {
     if(level===2) for(const name of overlay){
       docker(compose('cp',name,'web:/usr/local/tomcat/webapps/xiuhua/'+name.slice('src/main/webapp/'.length)))
     }
+    docker(compose('exec','-T','web','sh','-ec',
+      'cd /usr/local/tomcat/webapps/xiuhua && test -f front/index.jsp && test -f WEB-INF/storefront/menu.jspf && '+
+      'test ! -e front/showcase-business.html && test ! -e resources/ueditor && test ! -e WEB-INF/classes/doc/sys_user.sql && '+
+      'test ! -e front/layui && test ! -e front/elementui && test -z "$(ls -A upload)"'))
+    console.log('PASS packaged storefront without legacy modules, private SQL or sample uploads')
     const port = docker(compose('port','web','8080'))
     assert.match(port,/^127\.0\.0\.1:\d+$/)
     const base = 'http://'+port+'/xiuhua/'
     const password = randomBytes(12).toString('hex')
-    assert.equal(sql('SELECT COUNT(*) FROM yonghu'),'0')
+    assert.equal(sql('SELECT COUNT(*) FROM customers'),'0')
     sql("INSERT INTO users(username,password) VALUES ('qaowner','"+password+"');"+
-      "INSERT INTO yonghu(id,gerenzhanghao,mima,xingming) VALUES (701,'qaA','"+password+"','A'),(702,'qaB','"+password+"','B'),(703,'qaInactive','','Inactive');"+
+      "INSERT INTO customers(id,gerenzhanghao,mima,xingming) VALUES (701,'qaA','"+password+"','A'),(702,'qaB','"+password+"','B'),(703,'qaInactive','','Inactive');"+
       "INSERT INTO address(id,userid,address,name,phone,isdefault) VALUES (701,701,'Synthetic 1','A','+70000000001','是')")
-    const goodid = Number(sql('SELECT id FROM xiaochixinxi WHERE showcaseorder=1'))
+    const goodid = Number(sql('SELECT id FROM dishes WHERE showcaseorder=1'))
     assert(goodid>0)
     for(let i=0;i<60;i++){
       if(await fetch(base+'front/index.jsp').then(r=>r.ok).catch(()=>false)) break
@@ -48,6 +53,7 @@ async function test() {
       const response = await fetch(base+path,{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
         headers:{Token:token,'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},
         body:form?data:JSON.stringify(data)})
+      assert.match(response.headers.get('content-type')||'',/json/i,path+' HTTP '+response.status)
       const result = await response.json()
       assert.equal(result.code,code,path+' returned '+result.code)
       return result
@@ -75,6 +81,7 @@ async function test() {
     await require('./cart.cjs')(context)
     console.log('PASS cart ownership, prices and batch atomicity')
     const order={mode:'delivery',addressId:701,items:[{...line,cartId:id}],requestId:'a'.repeat(32)}
+    order.quoteId=(await post('checkout/quote',a,order)).data.quoteId
     const submit=()=>post('checkout/submit',a,order)
     const result=(await submit()).data
     assert.equal(Number(result.subtotal),480)
@@ -84,18 +91,36 @@ async function test() {
     await post('orders/admin/transition',owner,{orderid:result.orderId,action:'accept'})
     assert.equal(sql('SELECT status FROM orders WHERE userid=701'),'已接单')
     console.log('PASS cart +/-, checkout, retry, acceptance')
-    await require('./orders.cjs')(context)
-    await require('./commerce.cjs')(context)
-    await require('./identity.cjs')(context)
-    console.log('PASS roles, avatar privacy, access revocation and logout')
-    await require('./browser.cjs')(base,level,{a,goodid})
-    await require('./acceptance.cjs')({base,sql,docker,compose,project})
+    // Each check gets its own error report. A failure still blocks the snapshot.
+    const failures=[]
+    async function check(name, run) {
+      try { await run() }
+      catch (error) {
+        console.error('FAIL '+name+' '+error.stack)
+        failures.push(name)
+      }
+    }
+    await check('admin',()=>require('./admin.cjs')(context))
+    await check('identity',async ()=>{
+      await require('./identity.cjs')(context)
+      console.log('PASS roles, avatar privacy, access revocation and logout')
+    })
+    await check('profile',()=>require('./profile.cjs')(context))
+    await check('orders',()=>require('./orders.cjs')(context))
+    await check('commerce',()=>require('./commerce.cjs')(context))
+    await check('storefront',()=>require('./browser.cjs')(base,level,{a,goodid}))
+    await check('schema',()=>{
+      const drill=fs.readFileSync('qa/schema-upgrade.sh','utf8').replaceAll('\r\n','\n')
+      console.log(docker(compose('exec','-T','database','sh','-s','--',project),drill))
+    })
+    await check('recovery',()=>require('./acceptance.cjs')({base,sql,docker,compose,project}))
     const amounts=sql("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() "+
       "AND CONCAT(table_name,'.',column_name) IN ('cart.price','cart.discountprice','orders.price','orders.total',"+
-      "'orders.discountprice','orders.discounttotal','xiaochixinxi.price','yonghu.money') "+
+      "'orders.discountprice','orders.discounttotal','dishes.price','customers.money') "+
       "AND data_type='decimal' AND numeric_scale=2")
     assert.equal(amounts,'8','DB01 decimal columns')
     console.log('PASS DB01 fixed precision')
+    assert(!failures.length,'failed groups: '+failures.join(', '))
   } finally {
     docker(compose('down','-v'))
   }
@@ -124,9 +149,17 @@ async function main(){
     for(const f of fs.readdirSync(d).filter(f=>f.endsWith('.js')&&(d.startsWith(front)||f.startsWith('xiuhua'))))
       new vm.Script(fs.readFileSync(d+f,'utf8'),{filename:f})
   }
-  const html=fs.readFileSync(front+'showcase-business.html','utf8')
-  for(const [,attrs,body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))
-    if(!attrs.includes('json')) new vm.Script(body)
+  const home=fs.readFileSync(front+'index.jsp','utf8')
+  const templateRoot='src/main/webapp/WEB-INF/storefront/'
+  const fragments=[...home.matchAll(/include file="\/WEB-INF\/storefront\/([^"]+)"/g)].map(m=>m[1])
+  assert.deepEqual(fragments.sort(),fs.readdirSync(templateRoot).sort(),'missing or orphaned home fragments')
+  for(const name of [front+'index.jsp',...fragments.map(f=>templateRoot+f)]){
+    const text=fs.readFileSync(name,'utf8')
+    assert(!/<style\b|<script(?![^>]*\bsrc=)/i.test(text),name+' needs external CSS and JS')
+    for(const [,file] of text.matchAll(/(?:src|href)="(\.\.?\/[^?#"]+\.(?:css|js|jpg|png))\b/g)){
+      assert(fs.existsSync(front+file),name+' missing asset '+file)
+    }
+  }
   assert(!process.argv.includes('--negative-control'),'intentional failure before candidate build')
   if(level===1)return
   if(level>=3)execFileSync(process.execPath,['--test','qa/acceptance.test.cjs'],{stdio:'inherit'})

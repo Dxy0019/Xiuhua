@@ -1,36 +1,18 @@
 (function () {
   'use strict';
   var appRoot = new URL('../', window.location.href);
-  var API = function (path, options) {
-    var opts = options || {};
-    opts.headers = Object.assign({'Accept':'application/json'}, opts.headers || {});
-    var token = localStorage.getItem('Token');
-    if (token && token !== 'null') opts.headers.Token = token;
-    return fetch(new URL(path, appRoot), opts).then(function (response) {
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      return response.json();
-    }).then(function (payload) {
-      if (payload.code !== 0) {
-        var e = new Error(payload.msg || 'API error');
-        e.code = payload.code;
-        throw e;
-      }
-      return payload;
-    });
-  };
+  const {api:API,refreshCart} = XiuhuaShowcase;
   var post = function (path, data) {
     return API(path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   };
   var drawer = new Vue({
     el:'#cartDrawerApp',
     data: function () {
-      return {lang:XHLocale.lang,dataList:[],loaded:false,loading:true,error:'',loginRequired:false,notice:'',busy:{},photoAttempted:{}};
+      return {lang:XHLocale.lang,dataList:[],loaded:false,loading:true,error:'',loginRequired:false,notice:'',busy:{}};
     },
     computed: {
       isWorking:function(){return this.loading || this.hasBusy;},
-      totalCount: function () {
-        return this.dataList.reduce(function (n, item) { return n + (Number(item.buynumber) || 0); }, 0);
-      },
+      blocked:function() { return this.dataList.some(item=>this.issue(item)); },
       totalPrice: function () {
         var total = this.dataList.reduce(function (n, item) {
           return n + (Number(item.price) || 0) * (Number(item.buynumber) || 0);
@@ -44,56 +26,28 @@
     methods: {
       t:function(zh,ru){return this.lang==='zh'?zh:ru;},
       close:function(){closeDrawer();},
-      clear:async function(){
+      clear:function(){
         if(this.isWorking||!this.dataList.length||!confirm(this.t('清空购物车？','Очистить корзину?')))return;
-        this.$set(this.busy,'clear',true);
-        this.notice='';
-        try{await post('cart/delete',this.dataList.map(item=>item.id));await this.loadCart();await this.changed();}
-        catch(e){this.notice=this.t('清空失败，请重试','Не удалось очистить корзину');}
-        finally{this.$delete(this.busy,'clear');}
+        return this.removeItems('clear',this.dataList);
       },
-      changed:async function(){
-        try{localStorage.setItem('xiuhua_cart_refresh',String(Date.now()));}catch(e){console.warn('Cart notification unavailable');}
-        var refresh=window.XiuhuaShowcase && window.XiuhuaShowcase.refreshCart;
-        if(typeof refresh==='function'){
-          try{await Promise.resolve(refresh()).catch(function(){console.warn('Menu cart refresh unavailable');});}
-          catch(e){console.warn('Menu cart refresh unavailable');}
-        }
+      changed:function(){
+        try { localStorage.setItem('xiuhua_cart_refresh',String(Date.now())); } catch {}
+      },
+      issue:function(item){
+        if (Number(item.unavailable)) return this.t('已下架，请移除','Блюдо недоступно. Удалите его.');
+        if (item.stock!=null && item.buynumber>item.stock)
+          return this.t('库存不足，剩余 '+item.stock+' 份','Осталось порций: '+item.stock);
+        if (item.buynumber>99) return this.t('每种菜最多 99 份','Не более 99 порций');
+        return '';
       },
       formatMoney: function (amount) {
+        if (amount == null) return '—';
         var n = Number(amount);
         return Number.isFinite(n) ? n.toLocaleString('ru-RU', {minimumFractionDigits:Number.isInteger(n) ? 0 : 2, maximumFractionDigits:2}) + ' ₽' : '—';
       },
-      itemName:function(item){var card=document.querySelector('[data-id="'+item.goodid+'"]');return card?.querySelector('.dish-name')?.textContent||item.goodname;},
-      photo: function (item) {
-        return window.XiuhuaImages.resolve(item.picture, appRoot);
-      },
-      photoError: async function (event, item) {
-        var id = String(item.id);
-        // Revisit original dish image only once; no infinite error loop.
-        if (!this.photoAttempted[id] && String(item.tablename) === 'xiaochixinxi' && item.goodid) {
-          this.$set(this.photoAttempted, id, true);
-          try {
-            var res = await API('xiaochixinxi/info/' + encodeURIComponent(item.goodid));
-            var candidate = res.data && res.data.meishitupian;
-            var url = window.XiuhuaImages.resolve(candidate, appRoot);
-            if (url && url !== event.target.src) {
-              this.$set(item, 'picture', candidate);
-              return;
-            }
-          } catch (e) { /* use neutral placeholder */ }
-        }
-        event.target.onerror = null;
-        event.target.style.display = 'none';
-      },
-      fillMissingPhoto: async function (item) {
-        if (String(item.tablename) !== 'xiaochixinxi' || !item.goodid) return;
-        try {
-          var result = await API('xiaochixinxi/info/' + encodeURIComponent(item.goodid));
-          if (result.data && result.data.meishitupian) this.$set(item, 'picture', result.data.meishitupian);
-        } catch (e) { console.warn('Dish picture unavailable', e); }
-      },
-      isBusy: function (item) { return !!this.busy[String(item.id)]; },
+      itemName:function(item){return this.t(item.goodname,item.russianname||item.goodname);},
+      photo:function(item){return window.XiuhuaImages.resolve(item.picture,appRoot);},
+      photoError:function(event){event.target.style.display='none';},
       inform: function (value) { this.notice = value; },
       loadCart: async function () {
         var userId = localStorage.getItem('userid');
@@ -105,74 +59,56 @@
           this.error = XHLocale.t('请先登录后查看购物车。','Войдите, чтобы открыть корзину.');
           return;
         }
+        const generation = this.loadGeneration = (this.loadGeneration || 0) + 1;
         this.loading = true; this.error = ''; this.loginRequired = false;
         try {
-          var items = [], page = 1, size = 100, total = null;
-          while (page <= 50) {
-            var result = await API('cart/list?userid=' + encodeURIComponent(userId) + '&page=' + page + '&limit=' + size);
-            var data = result.data || {};
-            var part = Array.isArray(data.list) ? data.list : [];
-            if (page === 1 && Number.isFinite(Number(data.total))) total = Number(data.total);
-            items.push.apply(items, part);
-            if (part.length < size || (total !== null && items.length >= total)) break;
-            page += 1;
-          }
-          this.dataList = items.map(function (item) {
-            item.buynumber = Math.max(1, Number(item.buynumber) || 1);
-            return item;
-          });
-          this.loaded=true;
-          var self = this;
-          this.dataList.forEach(function (item) {
-            if (!self.photo(item)) self.fillMissingPhoto(item);
-          });
+          const items = await refreshCart();
+          if (!items || generation!==this.loadGeneration) return;
+          this.dataList = items;
+          this.loaded = true;
         } catch (e) {
+          if (generation!==this.loadGeneration) return;
           this.error = XHLocale.t('购物车加载失败，请重试。','Не удалось загрузить корзину.');
           console.error('Cart load failed', e);
-        } finally { this.loading = false; }
+        } finally { if (generation===this.loadGeneration) this.loading = false; }
       },
-      change: async function (item, diff) {
-        var id = String(item.id);
+      change: function (item, diff) {
+        const next = Number(item.buynumber) + diff;
+        if (next <= 0) return this.remove(item);
+        return this.mutate(String(item.id),'cart/update',{
+          id:item.id,goodid:item.goodid,buynumber:next,expectedQuantity:item.buynumber
+        });
+      },
+      remove: function (item) {
+        return this.removeItems(String(item.id),[item]);
+      },
+      removeItems: function (key,items) {
+        return this.mutate(key,'cart/delete',items.map(item=>({id:item.id,expectedQuantity:item.buynumber})));
+      },
+      mutate: async function (id,route,payload) {
         if (this.isWorking) return;
         this.notice='';
-        var next = Number(item.buynumber) + diff;
-        if (next <= 0) { await this.remove(item); return; }
         this.$set(this.busy, id, true);
         try {
-          if (diff > 0) {
-            var info = await API(encodeURIComponent(item.tablename) + '/info/' + encodeURIComponent(item.goodid));
-            var dish = info.data || {};
-            if ((Number(dish.onelimittimes) > 0 && next > Number(dish.onelimittimes)) ||
-                (Number(dish.alllimittimes) > 0 && next > Number(dish.alllimittimes))) {
-              this.inform(XHLocale.t('已达到购买数量限制。','Достигнут лимит заказа.'));
-              return;
-            }
-          }
-          await post('cart/update', Object.assign({}, item, {buynumber:next}));
+          await post(route,payload);
           await this.loadCart();
           await this.changed();
           this.notice='';
         } catch (e) {
-          this.inform(XHLocale.t('修改数量失败，请重试。','Не удалось изменить количество.'));
-          console.error('Quantity update failed', e);
-        } finally { this.$delete(this.busy, id); }
-      },
-      remove: async function (item) {
-        var id = String(item.id);
-        if (this.isWorking) return;
-        this.notice='';
-        this.$set(this.busy, id, true);
-        try {
-          await post('cart/delete', [item.id]);
-          await this.loadCart();
-          await this.changed();
-        } catch (e) {
-          this.inform(XHLocale.t('删除失败，请重试。','Не удалось удалить блюдо.'));
-          console.error('Cart delete failed', e);
+          if (e.code===409 || e.code===404 || !e.code) {
+            await this.loadCart();
+            await this.changed();
+          }
+          this.inform(e.code ? XHLocale.message(e.message) :
+            this.t('未收到数量确认，请核对购物车后重试。','Проверьте количество в корзине и повторите попытку.'));
         } finally { this.$delete(this.busy, id); }
       },
       checkout: function () {
-        if (!this.dataList.length || this.hasBusy || this.loading) return;
+        if (!this.dataList.length || this.blocked || this.error || this.isWorking) return;
+        if (this.dataList.length>30) {
+          this.inform(this.t('每笔订单最多 30 种菜品，请移除多余菜品后结算。','Не более 30 разных блюд. Удалите лишние позиции.'));
+          return;
+        }
         localStorage.setItem('orderGoods', JSON.stringify(this.dataList));
         window.location.href = './pages/order/confirm.jsp';
       }
@@ -181,7 +117,12 @@
       var self = this;
       window.addEventListener('xiuhua:cart-loaded',function(e){if(!self.isWorking){self.dataList=e.detail;self.loaded=true;}});
       window.addEventListener('pageshow', function (e) { if (e.persisted) self.loadCart(); });
-      window.addEventListener('storage', function (e) { if (e.key === 'xiuhua_cart_refresh' && !self.isWorking) self.loadCart(); });
+      window.addEventListener('storage',function(event){
+        if (event.key==='Token' || event.key===null) {
+          self.dataList=[]; self.loaded=false;
+          if (dialog.open) self.loadCart();
+        }
+      });
     }
   });
   var dialog=document.getElementById('cartDrawer'), opener=null, closeTimer;
@@ -189,9 +130,9 @@
     if(window.XiuhuaAdminMenuMode)return;
     clearTimeout(closeTimer);
     drawer.lang=XHLocale.lang;
-    if(dialog.open)return;
+    if (dialog.open) { dialog.classList.add('is-open'); return; }
     drawer.notice='';opener=document.activeElement;
-    if(!dialog.open)dialog.showModal();
+    dialog.showModal();
     document.documentElement.classList.add('cart-drawer-open');
     requestAnimationFrame(()=>requestAnimationFrame(()=>dialog.classList.add('is-open')));
     if(!drawer.hasBusy)drawer.loadCart();

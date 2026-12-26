@@ -24,11 +24,12 @@
   function post(path, body) {
     return api(path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   }
+  var favoriteStore;
   function freshAddress() {
     return {id:null,name:'',phone:'',street:'',apartment:'',floor:'',entrance:'',intercom:'',note:'',isDefault:false};
   }
   function phoneValid(s) {
-    return /^(?:7|8)\d{10}$/.test(String(s || '').replace(/\D/g,''));
+    return XiuhuaPhone.valid(s);
   }
   function buildAddress(form) {
     var parts=[form.street.trim()];
@@ -210,20 +211,22 @@
         finally {this.loadingProfile=false;}
       },
       saveProfile:async function () {
-        if (this.savingProfile) return;
+        if (this.savingProfile || this.uploading) return;
         if (!this.profile.id) {this.message('请先登录 / Войдите в аккаунт','error');return;}
-        if (this.profile.shoujihaoma && !phoneValid(this.profile.shoujihaoma)) {this.message('请输入有效的俄罗斯手机号 / Неверный номер +7','error');return;}
+        if (!phoneValid(this.profile.shoujihaoma)) {this.message('请输入有效的俄罗斯手机号 / Неверный номер +7','error');return;}
         var age=this.profile.nianling;
         if (age!=='' && age!==null && age!==undefined && (!Number.isInteger(Number(age)) || Number(age)<1 || Number(age)>120)) {this.message('年龄应为1–120之间的整数 / Укажите возраст от 1 до 120 лет','error');return;}
         this.savingProfile=true;
         try {
           // Deliberately omit passport number, balance and password from the request.
+          this.profile.shoujihaoma=XiuhuaPhone.normalize(this.profile.shoujihaoma);
           await post('yonghu/update',{id:this.profile.id,xingming:this.profile.xingming,shoujihaoma:this.profile.shoujihaoma,xingbie:this.profile.xingbie,nianling:age===''?null:age,xiangpian:this.profile.xiangpian});
           this.message('个人资料已保存 / Профиль сохранён');
         } catch (e) {this.message(e.message || '保存失败 / Ошибка сохранения','error');}
         finally {this.savingProfile=false;}
       },
       uploadAvatar:async function (event) {
+        if (this.uploading || this.savingProfile) return;
         var file=event.target.files && event.target.files[0];
         if (!file) return;
         if (['image/png','image/jpeg','image/webp'].indexOf(file.type)<0 || file.size>5*1024*1024) {this.message('请上传不超过5 MB的 JPG/PNG/WEBP 图片 / Выберите JPG, PNG или WEBP до 5 МБ','error');event.target.value='';return;}
@@ -324,10 +327,22 @@
       },
       loadFavorites:async function () {
         this.loadingFavorites=true;
-        try {var data=await api('storeup/list?page=1&limit=100');this.favorites=pageData(data);this.loadDishNames(this.favorites);this.favoritesLoaded=true;}
-        catch (e) {this.message(e.message || '收藏加载失败 / Ошибка загрузки','error');}
+        try {
+          if (!favoriteStore) {
+            favoriteStore=XiuhuaFavorites.create(root,{
+              onChange:rows=>{
+                this.favorites=rows;
+                this.favoritesLoaded=true;
+                this.loadDishNames(rows);
+              },
+              onError:message=>this.message(message,'error')
+            });
+          }
+          await favoriteStore.start();
+        }
         finally {this.loadingFavorites=false;}
       },
+      removeFavorite:function (fav) {return favoriteStore.remove(fav.refid);},
       favoriteUrl:function (fav) {if (fav.tablename==='xiaochixinxi' && /^\d+$/.test(String(fav.refid))) return '../../index.jsp?dish='+encodeURIComponent(fav.refid)+'#menu';return '../../index.jsp#menu';},
       logout:async function () {
         try {await api('yonghu/logout',{method:'POST'});} catch (e) { /* clear local session anyway */ }

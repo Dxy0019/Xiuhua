@@ -1,53 +1,21 @@
 package com.entity;
 
 import java.math.BigDecimal;
-
 import com.baomidou.mybatisplus.annotations.TableId;
 import com.baomidou.mybatisplus.annotations.TableName;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import java.lang.reflect.InvocationTargetException;
-
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
-
 import org.springframework.format.annotation.DateTimeFormat;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.beanutils.BeanUtils;
-import com.baomidou.mybatisplus.annotations.TableField;
-import com.baomidou.mybatisplus.enums.FieldFill;
-import com.baomidou.mybatisplus.enums.IdType;
-
 
 /**
  * 订单
  * 数据库通用操作实体类（普通增删改查）
- * @author 
- * @email 
- * @date 2021-03-16 10:41:17
  */
 @TableName("orders")
-public class OrdersEntity<T> implements Serializable {
+public class OrdersEntity implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-
-	public OrdersEntity() {
-		
-	}
-	
-	public OrdersEntity(T t) {
-		try {
-			BeanUtils.copyProperties(this, t);
-		} catch (IllegalAccessException | InvocationTargetException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-	}
-	
 	/**
 	 * 主键id
 	 */
@@ -56,88 +24,87 @@ public class OrdersEntity<T> implements Serializable {
 	/**
 	 * 订单编号
 	 */
-					
+
 	private String orderid;
-	
+
 	/**
 	 * 商品表名
 	 */
-					
+
 	private String tablename;
-	
+
 	/**
 	 * 用户id
 	 */
-					
+
 	private Long userid;
-	
+
 	/**
 	 * 商品id
 	 */
-					
+
 	private Long goodid;
-	
+
 	/**
 	 * 商品名称
 	 */
-					
+
 	private String goodname;
-	
+
 	/**
 	 * 商品图片
 	 */
-					
+
 	private String picture;
-	
+
 	/**
 	 * 购买数量
 	 */
-					
+
 	private Integer buynumber;
-	
+
 	/**
 	 * 价格/积分
 	 */
-					
+
 	private BigDecimal price;
-	
+
 	/**
 	 * 折扣价格
 	 */
-					
+
 	private BigDecimal discountprice;
-	
+
 	/**
 	 * 总价格/总积分
 	 */
-					
+
 	private BigDecimal total;
-	
+
 	/**
 	 * 折扣总价格
 	 */
-					
+
 	private BigDecimal discounttotal;
-	
+
 	/**
 	 * 支付类型
 	 */
-					
+
 	private Integer type;
-	
+
 	/**
 	 * 状态
 	 */
-					
+
 	private String status;
-	
+
 	/**
 	 * 地址
 	 */
-					
+
 	private String address;
-	
-	
+
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
 	private Date addtime;

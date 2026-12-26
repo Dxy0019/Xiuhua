@@ -22,8 +22,10 @@ public class CommerceController {
     public R quote(@RequestBody CheckoutRequest input,HttpServletRequest request) {
         try {
             return R.ok().put("data",service.findQuote(input,(Long)request.getAttribute("userId")));
+        } catch (com.service.impl.OrderConflict ex) {
+            return R.error(409,ex.getMessage());
         } catch (IllegalArgumentException ex) {
-            return R.error(400,"请核对菜品、配送范围和起送金额 / Проверьте блюда, зону и минимальную сумму");
+            return R.error(400,ex.getMessage()!=null?ex.getMessage():"请核对菜品、配送范围和起送金额 / Проверьте блюда, зону и минимальную сумму");
         }
     }
 

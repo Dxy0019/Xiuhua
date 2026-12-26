@@ -2,14 +2,12 @@ package com.controller;
 
 import com.service.CartOperationsService;
 import com.utils.R;
-import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.HandlerMapping;
-
 @RestController
 @RequestMapping("/cart")
 public class CartController {
@@ -44,14 +42,14 @@ public class CartController {
         String path = String.valueOf(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));
         com.utils.PageUtils result = cart.findPage(customer(request), id, dish, page,
                 path.endsWith("/lists") ? 500 : Math.min(500,limit));
-        if (path.endsWith("/lists")) return R.ok().put("data", result.getList());
-        if (path.endsWith("/query")) return R.ok().put("data", result.getList().isEmpty() ? null : result.getList().get(0));
+        if (path.endsWith("/lists")) return R.ok().put("data", result.list());
+        if (path.endsWith("/query")) return R.ok().put("data", result.list().isEmpty() ? null : result.list().get(0));
         return R.ok().put("data", result);
     }
 
     @GetMapping({"/info/{id}","/detail/{id}"})
     public R detail(@PathVariable("id") Long id, HttpServletRequest request) {
-        List<?> found = cart.findPage(customer(request), id, null, 1, 1).getList();
+        List<?> found = cart.findPage(customer(request), id, null, 1, 1).list();
         return found.isEmpty() ? R.error(404, "购物车记录不存在 / Позиция не найдена") : R.ok().put("data", found.get(0));
     }
 
@@ -63,15 +61,24 @@ public class CartController {
         boolean update = String.valueOf(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE)).endsWith("/update");
         Long row = update ? positive(input.get("id")) : null;
         Long dish = update && !input.containsKey("goodid") ? null : positive(input.get("goodid"));
-        return cart.updateItem(customer(request), row, dish, (int) quantity);
+        Long expected = update && input.containsKey("expectedQuantity") ? positive(input.get("expectedQuantity")) : null;
+        return cart.updateItem(customer(request), row, dish, (int) quantity, expected);
     }
 
     @PostMapping("/delete")
     public R delete(@RequestBody List<Object> values, HttpServletRequest request) {
         if (values.isEmpty() || values.size() > 500) return invalid();
-        List<Long> ids = new ArrayList<>();
-        for (Object value : values) ids.add(positive(value));
-        if (new HashSet<>(ids).size() != ids.size()) return invalid();
-        return cart.deleteItems(customer(request), ids);
+        // Legacy clients send an array of IDs. The live UI supplies the displayed
+        // quantity for every row, including a decrement from one to zero.
+        boolean checked = values.get(0) instanceof Map;
+        Map<Long,Long> expected = new LinkedHashMap<>();
+        for (Object value : values) {
+            if (checked != (value instanceof Map)) return invalid();
+            Map<?,?> row = checked ? (Map<?,?>) value : null;
+            long id = positive(checked ? row.get("id") : value);
+            if (expected.containsKey(id)) return invalid();
+            expected.put(id, checked ? positive(row.get("expectedQuantity")) : null);
+        }
+        return cart.deleteItems(customer(request), expected);
     }
 }

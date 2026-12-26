@@ -2,8 +2,8 @@ package com.controller;
 
 import com.annotation.IgnoreAuth;
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
-import com.entity.XiaochixinxiEntity;
-import com.service.XiaochixinxiService;
+import com.entity.DishEntity;
+import com.service.DishService;
 import com.utils.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -58,7 +58,7 @@ public class SiteMediaController {
     private static final String[] NOTES = {"推荐横向照片，1920×1080 或更高", "推荐竖向照片，800×1000", "推荐竖向照片，800×1000", "推荐横向照片，1400×900", "推荐透明背景 PNG，正方形"};
 
     @Autowired
-    private XiaochixinxiService dishService;
+    private DishService dishService;
 
     private boolean knownSlot(String key) {
         return Arrays.asList(SLOTS).contains(key);
@@ -314,10 +314,10 @@ public class SiteMediaController {
     public R dishes(HttpServletRequest request) {
         if (!admin(request)) return R.error(403, "需要管理员权限 / Нет доступа");
         try {
-            List<XiaochixinxiEntity> dishes = dishService.selectList(new EntityWrapper<XiaochixinxiEntity>());
+            List<DishEntity> dishes = dishService.selectList(new EntityWrapper<DishEntity>());
             Properties originals = originals();
             List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
-            for (XiaochixinxiEntity dish : dishes) {
+            for (DishEntity dish : dishes) {
                 if (dish.getId() == null) continue;
                 Map<String, Object> item = new LinkedHashMap<String, Object>();
                 item.put("id", dish.getId());
@@ -340,7 +340,7 @@ public class SiteMediaController {
         try {
             ValidImage image = validateAndEncode(file);
             synchronized (WRITE_LOCK) {
-                XiaochixinxiEntity dish = dishService.selectById(id);
+                DishEntity dish = dishService.selectById(id);
                 if (dish == null) return R.error(404, "菜品不存在 / Блюдо не найдено");
                 Properties props = originals();
                 String key = String.valueOf(id);
@@ -363,7 +363,7 @@ public class SiteMediaController {
         if (id == null || id.longValue() <= 0) return R.error(400, "无效菜品 / Неверное блюдо");
         try {
             synchronized (WRITE_LOCK) {
-                XiaochixinxiEntity dish = dishService.selectById(id);
+                DishEntity dish = dishService.selectById(id);
                 if (dish == null) return R.error(404, "菜品不存在 / Блюдо не найдено");
                 Properties props = originals();
                 String key = String.valueOf(id);

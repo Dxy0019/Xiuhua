@@ -30,6 +30,7 @@
     <section v-if="success" role="status" class="success">
       <h1>{{t('订单已提交','Заказ оформлен')}}</h1>
       <p>№ {{success.orderId}}</p>
+      <p v-if="success.subtotal!=null">{{success.deliveryFee==null?t('菜品小计','Сумма блюд'):t('合计','Итого')}} {{money(success.subtotal + (success.deliveryFee || 0))}}</p>
       <p>{{t('订单尚未付款，请等待餐厅确认。','Заказ не оплачен. Ожидайте подтверждения ресторана.')}}</p>
       <a class="primary" href="../account/hub.jsp?view=orders">{{t('我的订单','Мои заказы')}}</a>
     </section>
@@ -116,10 +117,10 @@
         <aside>
           <h2>{{t('您的订单','Ваш заказ')}}</h2>
           <p v-if="!items.length">{{t('购物车为空','Корзина пуста')}}</p>
-          <div v-for="item in items" :key="item.id || item.goodid" class="dish">
+          <div v-for="item in displayItems" :key="item.goodid" class="dish">
             <span>{{lang==='ru' && item.ruName || item.goodname}}</span>
             <small>{{item.buynumber}} {{t('份','шт.')}}</small>
-            <strong>{{money(item.price*item.buynumber)}}</strong>
+            <strong>{{quote?money(item.total):'—'}}</strong>
           </div>
           <div class="row">
             <span>{{delivery?t('配送费','Доставка'):t('到店自提','Самовывоз')}}</span>
@@ -129,14 +130,15 @@
           </div>
           <div class="row total" aria-live="polite">
             {{totalKnown?t('合计','Итого'):t('菜品小计','Сумма блюд')}}
-            <strong>{{money(totalKnown?quote.total:subtotal)}}</strong>
+            <strong>{{quote?money(totalKnown?quote.total:quote.subtotal):'—'}}</strong>
           </div>
+          <p v-if="reconfirm && quote" role="alert">{{t('订单内容或价格已更新，请核对后再次提交。','Заказ или цена изменились. Проверьте данные и подтвердите ещё раз.')}}</p>
           <p v-if="quoteIssue" role="alert">{{message(quoteIssue)}}
             <button type="button" class="address-link" @click="loadQuote">{{t('重新计算','Рассчитать заново')}} ↻</button>
           </p>
           <small v-else-if="delivery && !saved && !loadingAddresses">{{t('请选择配送地址以计算费用','Укажите адрес для расчёта доставки')}}</small>
           <small v-else-if="quote && !totalKnown">{{t('配送费待餐厅确认，未计入小计','Доставка не включена. Стоимость уточнит ресторан.')}}</small>
-          <button class="primary" :disabled="!canSubmit" @click="submitOrder">{{submitting?t('提交中…','Отправка…'):delivery && !saved?t('选择配送地址','Указать адрес'):t('提交订单','Оформить заказ')}}</button>
+          <button class="primary" :disabled="!canSubmit" @click="submitOrder">{{submitting?t('提交中…','Отправка…'):delivery && !saved?t('选择配送地址','Указать адрес'):reconfirm?t('确认更新并提交','Подтвердить заказ'):t('提交订单','Оформить заказ')}}</button>
         </aside>
       </div>
     </template>
@@ -144,6 +146,7 @@
   <footer><span>© {{t('秀华餐厅','Ресторан Сюхуа')}}</span><a href="tel:+79657898999">+7 (965) 789-89-99</a><a href="../../index.jsp#menu">{{t('菜单','Меню')}}</a></footer>
 </div>
 <script src="../../js/vue.js"></script>
-<script src="../../assets/checkout-v13.2.js?v=20261227"></script>
+<script src="../../assets/phone.js?v=1"></script>
+<script src="../../assets/checkout-v13.2.js?v=quote2"></script>
 </body>
 </html>

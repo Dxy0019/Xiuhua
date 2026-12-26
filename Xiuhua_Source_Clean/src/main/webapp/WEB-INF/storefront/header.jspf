@@ -1,0 +1,54 @@
+<%@ page pageEncoding="UTF-8" %>
+<a class="skip-link" href="#main">Перейти к содержанию / 跳转到正文</a>
+<header class="site-header" id="siteHeader">
+<div class="header-inner">
+<a aria-label="Главная — Ресторан Сюхуа / 秀华餐厅首页" class="brand" href="#top">
+<img alt="Ресторан Сюхуа — логотип" class="brand-logo" height="56" src="./assets/site-images/logo.png?v=14.3.7" width="56"/>
+<span class="brand-words"><strong data-brand="name">Ресторан Сюхуа</strong></span>
+</a>
+<nav aria-label="Навигация / 主导航" class="main-nav" id="mainNav">
+<a data-nav="" href="#top"><span>Главная</span></a>
+<a data-nav="" href="#story"><span>О нас</span></a>
+<a data-nav="" href="#menu"><span>Меню</span></a>
+<a data-nav="" href="#contacts"><span>Контакты</span></a><div class="mobile-menu-tools"><a class="loyalty-link" data-loyalty-link href="./pages/account/hub.jsp?view=loyalty" aria-label="Программа лояльности / 会员积分" hidden>Б 0</a></div></nav>
+<div class="header-reservations" aria-label="Бронирование столиков">
+  <span class="reservation-label">Бронирование</span>
+  <a class="reservation-primary" href="tel:+79657898999">☎ <span>+7 (965) 789-89-99</span></a>
+  <a class="reservation-secondary" href="tel:+79657997888">+7 (965) 799-78-88</a>
+</div>
+<div class="header-actions">
+<details class="site-language" id="siteLanguage">
+  <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Язык / 语言</span></summary>
+  <div class="site-language-options" translate="no">
+    <button type="button" lang="ru" data-language="ru">Русский <span class="site-language-check" aria-hidden="true">✓</span></button>
+    <button type="button" lang="zh-CN" data-language="zh">中文 <span class="site-language-check" aria-hidden="true">✓</span></button>
+  </div>
+</details>
+<button type="button" class="header-icon" id="headerDishSearch" aria-label="Поиск блюд / 搜索菜品"><span class="header-magnifier" aria-hidden="true"></span></button>
+<button type="button" class="header-icon" id="headerFavorites" aria-label="Избранное / 我的喜欢" aria-pressed="false">♡</button>
+<a class="nav-cart" href="?cart=1#menu" aria-label="Корзина / 购物车"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></a>
+<a class="loyalty-link desktop-loyalty" data-loyalty-link href="./pages/account/hub.jsp?view=loyalty" aria-label="Программа лояльности / 会员积分" hidden>Б 0</a>
+<div class="header-account"><a class="nav-account" href="./pages/login/phone-test.jsp" aria-label="Вход по телефону / 手机号登录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span class="account-initial" aria-hidden="true" hidden></span><img alt="" hidden></a>
+<nav class="account-dropdown" aria-label="Личный кабинет / 个人中心" hidden>
+<span class="account-dropdown-phone"></span>
+<a href="./pages/account/hub.jsp?view=profile">Личная информация</a>
+<a href="./pages/account/hub.jsp?view=loyalty">Программа лояльности</a>
+<a href="./pages/account/hub.jsp?view=addresses">Адреса</a>
+<a href="./pages/account/hub.jsp?view=orders">Заказы</a>
+<button type="button" id="headerAccountLogout">Выйти</button>
+</nav>
+</div>
+</div>
+<details class="mobile-phones">
+<summary aria-label="Телефоны бронирования / 预订电话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2-2-5Z"/></svg></summary>
+<div class="phone-list"><a href="tel:+79657898999">+7 (965) 789-89-99</a><a href="tel:+79657997888">+7 (965) 799-78-88</a></div>
+</details>
+<button aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню / 打开导航" class="mobile-menu-toggle" type="button"><span></span><span></span></button>
+</div>
+</header>
+<nav class="mobile-dock" aria-label="Навигация / 主导航">
+  <a href="#menu" data-dock-section="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h1m3 0h4M8 12h1m3 0h4m-8 4h1m3 0h4"/></svg><span>Меню / 菜单</span></a>
+  <a href="./pages/login/phone-test.jsp" id="mobileProfile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 7 0 0 1 13 0"/></svg><span>Профиль / 个人中心</span></a>
+  <button type="button" id="mobileFavorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.5 13C-1 7 7 1 12 7c5-6 13 0 7.5 6Z"/></svg><span>Избранное / 喜欢</span></button>
+  <a class="nav-cart" href="?cart=1#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Корзина / 购物车</span></a>
+</nav>

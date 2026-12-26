@@ -27,7 +27,7 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Set<String> CUSTOMER = new HashSet<>(Arrays.asList(
         "/yonghu/session","/yonghu/logout","/yonghu/changePassword","/yonghu/update","/yonghu/info/{id}","/yonghu/detail/{id}",
-        "/menu/detail/{id}","/xiaochixinxi/detail/{id}","/xiaochixinxi/info/{id}","/storeup/list","/file/upload","/file/avatar/{name}",
+        "/menu/detail/{id}","/xiaochixinxi/detail/{id}","/xiaochixinxi/info/{id}","/storeup/list","/storeup/dishes","/file/upload","/file/avatar/{name}",
         "/address/page","/address/list","/address/info/{id}","/address/detail/{id}","/address/default",
         "/address/add","/address/save","/address/update","/address/delete",
         "/orders/page","/orders/list","/orders/info/{id}","/orders/detail/{id}","/orders/cancel",
@@ -77,7 +77,7 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         boolean cart=path.startsWith("/cart/");
         boolean customerOnly=cart || path.startsWith("/checkout/") || path.startsWith("/loyalty/")
             || path.startsWith("/payments/yookassa/") || path.equals("/yonghu/session")
-            || path.equals("/storeup/list") || path.equals("/file/avatar/{name}") || path.equals("/yonghu/logout") || path.equals("/yonghu/changePassword");
+            || path.equals("/storeup/dishes") || path.equals("/storeup/list") || path.equals("/file/avatar/{name}") || path.equals("/yonghu/logout") || path.equals("/yonghu/changePassword");
         if(!(admin && !customerOnly || customer && CUSTOMER.contains(path))) return reject(response,403);
 
         // Controllers consume the verified principal on this request. Legacy JSPs still read the session.

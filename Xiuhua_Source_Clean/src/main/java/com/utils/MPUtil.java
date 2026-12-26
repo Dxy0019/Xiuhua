@@ -1,185 +1,45 @@
 package com.utils;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Iterator;
+import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.mapper.Wrapper;
+import java.util.Collections;
 import java.util.Map;
-
 import org.apache.commons.lang3.StringUtils;
 
-import cn.hutool.core.bean.BeanUtil;
+/** Shared query conventions for the paged management screens. */
+public final class MPUtil {
+    private MPUtil() {}
 
-import com.baomidou.mybatisplus.mapper.Wrapper;
+    public static <T> Wrapper<T> allLike(Wrapper<T> query, Object bean) {
+        BeanUtil.beanToMap(bean, true, true).forEach((key, value) -> query.like(key, value.toString()));
+        return query;
+    }
 
-/**
- * Mybatis-Plus工具类
- */
-public class MPUtil {
-	public static final char UNDERLINE = '_';
+    public static <T> Wrapper<T> likeOrEq(Wrapper<T> query, Object bean) {
+        BeanUtil.beanToMap(bean, true, true).forEach((key, value) -> {
+            if (value instanceof String text && text.contains("%")) query.like(key, text.replace("%", ""));
+            else query.eq(key, value);
+        });
+        return query;
+    }
 
-	
-	//mybatis plus allEQ 表达式转换
-		public static Map allEQMapPre(Object bean,String pre) {
-		   Map<String, Object> map =BeanUtil.beanToMap(bean);
-		  return camelToUnderlineMap(map,pre);
-	   }
+    public static <T> Wrapper<T> between(Wrapper<T> query, Map<String,Object> params) {
+        params.forEach((key, value) -> {
+            if (!key.matches("[A-Za-z][A-Za-z0-9_]{0,62}_(start|end)") ||
+                    value == null || StringUtils.isBlank(value.toString())) return;
+            String name = key.substring(0, key.lastIndexOf('_'));
+            if (key.endsWith("_start")) query.ge(name, value);
+            else query.le(name, value);
+        });
+        return query;
+    }
 
-		//mybatis plus allEQ 表达式转换
-		public static Map allEQMap(Object bean) {
-		   Map<String, Object> map =BeanUtil.beanToMap(bean);
-		   return camelToUnderlineMap(map,"");
-	   }
-
-		public static Wrapper allLikePre(Wrapper wrapper,Object bean,String pre) {
-			   Map<String, Object> map =BeanUtil.beanToMap(bean);
-			   Map result = camelToUnderlineMap(map,pre);
-			 
-			return genLike(wrapper,result);
-		}
-	
-		public static Wrapper allLike(Wrapper wrapper,Object bean) {
-			  Map result = BeanUtil.beanToMap(bean, true, true);			 
-			return genLike(wrapper,result);
-		}
-	
-	
-		public static Wrapper genLike( Wrapper wrapper,Map param) {
-			Iterator<Map.Entry<String, Object>> it = param.entrySet().iterator();
-			int i=0;
-			while (it.hasNext()) {
-				if(i>0) wrapper.and();
-				Map.Entry<String, Object> entry = it.next();
-				String key = entry.getKey();
-				String value = (String) entry.getValue();
-				wrapper.like(key, value);
-				i++;
-			}
-			return wrapper;
-		}
-		
-		public static Wrapper likeOrEq(Wrapper wrapper,Object bean) {
-			  Map result = BeanUtil.beanToMap(bean, true, true);			 
-			return genLikeOrEq(wrapper,result);
-		}
-		
-		public static Wrapper genLikeOrEq( Wrapper wrapper,Map param) {
-			Iterator<Map.Entry<String, Object>> it = param.entrySet().iterator();
-			int i=0;
-			while (it.hasNext()) {
-				if(i>0) wrapper.and();
-				Map.Entry<String, Object> entry = it.next();
-				String key = entry.getKey();
-				if(entry.getValue().toString().contains("%")) {
-					wrapper.like(key, entry.getValue().toString().replace("%", ""));
-				} else {
-					wrapper.eq(key, entry.getValue());
-				}
-				i++;
-			}
-			return wrapper;
-		}
-		
-		public static Wrapper allEq(Wrapper wrapper,Object bean) {
-			  Map result = BeanUtil.beanToMap(bean, true, true);			 
-			return genEq(wrapper,result);
-		}
-	
-	
-		public static Wrapper genEq( Wrapper wrapper,Map param) {
-			Iterator<Map.Entry<String, Object>> it = param.entrySet().iterator();
-			int i=0;
-			while (it.hasNext()) {
-				if(i>0) wrapper.and();
-				Map.Entry<String, Object> entry = it.next();
-				String key = entry.getKey();
-				wrapper.eq(key, entry.getValue());
-				i++;
-			}
-			return wrapper;
-		}
-	
-	
-		public static Wrapper between(Wrapper wrapper,Map<String, Object> params) {
-			for(String key : params.keySet()) {
-				String columnName = "";
-				if (!key.matches("[A-Za-z][A-Za-z0-9_]{0,62}_(start|end)")) continue;
-				if(key.endsWith("_start")) {
-					columnName = key.substring(0, key.indexOf("_start"));
-					if(StringUtils.isNotBlank(params.get(key).toString())) {
-						wrapper.ge(columnName, params.get(key));
-					}
-				}
-				if(key.endsWith("_end")) {
-					columnName = key.substring(0, key.indexOf("_end"));
-					if(StringUtils.isNotBlank(params.get(key).toString())) {
-						wrapper.le(columnName, params.get(key));
-					}
-				}
-			}
-			return wrapper;
-		}
-	
-		public static Wrapper sort(Wrapper wrapper,Map<String, Object> params) {
-			String order = "";
-			if(params.get("order") != null && StringUtils.isNotBlank(params.get("order").toString())) {
-				order = params.get("order").toString();
-			}
-			if(params.get("sort") != null && params.get("sort").toString().matches("[A-Za-z][A-Za-z0-9_]{0,63}")) {
-				if(order.equalsIgnoreCase("desc")) {
-					wrapper.orderDesc(Arrays.asList(params.get("sort")));
-				} else {
-					wrapper.orderAsc(Arrays.asList(params.get("sort")));
-				}
-			}
-			return wrapper;
-		}
-	
-	
-	/**
-	 * 驼峰格式字符串转换为下划线格式字符串
-	 * 
-	 * @param param
-	 * @return
-	 */
-	public static String camelToUnderline(String param) {
-		if (param == null || "".equals(param.trim())) {
-			return "";
-		}
-		int len = param.length();
-		StringBuilder sb = new StringBuilder(len);
-		for (int i = 0; i < len; i++) {
-			char c = param.charAt(i);
-			if (Character.isUpperCase(c)) {
-				sb.append(UNDERLINE);
-				sb.append(Character.toLowerCase(c));
-			} else {
-				sb.append(c);
-			}
-		}
-		return sb.toString();
-	}
-
-	public static void main(String[] ages) {
-		System.out.println(camelToUnderline("ABCddfANM"));
-	}
-	
-	public static Map camelToUnderlineMap(Map param, String pre) {
-
-		Map<String, Object> newMap = new HashMap<String, Object>();
-		Iterator<Map.Entry<String, Object>> it = param.entrySet().iterator();
-		while (it.hasNext()) {
-			Map.Entry<String, Object> entry = it.next();
-			String key = entry.getKey();
-			String newKey = camelToUnderline(key);
-			if (pre.endsWith(".")) {
-				newMap.put(pre + newKey, entry.getValue());
-			} else if (StringUtils.isEmpty(pre)) {
-				newMap.put(newKey, entry.getValue());
-			} else {
-
-				newMap.put(pre + "." + newKey, entry.getValue());
-			}
-		}
-		return newMap;
-	}
+    public static <T> Wrapper<T> sort(Wrapper<T> query, Map<String,Object> params) {
+        String sort = String.valueOf(params.getOrDefault("sort", ""));
+        if (sort.matches("[A-Za-z][A-Za-z0-9_]{0,63}")) {
+            if ("desc".equalsIgnoreCase(String.valueOf(params.get("order")))) query.orderDesc(Collections.singletonList(sort));
+            else query.orderAsc(Collections.singletonList(sort));
+        }
+        return query;
+    }
 }

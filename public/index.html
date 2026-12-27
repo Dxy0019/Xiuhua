@@ -817,7 +817,7 @@ html{scroll-padding-top:106px}
 @media(max-width:360px){#menu #menuList{gap:10px 7px!important}#menu #menuList .dish-card{padding:4px}#menu #menuList[data-layout=double] .dish-name{font-size:13px}#menu #menuList[data-layout=double] .dish-description{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#menu #categoryFilters button{transition:none}}
 </style>
-<!--xh-start--><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-width: 760px)" href="./assets/xh-webp/32399a14487d72d1d9ab.webp"><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(width > 760px)" href="./assets/xh-webp/564319514bbef03ec367.webp"><style>#top .hero-image{background-image:url('./assets/xh-webp/564319514bbef03ec367.webp')}@media(max-width:760px){#top .hero-image{background-image:url('./assets/xh-webp/32399a14487d72d1d9ab.webp')}}</style><!--xh-end--><style>.dish-weight{font-size:.72em;font-weight:500;white-space:nowrap}</style>
+<!--xh-start--><link rel="preload" as="image" type="image/jpeg" fetchpriority="high" media="(max-width: 760px)" href="./assets/site-images/taste-of-china.jpg?v=d9ed4760"><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(width > 760px)" href="./assets/xh-webp/564319514bbef03ec367.webp"><style>#top .hero-image{background-image:url('./assets/xh-webp/564319514bbef03ec367.webp')}</style><!--xh-end--><style>.dish-weight{font-size:.72em;font-weight:500;white-space:nowrap}</style>
 <style>
 #siteHeader .mobile-phones{display:none}
 @media(max-width:1050px){
@@ -901,6 +901,49 @@ html{scroll-padding-top:106px}
   #menuList .menu-category-heading[hidden]{display:none}
 }
 </style>
+<style id="mobile-specials-css">
+.mobile-gallery{display:none}
+@media(max-width:760px){
+  #siteHeader{position:sticky;top:0}
+  #top.hero{height:auto;min-height:0;max-height:none;background:transparent;padding:10px 0 0}
+  #top .hero-stage{display:none}
+  #menu.menu-section{padding:5px 0 24px}
+  #menu .menu-head>.menu-result-count{max-width:none;white-space:nowrap;font-size:clamp(11px,3.2vw,14px)}
+  .mobile-gallery{display:block;width:calc(100% - 28px);max-width:clamp(360px,50svh,520px);margin-inline:auto;container-type:inline-size}
+  .mobile-photo-rail{display:flex;width:100%;aspect-ratio:1.75;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:14px;background:#ebe5dd}
+  .mobile-photo-rail::-webkit-scrollbar{display:none}
+  .mobile-photo-rail>*{flex:0 0 100%;width:100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+  .mobile-photo-rail>img{object-fit:contain}
+  .mobile-special{--shade:#521a1d;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 36% 0 5.5%;border:0;background:var(--shade);color:#fff;text-align:left;font-family:var(--sans);-webkit-tap-highlight-color:transparent}
+  .mobile-special[data-special="锅包肉"]{--shade:#59270e}
+  .mobile-special[data-special="风味茄子"]{--shade:#263920}
+  .mobile-special img{position:absolute;inset:0 0 0 auto;width:77%;height:100%;object-fit:cover;pointer-events:none;z-index:-3}
+  .mobile-special::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(100deg,#18070480,transparent 58%),linear-gradient(90deg,var(--shade) 23%,transparent 82%)}
+  .mobile-special:focus-visible{outline:2px solid white;outline-offset:-4px;border-radius:14px}
+  .mobile-special .special-label{display:flex;align-items:center;gap:2cqw;color:#f8d7a4;font-size:2.55cqw;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+  .mobile-special .special-label::before{content:"";width:5cqw;height:1px;background:currentColor}
+  .mobile-special strong{margin:2cqw 0 1cqw;font:700 7.3cqw/1.12 var(--sans);text-wrap:balance;letter-spacing:-.02em}
+  .mobile-special .special-long{font-size:5.4cqw}
+  .mobile-special small{font-size:3.4cqw;line-height:1.3;letter-spacing:.08em;color:#ffe9ca}
+  .mobile-special .special-price{display:flex;align-items:center;gap:3cqw;margin-top:3.2cqw;font:700 5.2cqw/1 var(--sans);white-space:nowrap}
+  .mobile-special .special-price span{display:flex;align-items:center;gap:1.6cqw;padding:2cqw 3cqw;font-size:3.3cqw;border-radius:24px;color:#421a16;background:#fff6e8}
+  .mobile-special .special-price span::after{content:"↗";font:3.9cqw/1 Arial,sans-serif}
+  .mobile-photo-dots{height:16px;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .2s}
+  .mobile-photo-dots.is-visible{opacity:1}
+  .mobile-photo-dots span{width:5px;height:5px;border-radius:50%;background:#a9948a;transition:transform .18s}
+  .mobile-photo-dots .is-active{transform:scale(1.65);background:var(--red)}
+  @container (max-width:285px){
+    .mobile-special .special-label{display:none}
+    .mobile-special small{font-size:4cqw}
+    .mobile-special .special-long{font-size:6cqw}
+    .mobile-special .special-price span{font-size:4cqw}
+  }
+}
+@media(max-width:760px) and (max-height:500px) and (orientation:landscape){
+  .mobile-gallery{max-width:max(245px,70svh)}
+  #top.hero{padding-top:5px}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию / 跳转到正文</a>
@@ -930,6 +973,12 @@ html{scroll-padding-top:106px}
 </header>
 <main id="main">
 <section aria-labelledby="hero-title" class="hero" id="top">
+<div class="mobile-gallery">
+  <div class="mobile-photo-rail" role="region" aria-label="Фирменные блюда / 招牌菜" tabindex="0">
+    <img src="./assets/site-images/taste-of-china.jpg?v=d9ed4760" alt="Вкус Китая — баклажаны по-домашнему, Дапаньцзи и свинина Го Бао / 地道中国味 · 风味茄子、大盘鸡、锅包肉" width="1659" height="948" loading="lazy" fetchpriority="high">
+  </div>
+  <div class="mobile-photo-dots" aria-hidden="true"></div>
+</div>
 <div class="hero-stage" id="heroStage">
 <div aria-label="Блюда ресторана Сюхуа / 秀华餐厅美食" class="hero-image" role="img"></div>
 <div class="hero-shade"></div>
@@ -1446,13 +1495,145 @@ html{scroll-padding-top:106px}
  }
 
  const groupedMenu=()=>mobileLayout.matches;
+ // The showcase uses the existing bilingual cards for titles, prices and details.
+ function addMobileSpecials() {
+   const rail=document.querySelector('.mobile-photo-rail');
+   const banners=[
+     ['大盘鸡','intro-left.jpg?v=fa53f7b3aff5'],
+     ['锅包肉','intro-right.jpg?v=4dcda71123f4'],
+     ['风味茄子','feature.jpg?v=ae0f08151ccb']
+   ];
+   for (const [dish,filename] of banners) {
+     const card=cards.find(item=>item.querySelector('.dish-description').textContent.trim()===dish);
+     if (!card) continue;
+     const slide=document.createElement('button');
+     slide.type='button';
+     slide.className='mobile-special';
+     slide.dataset.special=dish;
+     const photo=document.createElement('img');
+     photo.alt='';
+     photo.draggable=false;
+     photo.loading='lazy';
+     photo.src='./assets/site-images/'+filename;
+     photo.onerror=event=>{
+       const fallback=photos[card.dataset.id]?.card;
+       if (fallback) {
+         event.target.onerror=null;
+         event.target.src=fallback;
+       }
+     };
+     const label=document.createElement('span');
+     label.className='special-label';
+     label.textContent='Фирменное блюдо';
+     const name=document.createElement('strong');
+     name.textContent=card.querySelector('.dish-name').textContent.split(' (')[0];
+     if (name.textContent.length>17) name.className='special-long';
+     const chinese=document.createElement('small');
+     chinese.lang='zh-CN';
+     chinese.textContent=dish;
+     const price=document.createElement('span');
+     price.className='special-price';
+     price.textContent=formatDishPrice(card);
+     const action=document.createElement('span');
+     action.textContent='Подробнее';
+     price.append(action);
+     slide.append(photo,label,name,chinese,price);
+     slide.addEventListener('click',()=>openDish(card));
+     rail.append(slide);
+   }
+   mountMobile(rail);
+ }
+
+ function mountMobile(rail) {
+   const gallery = rail.closest('.mobile-gallery');
+   const dots = gallery.querySelector('.mobile-photo-dots');
+   const slides = [...rail.children];
+   const count = slides.length;
+   const indicators = slides.map(() => dots.appendChild(document.createElement('span')));
+   let page = 1;
+   let settleTimer;
+   let fadeTimer;
+   let lastWidth = 0;
+   let repositioning = null;
+   let touching = false;
+
+   if (count > 1) {
+     for (const [slide, position] of [[slides.at(-1), 'afterbegin'], [slides[0], 'beforeend']]) {
+       const clone = slide.cloneNode(true);
+       if (slide.matches('button')) {
+         clone.tabIndex = -1;
+         clone.addEventListener('click',()=>slide.click());
+         clone.querySelector('img').onerror = slide.querySelector('img').onerror;
+       } else {
+         clone.alt = '';
+       }
+       clone.setAttribute('aria-hidden', 'true');
+       rail.insertAdjacentElement(position, clone);
+     }
+     const showIndicator = () => {
+       const active = (page - 1 + count) % count;
+       indicators.forEach((dot, index) => dot.classList.toggle('is-active', index === active));
+     };
+     const positionPage = () => {
+       rail.scrollTo({left:page*rail.getBoundingClientRect().width, behavior:'instant'});
+       repositioning = rail.scrollLeft;
+       showIndicator();
+     };
+     const settle = () => {
+       if (!rail.clientWidth || touching || rail.scrollLeft === repositioning) return;
+       clearTimeout(settleTimer);
+       page = Math.round(rail.scrollLeft / rail.clientWidth);
+       if (page === 0 || page === count + 1) {
+         page = page === 0 ? count : 1;
+         positionPage();
+       }
+       clearTimeout(fadeTimer);
+       fadeTimer = setTimeout(() => dots.classList.remove('is-visible'), 1000);
+     };
+     rail.addEventListener('scroll', () => {
+       if (!rail.clientWidth) return;
+       if (rail.scrollLeft === repositioning) return;
+       repositioning = null;
+       page = Math.round(rail.scrollLeft / rail.clientWidth);
+       showIndicator();
+       dots.classList.add('is-visible');
+       clearTimeout(fadeTimer);
+       clearTimeout(settleTimer);
+       settleTimer = setTimeout(settle, 120);
+     }, {passive:true});
+     rail.addEventListener('scrollend', settle);
+     rail.addEventListener('touchstart', () => { touching = true; }, {passive:true});
+     for (const event of ['touchend', 'touchcancel']) {
+       rail.addEventListener(event, () => {
+         touching = false;
+         clearTimeout(settleTimer);
+         settleTimer = setTimeout(settle, 120);
+       }, {passive:true});
+     }
+     const align = () => {
+       const width = rail.clientWidth;
+       if (!width) { lastWidth = 0; return; }
+       if (width === lastWidth) return;
+       lastWidth = width;
+       page = ((page - 1 + count) % count) + 1;
+       positionPage();
+     };
+     align();
+     new ResizeObserver(align).observe(rail);
+   }
+ }
+
  function arrangeMenu(){
    current='';
    setMenuLayout('double');
    if (groupedMenu()) {
+     $('story').before($('menu'));
+     if (!document.querySelector('.mobile-photo-dots').childElementCount) addMobileSpecials();
      const grouped=[...categories.values()].flatMap(group=>[group.heading,...group.cards]);
      menuList.replaceChildren(...grouped);
    } else {
+     const feature=document.querySelector('.feature-band');
+     if (feature.nextElementSibling!==$('menu')) feature.after($('menu'));
      menuList.replaceChildren(...cards);
    }
    applyFilters();
@@ -1524,6 +1705,7 @@ html{scroll-padding-top:106px}
     var list = document.getElementById('menuList');
     if (!hero || !header || !list) return;
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mobileHero = window.matchMedia('(max-width:760px)');
     var target = 0, current = 0, ticking = false;
     var raf = window.requestAnimationFrame.bind(window);
     function clamp(x) { return Math.max(0, Math.min(1, x)); }
@@ -1549,6 +1731,7 @@ html{scroll-padding-top:106px}
     }
     function onScroll() {
       updateHeader();
+      if (mobileHero.matches) return;
       target = Math.max(0, -hero.getBoundingClientRect().top);
       if (!reduceMotion && !ticking) { ticking=true; raf(frame); }
     }

@@ -3,7 +3,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="#f7f5f0" name="theme-color"/>
 <meta content="Ресторан Сюхуа — меню китайской кухни, контакты и бронирование столиков. Санкт-Петербург, Аптекарская набережная, 12." name="description"/>
 <title>Ресторан Сюхуа · 秀华餐厅 | Меню и контакты</title>
@@ -787,26 +787,52 @@ html{scroll-padding-top:106px}
 #dishDialog .dialog-price{margin:0 0 18px}
 @media(min-width:761px){#menu.section-wrap{width:min(1360px,92%)}#menu .menu-search{max-width:560px}}
 @media(max-width:760px){
- #menu .menu-head{gap:7px;margin-bottom:12px;align-items:flex-end}
- #menu .menu-title-row{gap:8px}
- #menu .menu-layout-switch{display:grid;width:34px;height:34px;padding:7px}
- #menu .menu-result-count{font-size:10px;max-width:36%}
- #menu .menu-tools{gap:10px;margin-bottom:15px}
- #menu .menu-search input{padding:10px 13px 10px 39px;font-size:16px}
+ #menu.section-wrap{
+   --menu-red:var(--red);--rail-height:56px;--menu-card-radius:15px;--menu-shadow:0 3px 12px #36231506;
+   width:calc(100% - 2 * var(--gutter));padding:4px 0 24px;display:grid;align-items:center;
+   grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;
+ }
+ #menu .menu-tools{display:contents}
+ #menu .menu-head{flex-direction:column;align-items:start;gap:2px;margin:0}
+ #menu .menu-heading-copy{display:flex;align-items:baseline;gap:6px}
+ #menu #menu-title{font:600 clamp(20px,6.1vw,24px)/1.16 var(--sans);letter-spacing:-.03em;color:var(--ink)}
+ #menu .menu-head .menu-cn{font:500 13px/1.2 var(--sans);margin:0;color:var(--muted)}
+ #menu .menu-head .menu-result-count{font:400 11px/1.45 var(--sans);color:var(--muted);white-space:nowrap;margin:0}
+ #menu .menu-layout-switch{display:grid;width:38px;height:40px;padding:9px;border-color:#e6e1d9;box-shadow:none;border-radius:13px}
+ #menu .layout-icon{width:17px;height:17px}
+ #menu .menu-search input{padding:9px 9px 9px 37px;font-size:16px;background:#fff;border-color:#e6e1d9;border-radius:14px}
+ #menu .menu-search input::placeholder{font-size:14px}
  #menu .menu-search-icon{left:13px}
+ #menu .category-rail,#menuList,#emptyResults,#menuHint{grid-column:1/-1}
+ #menu .category-rail{position:sticky;z-index:9;top:var(--header-height);height:var(--rail-height);margin-bottom:8px;background:var(--paper)}
  #menu .category-arrow{display:none}
- #menu #categoryFilters{padding:3px 4px 6px;gap:7px}
- #menu #categoryFilters button{min-height:40px;padding:7px 13px;font-size:13px}
- #menu #categoryFilters button small{font-size:10px}
- #menu .category-rail[data-more=true]::after{content:"";position:absolute;z-index:1;right:0;top:2px;bottom:3px;width:16px;background:linear-gradient(90deg,transparent,var(--paper,#f7f5f0));pointer-events:none}
- #menu #menuList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px!important}
+ #menu #categoryFilters{padding:4px 0;gap:7px}
+ #menu #categoryFilters button{flex-direction:column-reverse;min-height:44px;min-width:52px;padding:6px 14px;font:400 11px/1.15 var(--sans);background:#efede9;border:0;box-shadow:none;color:var(--muted)}
+ #menu #categoryFilters button small{font-size:13px;font-weight:500;color:var(--ink)}
+ #menu #categoryFilters button[aria-pressed=true]{background:var(--red);color:white}
+ #menu #categoryFilters button[aria-pressed=true] small{color:white}
+ #menu #categoryFilters button:focus-visible{outline-offset:-2px}
+ #menu .category-rail[data-more=true]::after{content:"";position:absolute;right:0;inset-block:2px;width:16px;background:linear-gradient(90deg,transparent,var(--paper));pointer-events:none}
+ #menuList .menu-category-heading{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;scroll-margin-top:var(--rail-height);margin:0 0 3px;color:var(--ink);font:600 clamp(18px,5.2vw,20px)/1.25 var(--sans);letter-spacing:-.02em}
+ #menuList .dish-card:not([hidden])~.menu-category-heading{margin-top:20px}
+ #menuList .menu-category-heading small{font:400 13px/1.3 var(--sans);letter-spacing:0;color:var(--muted)}
+ #menuList .menu-category-heading::after{content:attr(data-count);padding:4px 7px;border-radius:14px;background:#efebe6;font:500 11px/1 var(--sans);color:#695f56;letter-spacing:0}
+ #menu #menuList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
  #menu #menuList[data-layout=single]{grid-template-columns:minmax(0,1fr)!important;max-width:740px}
- #menu #menuList .dish-card{padding:5px;border-radius:13px}
- #menu #menuList .dish-card .dish-photo{border-radius:8px}
- #menu #menuList .dish-body{padding:8px 5px 6px}
- #menu #menuList .dish-name{font-size:15px}
- #menu #menuList .dish-description{font-size:13px;margin-bottom:5px}
- #menu #menuList .dish-price{font-size:17px}
+ #menu #menuList .dish-card{padding:5px;border-color:#ede8e1;cursor:pointer;scroll-margin-top:var(--rail-height)}
+ #menu .dish-photo{scroll-margin-top:var(--rail-height)}
+ #menu #menuList .dish-card .dish-photo{border-radius:9px}
+ #menu #menuList .dish-body{padding:9px 6px 6px}
+ #menu #menuList .dish-name{font-size:clamp(15px,4vw,18px);line-height:1.3}
+ #menu #menuList .dish-description{font-size:13px;margin-bottom:9px;color:#62584f}
+ #menu #menuList .dish-price{font-size:17px;color:var(--red)}
+ .dish-weight{font:400 12px/1.3 var(--sans);color:var(--muted)}
+ #menuHint,#emptyResults{font:400 14px/1.5 var(--sans);color:var(--muted);margin:20px 0 0}
+ .image-empty{background:linear-gradient(135deg,#f6f2ec,#eee8df)}
+ .image-empty::before{
+   content:"";position:absolute;inset:0;margin:auto;width:clamp(44px,24%,70px);
+   background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 56' fill='none' stroke='%23b79e87' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 41a24 24 0 0 1 48 0M8 41h56l-5 5H13zM32 17a4 4 0 1 1 8 0M20 33a17 17 0 0 1 9-8'/%3E%3Cpath d='M20 12v6m-3-3h6M54 6v8m-4-4h8' stroke-width='1.6'/%3E%3C/svg%3E");
+ }
  #menu #menuList[data-layout=single] .dish-card{padding:7px;border-radius:16px}
  #menu #menuList[data-layout=single] .dish-card .dish-photo{border-radius:10px}
  #menu #menuList[data-layout=single] .dish-body{padding:10px 7px 8px}
@@ -814,18 +840,29 @@ html{scroll-padding-top:106px}
  #menu #menuList[data-layout=single] .dish-description{font-size:15px}
  #menu #menuList[data-layout=single] .dish-price{font-size:21px}
 }
-@media(max-width:360px){#menu #menuList{gap:10px 7px!important}#menu #menuList .dish-card{padding:4px}#menu #menuList[data-layout=double] .dish-name{font-size:13px}#menu #menuList[data-layout=double] .dish-description{font-size:11px}}
+@media(max-width:360px){
+ #menu.section-wrap{column-gap:6px}
+ #menu .menu-heading-copy{gap:4px}
+ #menu .menu-head .menu-result-count{font-size:10px}
+ #menu .menu-search input::placeholder{font-size:12px}
+ #menu #menuList{gap:10px 7px!important}
+ #menu #menuList .dish-card{padding:4px}
+ #menu #menuList[data-layout=double] .dish-name{font-size:14px}
+}
+@media(max-width:760px) and (max-height:740px){
+ #menu.section-wrap{--menu-photo-ratio:16/9}
+ #menu #menuList[data-layout=double] .dish-name{font-size:14px}
+ #menu #menuList[data-layout=double] .dish-description{margin-bottom:5px}
+}
 @media(prefers-reduced-motion:reduce){#menu #categoryFilters button{transition:none}}
 </style>
 <!--xh-start--><link rel="preload" as="image" type="image/jpeg" fetchpriority="high" media="(max-width: 760px)" href="./assets/site-images/taste-of-china.jpg?v=d9ed4760"><link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(width > 760px)" href="./assets/xh-webp/564319514bbef03ec367.webp"><style>#top .hero-image{background-image:url('./assets/xh-webp/564319514bbef03ec367.webp')}</style><!--xh-end--><style>.dish-weight{font-size:.72em;font-weight:500;white-space:nowrap}</style>
 <style>
 #siteHeader .mobile-phones{display:none}
 @media(max-width:1050px){
-  #siteHeader .header-inner,#siteHeader .header-inner:has(>.nav-cart){grid-template-columns:minmax(0,1fr) repeat(3,36px);gap:4px;padding-inline:10px}
-  #siteHeader .header-inner:not(:has(>.nav-cart)){grid-template-columns:minmax(0,1fr) repeat(2,36px)}
+  #siteHeader .header-inner{grid-template-columns:minmax(0,1fr) repeat(2,36px);gap:4px;padding-inline:10px}
   #siteHeader .header-reservations{display:none}
   #siteHeader .brand{min-width:0}
-  #siteHeader .nav-cart{grid-column:2;grid-row:1;width:36px}
   #siteHeader .mobile-phones{display:block;position:relative;grid-column:-3;grid-row:1;color:var(--red)}
   #siteHeader .mobile-menu-toggle{grid-column:-2;grid-row:1;width:36px;padding-inline:7px}
   .mobile-phones summary{display:grid;place-items:center;width:36px;height:44px;cursor:pointer;list-style:none}
@@ -833,23 +870,6 @@ html{scroll-padding-top:106px}
   .mobile-phones summary svg{width:21px;height:21px}
   .mobile-phones .phone-list{position:absolute;z-index:2;top:100%;right:0;min-width:max-content;padding:6px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px #29252224}
   .mobile-phones .phone-list a{display:block;padding:9px 3px;font-size:14px}
-}
-@media(max-width:500px){
-  #siteHeader .brand{gap:5px}
-  #siteHeader .brand-words strong,#siteHeader .brand-words small{font-size:12px}
-}
-</style>
-<style>
-@media(max-width:760px){
-  #contacts.contact-section{padding-block:26px 30px}
-  #contacts #contactTitle{font-size:clamp(23px,6vw,30px);line-height:1.15;margin:0 0 16px}
-  #contacts #contactTitle .contact-title-cn{margin-top:3px;font-size:.72em}
-  #contacts .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  #contacts .contact-grid>div{padding:10px;border-radius:10px;min-width:0}
-  #contacts .contact-grid h3{margin:0 0 6px;font-size:clamp(14px,3.8vw,18px);line-height:1.2}
-  #contacts .contact-grid h3 span{font-size:.85em;margin-top:2px}
-  #contacts .contact-grid .contact-value{font-size:clamp(12px,3.25vw,15px);line-height:1.4;margin:0 0 3px}
-  #contacts .contact-grid .text-link,#contacts .contact-grid .text-link small{font-size:12px}
 }
 </style>
 <style>
@@ -892,24 +912,104 @@ html{scroll-padding-top:106px}
   to{opacity:1;transform:translateY(0)}
 }
 </style>
-<style>
+<style id="mobile-navigation-css">
+@font-face{font-family:"Xiuhua Cyrillic";src:local("Century Gothic"),local("CenturyGothic");font-weight:400;unicode-range:U+0400-052F,U+2DE0-2DFF,U+A640-A69F}
+@font-face{font-family:"Xiuhua Cyrillic";src:local("Century Gothic Bold"),local("CenturyGothic-Bold");font-weight:600 900;unicode-range:U+0400-052F,U+2DE0-2DFF,U+A640-A69F}
+.mobile-dock,#headerDishSearch{display:none}
 @media(max-width:760px){
-  #menuLayoutSwitch{display:none}
-  #menuList .menu-category-heading{grid-column:1/-1;margin:18px 0 2px;color:var(--ink);font:600 clamp(19px,5vw,25px)/1.25 var(--sans)}
-  #menuList .menu-category-heading:first-child{margin-top:0}
-  #menuList .menu-category-heading small{display:block;margin-top:3px;font-size:.72em;font-weight:400}
-  #menuList .menu-category-heading[hidden]{display:none}
+  :root{
+    --header-height:56px;--gutter:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));
+    --paper:#faf9f6;--ink:#292723;--red:#953537;--muted:#776d65;
+    --sans:"Xiuhua Cyrillic","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+    scroll-padding-top:calc(var(--header-height) + 12px);
+    scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom));
+  }
+  #siteHeader{position:sticky;top:0;background:#fff;border:0;box-shadow:0 1px 0 #38211312}
+  #siteHeader .header-inner{
+    grid-template-columns:1fr minmax(0,auto) 1fr;gap:0;min-height:var(--header-height);
+    padding:4px max(8px,calc(var(--gutter) - 6px));
+  }
+  #siteHeader .mobile-menu-toggle{grid-column:1;justify-self:start}
+  #siteHeader .brand{grid-column:2;justify-self:center;gap:6px;max-width:calc(100vw - 2 * var(--gutter) - 140px)}
+  #siteHeader .brand-logo{width:35px;height:35px;flex-basis:35px}
+  #siteHeader .brand-words{gap:1px}
+  #siteHeader .brand-words strong{font:600 clamp(11px,3.3vw,16px)/1.2 var(--sans)}
+  #siteHeader .brand-words small{font:400 11px/1.2 var(--sans);color:var(--muted);letter-spacing:.1em}
+  #siteHeader .main-nav{left:var(--gutter);right:auto;width:min(224px,90%);background:#fff;border-radius:12px;max-height:calc(100dvh - var(--header-height));overflow:auto}
+  #siteHeader .main-nav>a{flex-direction:row;align-items:center;justify-content:space-between;padding:12px 3px}
+  #siteHeader .main-nav>a>span,#siteHeader .main-nav>a>small{font:500 15px/1.35 var(--sans)}
+  #siteHeader .main-nav>a>small{font-size:13px;color:var(--muted)}
+  #siteHeader .mobile-phones{grid-column:3;justify-self:end;margin-right:38px}
+  #siteHeader .mobile-phones summary svg{width:19px;height:19px}
+  #siteHeader .phone-list{background:#fff;border-radius:12px}
+  #headerDishSearch{display:grid;place-items:center;grid-area:1/3;justify-self:end;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#f4f2ef;color:var(--ink)}
+  #headerDishSearch:active{color:var(--red);background:#eae4dc}
+  #headerDishSearch svg,.mobile-dock svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .mobile-dock{
+    position:fixed;z-index:20;inset:auto var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;max-width:480px;margin:auto;padding:5px;
+    background:#fffaf6f5;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    border:1px solid #fff9;border-radius:36px;box-shadow:0 5px 24px #35241f30;
+  }
+  .mobile-dock a{display:grid;align-content:center;justify-items:center;gap:2px;min-height:56px;border-radius:29px;color:#655857;font:500 clamp(11px,3vw,13px)/1.15 var(--sans)}
+  .mobile-dock small{font-size:10px}
+  .mobile-dock a[aria-current],.mobile-dock a:active{color:var(--red);background:#f4e7e5}
+  .mobile-dock a:focus-visible,#siteHeader :focus-visible{outline:2px solid var(--red);outline-offset:1px}
+  body:has(#dishSearch:focus) .mobile-dock{display:none}
+}
+@media(max-width:760px) and (max-height:500px) and (orientation:landscape){
+  .mobile-dock a{min-height:38px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .mobile-dock small{display:none}
+}
+</style>
+<style id="mobile-showcase-css">
+@media(max-width:760px){
+  html:has(#dishDialog[open]){overflow:hidden}
+  #dishDialog{width:min(480px,92%);max-height:90svh;overscroll-behavior:contain;border-radius:18px;background:white}
+  #dishDialog::backdrop{background:#17121099}
+  #dishDialog .dialog-layout{min-height:0}
+  #dishDialog .dialog-media{height:min(32svh,320px);min-height:0}
+  #dishDialog .dialog-media img{max-height:100%}
+  #dishDialog .dialog-close{width:38px;height:38px;top:12px;right:12px;border:1px solid var(--line);border-radius:50%;background:white;font:24px/1 Arial,sans-serif}
+  #dishDialog .dialog-info{padding:22px;overflow-wrap:anywhere}
+  #dishDialog .dialog-info .eyebrow{margin:0 40px 12px 0;font:500 14px/1.4 var(--sans);color:var(--red);letter-spacing:0;text-transform:none}
+  #dishDialog #dialogTitle{margin:0 0 6px;font-size:clamp(21px,5.9vw,25px)}
+  #dishDialog .dialog-chinese{font-size:17px;color:var(--muted)}
+  #dishDialog .dialog-price{font-size:22px;margin:0;color:var(--red)}
+  #dishDialog .dialog-label{display:none}
+  #story.section-wrap,.feature-band.section-wrap,#contacts.section-wrap,.closing.section-wrap,.footer-inner{width:calc(100% - 2 * var(--gutter))}
+  #story.section-wrap{padding-block:26px}
+  #story .intro-grid{gap:20px 10px}
+  #story .intro-photo,.feature-band{border-radius:15px;overflow:hidden}
+  #story #story-title,.feature-band .feature-content h2,.closing h2{font:600 clamp(23px,6.1vw,30px)/1.22 var(--sans);letter-spacing:-.02em;margin-bottom:10px}
+  #story .intro-copy>.story-cn,.feature-band .feature-content>.feature-cn,.closing .closing-ru{font:400 16px/1.45 var(--sans);margin-bottom:18px}
+  .feature-band .feature-content{padding:28px 20px}
+  /* The anchor must not shift while its contents enter the viewport. */
+  #contacts.contact-section{margin-block:40px 20px;padding:26px 0 0;text-align:left;transform:none;opacity:1}
+  #contacts #contactTitle{font:600 clamp(22px,6.1vw,28px)/1.25 var(--sans);margin:0 0 22px}
+  #contacts .contact-title-cn{display:inline;font-size:15px;font-weight:400;color:var(--muted)}
+  #contacts .contact-grid{grid-template-columns:1fr;gap:22px}
+  #contacts .contact-grid>div{min-width:0;background:transparent;padding:0;border:0}
+  #contacts .contact-grid h3{margin:0 0 6px;color:var(--red);font:600 15px/1.4 var(--sans)}
+  #contacts .contact-grid h3 span{display:inline;margin-left:4px;font-size:13px;font-weight:400}
+  #contacts .contact-grid .contact-value{font-size:16px;line-height:1.55;margin-bottom:4px}
+  #contacts .map-link{background:transparent;color:var(--red);padding:6px 0;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+  .closing{padding-block:40px}
+  .closing .button-dark{background:var(--red);border-radius:30px}
+  .site-footer{background:#302e23;color:#f8f5ed}
+  .footer-inner{display:flex;flex-direction:column;gap:24px;padding:34px 0 calc(98px + env(safe-area-inset-bottom))}
+  .footer-inner p,.footer-links a,.footer-meta{font-size:14px;color:inherit;text-align:left}
+  .footer-inner .footer-brand,.footer-inner .footer-brand-cn{font:600 18px/1.4 var(--sans)}
+  .footer-inner .footer-brand-cn,.footer-links a small{font-size:12px;color:#ded6ca}
+  .footer-links{gap:18px 26px}
 }
 </style>
 <style id="mobile-specials-css">
 .mobile-gallery{display:none}
 @media(max-width:760px){
-  #siteHeader{position:sticky;top:0}
   #top.hero{height:auto;min-height:0;max-height:none;background:transparent;padding:10px 0 0}
   #top .hero-stage{display:none}
-  #menu.menu-section{padding:5px 0 24px}
-  #menu .menu-head>.menu-result-count{max-width:none;white-space:nowrap;font-size:clamp(11px,3.2vw,14px)}
-  .mobile-gallery{display:block;width:calc(100% - 28px);max-width:clamp(360px,50svh,520px);margin-inline:auto;container-type:inline-size}
+  .mobile-gallery{display:block;width:calc(100% - 2 * var(--gutter));max-width:clamp(360px,50svh,520px);margin-inline:auto;container-type:inline-size}
   .mobile-photo-rail{display:flex;width:100%;aspect-ratio:1.75;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:14px;background:#ebe5dd}
   .mobile-photo-rail::-webkit-scrollbar{display:none}
   .mobile-photo-rail>*{flex:0 0 100%;width:100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
@@ -939,9 +1039,12 @@ html{scroll-padding-top:106px}
     .mobile-special .special-price span{font-size:4cqw}
   }
 }
-@media(max-width:760px) and (max-height:500px) and (orientation:landscape){
-  .mobile-gallery{max-width:max(245px,70svh)}
+@media(max-width:760px) and (max-height:740px){
+  .mobile-gallery{max-width:max(228px,36svh)}
   #top.hero{padding-top:5px}
+}
+@media(max-width:760px) and (max-height:500px) and (orientation:landscape){
+  .mobile-gallery{max-width:max(210px,58svh)}
 }
 </style>
 </head>
@@ -968,9 +1071,16 @@ html{scroll-padding-top:106px}
 <summary aria-label="Телефоны бронирования / 预订电话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2-2-5Z"/></svg></summary>
 <div class="phone-list"><a href="tel:+79657898999">+7 (965) 789-89-99</a><a href="tel:+79657997888">+7 (965) 799-78-88</a></div>
 </details>
+<button id="headerDishSearch" type="button" aria-label="Поиск блюд / 搜索菜品" aria-controls="dishSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 <button aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню / 打开导航" class="mobile-menu-toggle" type="button"><span></span><span></span></button>
 </div>
 </header>
+<nav class="mobile-dock" aria-label="Разделы сайта / 快捷导航">
+  <a href="#top" aria-current="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-8 9 8M5 9v12h5v-7h4v7h5V9"/></svg>Главная<small lang="zh-CN">首页</small></a>
+  <a href="#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h1m3 0h4M8 12h1m3 0h4m-8 4h1m3 0h4"/></svg>Меню<small lang="zh-CN">菜单</small></a>
+  <a href="#story"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3.5v.1"/></svg>О нас<small lang="zh-CN">关于我们</small></a>
+  <a href="#contacts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Контакты<small lang="zh-CN">联系我们</small></a>
+</nav>
 <main id="main">
 <section aria-labelledby="hero-title" class="hero" id="top">
 <div class="mobile-gallery">
@@ -1022,10 +1132,6 @@ html{scroll-padding-top:106px}
 <div class="menu-heading-copy">
   <div class="menu-title-row">
     <h2 id="menu-title">Меню</h2>
-    <button class="menu-layout-switch" id="menuLayoutSwitch" type="button" aria-controls="menuList" aria-pressed="false" aria-label="Переключить на одну колонку / 切换为单列" title="Одна колонка / 单列">
-      <span class="layout-icon layout-icon-list" aria-hidden="true"><i></i><i></i></span>
-      <span class="layout-icon layout-icon-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    </button>
   </div>
   <p class="eyebrow menu-cn" lang="zh-CN">菜单</p>
 </div>
@@ -1033,6 +1139,10 @@ html{scroll-padding-top:106px}
 </div>
 <div class="menu-tools">
   <div class="menu-search"><label class="menu-sr-only" for="dishSearch">Поиск по меню / 搜索菜品</label><span class="menu-search-icon" aria-hidden="true"></span><input autocomplete="off" id="dishSearch" placeholder="Поиск по меню / 搜索菜品" type="search"/></div>
+  <button class="menu-layout-switch" id="menuLayoutSwitch" type="button" aria-controls="menuList" aria-pressed="false" aria-label="Переключить на одну колонку / 切换为单列" title="Одна колонка / 单列">
+    <span class="layout-icon layout-icon-list" aria-hidden="true"><i></i><i></i></span>
+    <span class="layout-icon layout-icon-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </button>
   <div class="category-rail" id="categoryRail" data-more="false">
     <button class="category-arrow" id="categoryPrev" type="button" aria-label="Предыдущие категории / 向左查看分类" aria-controls="categoryFilters" disabled>‹</button>
     <div aria-label="Категории / 菜品分类" class="category-filters" id="categoryFilters"></div>
@@ -1478,17 +1588,21 @@ html{scroll-padding-top:106px}
  schedule();
  let current='';
  const categoryFilters=$('categoryFilters');
+ const filters=new Map();
  const categories=new Map();
+ const search=$('dishSearch');
+ const searchHint=search.placeholder;
+ const dockLinks=Array.from(document.querySelectorAll('.mobile-dock a'));
+ const dockSections=dockLinks.map(link=>$(link.hash.slice(1)));
  for (const card of cards) {
    const key=card.dataset.category;
    if (!categories.has(key)) {
      const heading=document.createElement('h3');
      heading.className='menu-category-heading';
-     heading.append(document.createTextNode(key));
-     const russian=document.createElement('small');
-     russian.lang='ru';
-     russian.textContent=card.dataset.categoryRu;
-     heading.append(russian);
+     const chinese=document.createElement('small');
+     chinese.lang='zh-CN';
+     chinese.textContent=key;
+     heading.append(card.dataset.categoryRu,chinese);
      categories.set(key,{heading,cards:[]});
    }
    categories.get(key).cards.push(card);
@@ -1625,6 +1739,8 @@ html{scroll-padding-top:106px}
 
  function arrangeMenu(){
    current='';
+   search.placeholder=groupedMenu()?'Поиск / 搜索':searchHint;
+   categoryFilters.scrollLeft=0;
    setMenuLayout('double');
    if (groupedMenu()) {
      $('story').before($('menu'));
@@ -1642,6 +1758,8 @@ html{scroll-padding-top:106px}
    const button=document.createElement('button');
    button.type='button';
    button.dataset.category=key;
+   button.lang='zh-CN';
+   filters.set(key,button);
    button.append(document.createTextNode(cn));
    const subtitle=document.createElement('small');
    subtitle.lang='ru';
@@ -1649,12 +1767,15 @@ html{scroll-padding-top:106px}
    button.append(subtitle);
    button.setAttribute('aria-pressed',String(key===current));
    button.addEventListener('click',()=>{
-     current=key;
-     applyFilters();
      if (groupedMenu()) {
        const heading=categories.get(key)?.heading;
        const target=heading && !heading.hidden ? heading : $('menu');
+       search.blur();
        target.scrollIntoView({block:'start',behavior:'instant'});
+       selectCategory(key);
+     } else {
+       current=key;
+       applyFilters();
      }
    });
    categoryFilters.append(button);
@@ -1683,12 +1804,95 @@ html{scroll-padding-top:106px}
  window.addEventListener('resize',updateCategoryRail);
  if('ResizeObserver' in window)new ResizeObserver(updateCategoryRail).observe(categoryFilters);
  updateCategoryRail();
- function applyFilters(){const query=$('dishSearch').value.normalize('NFC').trim().toLocaleLowerCase();let count=0;cards.forEach(card=>{const hay=(card.querySelector('.dish-name').textContent+' '+card.querySelector('.dish-description').textContent+' '+JSON.parse(card.dataset.imageKeys).join(' ')).normalize('NFC').toLocaleLowerCase();const show=(groupedMenu()||!current||card.dataset.category===current)&&hay.includes(query);card.hidden=!show;if(show)count++;});for(const group of categories.values())group.heading.hidden=group.cards.every(card=>card.hidden);categoryFilters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===current)));$('menuCount').textContent=count+' '+(count%100>=11&&count%100<=14?'позиций':count%10===1?'позиция':count%10>=2&&count%10<=4?'позиции':'позиций')+' / 共 '+count+' 项';$('emptyResults').hidden=count!==0;}
- $('dishSearch').addEventListener('input',applyFilters);arrangeMenu();
+ function selectCategory(key){
+   if(current===key) return;
+   filters.get(current).setAttribute('aria-pressed','false');
+   current=key;
+   const button=filters.get(key);
+   button.setAttribute('aria-pressed','true');
+   const box=button.getBoundingClientRect();
+   const rail=categoryFilters.getBoundingClientRect();
+   if(box.left<rail.left || box.right>rail.right){
+     categoryFilters.scrollLeft+=box.left-rail.left-(rail.width-box.width)/2;
+   }
+ }
+ let sectionFrame=0;
+ function trackSection(){
+   if(sectionFrame || !groupedMenu()) return;
+   sectionFrame=requestAnimationFrame(()=>{
+     sectionFrame=0;
+     if(!groupedMenu()) return;
+     const top=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)+2;
+     let section=0;
+     for(let i=1;i<dockSections.length;i++){
+       if(dockSections[i].getBoundingClientRect().top<=top) section=i;
+     }
+     if(!dockLinks[section].hasAttribute('aria-current')){
+       dockLinks.forEach(link=>link.removeAttribute('aria-current'));
+       dockLinks[section].setAttribute('aria-current','location');
+     }
+     const line=top+categoryRail.offsetHeight;
+     let key='';
+     for(const [id,group] of categories){
+       if(group.heading.hidden) continue;
+       if(group.heading.getBoundingClientRect().top>line) break;
+       key=id;
+     }
+     selectCategory(key);
+   });
+ }
+ const terms=cards.map(card=>[
+   card.querySelector('.dish-name').textContent,card.querySelector('.dish-description').textContent,
+   ...JSON.parse(card.dataset.imageKeys)
+ ].join(' ').normalize('NFC').toLocaleLowerCase());
+ const plural=new Intl.PluralRules('ru');
+ function applyFilters(){
+   const query=search.value.normalize('NFC').trim().toLocaleLowerCase();
+   const mobile=groupedMenu();
+   let count=0;
+   cards.forEach((card,i)=>{
+     card.hidden=(!mobile && current && card.dataset.category!==current) || !terms[i].includes(query);
+     if(!card.hidden) count++;
+   });
+   for(const [key,group] of categories){
+     const visible=group.cards.filter(card=>!card.hidden).length;
+     group.heading.hidden=!visible;
+     group.heading.dataset.count=visible;
+     filters.get(key).hidden=mobile && !visible;
+   }
+   filters.forEach((button,key)=>button.setAttribute('aria-pressed',String(key===current)));
+   const label={one:'позиция',few:'позиции',many:'позиций'}[plural.select(count)];
+   $('menuCount').textContent=count+' '+label+' / 共 '+count+' 项';
+   $('emptyResults').hidden=count!==0;
+   updateCategoryRail();
+   trackSection();
+ }
+ search.addEventListener('input',()=>{
+   if(groupedMenu()){
+     current='';
+     categoryFilters.scrollLeft=0;
+     if($('menu').getBoundingClientRect().top<0) $('menu').scrollIntoView({behavior:'instant'});
+   }
+   applyFilters();
+ });
+ $('headerDishSearch').addEventListener('click',()=>{
+   $('menu').scrollIntoView({block:'start',behavior:'instant'});
+   search.focus({preventScroll:true});
+ });
+ window.addEventListener('scroll',trackSection,{passive:true});
+ window.addEventListener('resize',trackSection);
+ if('ResizeObserver' in window) new ResizeObserver(trackSection).observe(menuList);
+ arrangeMenu();
  const dialog=$('dishDialog');let selected=null, previousFocus=null;
  function openDish(card){selected=card;previousFocus=document.activeElement;const title=card.querySelector('.dish-name').textContent;$('dialogTitle').textContent=title;$('dialogChinese').textContent=card.querySelector('.dish-description').textContent;renderPrice(card,$('dialogPrice'));showPhoto($('dialogImage'),photos[card.dataset.id],title,true);if(typeof dialog.showModal==='function'){dialog.showModal();}else{dialog.setAttribute('open','');}}
  function closeDish(){if(typeof dialog.close==='function')dialog.close();else{dialog.removeAttribute('open');selected=null;previousFocus?.focus();}}
- cards.forEach(card=>card.querySelector('.dish-photo').addEventListener('click',()=>openDish(card)));$('dialogClose').addEventListener('click',closeDish);dialog.addEventListener('click',e=>{if(e.target===dialog)closeDish();});dialog.addEventListener('close',()=>{selected=null;previousFocus?.focus();});
+ menuList.addEventListener('click',event=>{
+   const card=event.target.closest('.dish-card');
+   if(card && (groupedMenu() || event.target.closest('.dish-photo'))) openDish(card);
+ });
+ $('dialogClose').addEventListener('click',closeDish);
+ dialog.addEventListener('click',e=>{if(e.target===dialog)closeDish();});
+ dialog.addEventListener('close',()=>{selected=null;previousFocus?.focus({preventScroll:true});});
  const toggle=document.querySelector('.mobile-menu-toggle'),nav=$('mainNav');toggle.addEventListener('click',()=>toggle.setAttribute('aria-expanded',String(nav.classList.toggle('open'))));nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}));
  $('year').textContent=new Date().getFullYear();
  if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js-ready');const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}}),{threshold:.04});document.querySelectorAll('.reveal').forEach(n=>observer.observe(n));}

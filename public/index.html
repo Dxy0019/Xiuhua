@@ -562,17 +562,7 @@ body { overflow-x: clip; }
   #siteHeader .main-nav {gap:0;}
   #siteHeader .main-nav>a {font-size:18px;}
   #siteHeader .main-nav>a small {font-size:14px;}
-  #story.section-wrap,.feature-band.section-wrap,#menu.section-wrap {width:calc(100% - 36px);}
-  #story .intro-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
-  #story .intro-copy {grid-column:1/-1;grid-row:1;}
-  #story .intro-photo-left {grid-column:1;grid-row:2;}
-  #story .intro-photo-right {grid-column:2;grid-row:2;}
-  #story #story-title {font-size:clamp(33px,7vw,50px);margin-bottom:28px;}
-  #story .seal {margin-bottom:22px;}
-  #story .intro-copy>.eyebrow,.feature-content>.eyebrow,#menu .menu-head .eyebrow {font-size:25px;margin-bottom:20px;}
-  .feature-band {grid-template-columns:minmax(0,1fr);}
-  .feature-band .feature-content {padding:40px 20px;}
-  .feature-band .feature-content h2 {font-size:clamp(34px,7vw,48px);}
+  #menu .menu-head .eyebrow {font-size:25px;margin-bottom:20px;}
   #menu .menu-head {display:block;}
   #menu .menu-meta {font-size:12px;margin:26px 0;gap:10px;flex-wrap:wrap;}
   #menu .menu-search {display:grid;gap:7px;width:100%;}
@@ -715,7 +705,6 @@ html{scroll-padding-top:112px}
 #top #hero-title,#top #hero-title em{font-size:clamp(32px,8.2vw,55px)}
 #top #hero-title{margin-bottom:30px}
 #top .button-copy,#top .button-copy small{font-size:16px}
-#story #story-title,#story .intro-copy>.story-cn{font-size:clamp(27px,6.6vw,43px);margin-bottom:18px}
 #menu .category-filters button,#menu .category-filters button small{font-size:13px}
 #menu .dish-card .dish-name,#menu .dish-card .dish-description{font-size:14px}
 #contacts .contact-grid{grid-template-columns:1fr;gap:14px}
@@ -947,7 +936,7 @@ html{scroll-padding-top:106px}
   #headerDishSearch svg,.mobile-dock svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .mobile-dock{
     position:fixed;z-index:20;inset:auto var(--gutter) calc(10px + env(safe-area-inset-bottom));
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;max-width:480px;margin:auto;padding:5px;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;max-width:480px;margin:auto;padding:5px;
     background:#fffaf6f5;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
     border:1px solid #fff9;border-radius:36px;box-shadow:0 5px 24px #35241f30;
   }
@@ -977,15 +966,12 @@ html{scroll-padding-top:106px}
   #dishDialog .dialog-chinese{font-size:17px;color:var(--muted)}
   #dishDialog .dialog-price{font-size:22px;margin:0;color:var(--red)}
   #dishDialog .dialog-label{display:none}
-  #story.section-wrap,.feature-band.section-wrap,#contacts.section-wrap,.closing.section-wrap,.footer-inner{width:calc(100% - 2 * var(--gutter))}
-  #story.section-wrap{padding-block:26px}
-  #story .intro-grid{gap:20px 10px}
-  #story .intro-photo,.feature-band{border-radius:15px;overflow:hidden}
-  #story #story-title,.feature-band .feature-content h2,.closing h2{font:600 clamp(23px,6.1vw,30px)/1.22 var(--sans);letter-spacing:-.02em;margin-bottom:10px}
-  #story .intro-copy>.story-cn,.feature-band .feature-content>.feature-cn,.closing .closing-ru{font:400 16px/1.45 var(--sans);margin-bottom:18px}
-  .feature-band .feature-content{padding:28px 20px}
+  #story,#main>.feature-band,#mainNav a[href="#story"],.footer-links a[href="#story"]{display:none}
+  #contacts.section-wrap,.closing.section-wrap,.footer-inner{width:calc(100% - 2 * var(--gutter))}
+  .closing h2{font:600 clamp(23px,6.1vw,30px)/1.22 var(--sans);letter-spacing:-.02em;margin-bottom:10px}
+  .closing .closing-ru{font:400 16px/1.45 var(--sans);margin-bottom:18px}
   /* The anchor must not shift while its contents enter the viewport. */
-  #contacts.contact-section{margin-block:40px 20px;padding:26px 0 0;text-align:left;transform:none;opacity:1}
+  #contacts.contact-section{margin-block:8px 20px;padding:26px 0 0;text-align:left;transform:none;opacity:1}
   #contacts #contactTitle{font:600 clamp(22px,6.1vw,28px)/1.25 var(--sans);margin:0 0 22px}
   #contacts .contact-title-cn{display:inline;font-size:15px;font-weight:400;color:var(--muted)}
   #contacts .contact-grid{grid-template-columns:1fr;gap:22px}
@@ -1078,7 +1064,6 @@ html{scroll-padding-top:106px}
 <nav class="mobile-dock" aria-label="Разделы сайта / 快捷导航">
   <a href="#top" aria-current="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-8 9 8M5 9v12h5v-7h4v7h5V9"/></svg>Главная<small lang="zh-CN">首页</small></a>
   <a href="#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h1m3 0h4M8 12h1m3 0h4m-8 4h1m3 0h4"/></svg>Меню<small lang="zh-CN">菜单</small></a>
-  <a href="#story"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3.5v.1"/></svg>О нас<small lang="zh-CN">关于我们</small></a>
   <a href="#contacts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Контакты<small lang="zh-CN">联系我们</small></a>
 </nav>
 <main id="main">
@@ -1743,13 +1728,10 @@ html{scroll-padding-top:106px}
    categoryFilters.scrollLeft=0;
    setMenuLayout('double');
    if (groupedMenu()) {
-     $('story').before($('menu'));
      if (!document.querySelector('.mobile-photo-dots').childElementCount) addMobileSpecials();
      const grouped=[...categories.values()].flatMap(group=>[group.heading,...group.cards]);
      menuList.replaceChildren(...grouped);
    } else {
-     const feature=document.querySelector('.feature-band');
-     if (feature.nextElementSibling!==$('menu')) feature.after($('menu'));
      menuList.replaceChildren(...cards);
    }
    applyFilters();

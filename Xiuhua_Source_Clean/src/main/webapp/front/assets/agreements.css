@@ -1,0 +1,38 @@
+.xh-accept {
+  display:grid;
+  grid-template-columns:19px minmax(0,1fr);
+  gap:10px;
+  margin:18px 0 0;
+  text-align:left;
+  font-size:14px;
+  line-height:1.5;
+  color:#413735;
+  overflow-wrap:anywhere;
+}
+.xh-accept label {display:inline;cursor:pointer;font:inherit;color:inherit;margin:0}
+.xh-accept input[type=checkbox],.xh-privacy input[type=checkbox] {
+  appearance:auto;
+  position:static;
+  width:18px;
+  height:18px;
+  min-height:0;
+  margin:2px 0 0;
+  padding:0;
+  flex:none;
+  cursor:pointer;
+  accent-color:#953537;
+}
+.xh-accept a,.xh-privacy a,.xh-privacy .xh-settings {
+  color:#953537;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  text-decoration-color:#c99f9f;
+}
+.xh-accept .xh-policy {display:block;margin-top:8px;font-size:13px}
+.xh-privacy {max-width:740px;font-size:16px;line-height:1.55}
+.xh-privacy p {margin:0 0 16px;color:#625b5a}
+.xh-privacy h2 {font:inherit;font-weight:600;font-size:21px;margin:0 0 10px}
+.xh-privacy section {border-bottom:1px solid #e8dfde;padding:24px 0}
+.xh-privacy label {display:flex;align-items:flex-start;gap:12px;padding:12px 0;cursor:pointer}
+.xh-privacy .xh-settings {font:inherit;background:transparent;border:0;padding:0;cursor:pointer}
+.xh-privacy [role=status] {color:#853032;margin-top:12px}

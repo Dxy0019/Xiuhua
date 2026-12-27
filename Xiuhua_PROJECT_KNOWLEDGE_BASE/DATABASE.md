@@ -1,15 +1,23 @@
 ---
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "DATABASE.md"
-software_version: "local-20261227-v23 · 本地未发布 · Maven 1.0-SNAPSHOT"
-document_version: "2.4.1"
-last_updated: "2026-12-27"
+software_version: "dev-20261228-v24-preview · 本地未发布 · Maven 1.0-SNAPSHOT"
+document_version: "2.5.7"
+last_updated: "2026-12-28"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
 analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A1 独立检查"
 ---
 
 # 数据库结构、字段字典与迁移
+
+## 2026-12-28 · V24 验证范围
+
+开发分支纳入 [V24 迁移脚本](../Xiuhua_Source_Clean/db/migrations/V24_legal_events.sql) 和校验清单。本次仅在隔离环境验证升级、重复执行、订单关联及恢复。18096 仍为 V23，未操作既有数据卷。应用与数据库需配套升级，不能单独将本轮应用覆盖到 V23。
+
+## 2026-12-27 · V24 协议事件（本地预览）
+
+[中俄法律中心与隐私机制](LEGAL_PRIVACY_2026-12-27.md)。新增 `xiuhua_legal_events`，按用户、文档和事件 ID 查询，订单前缀唯一。保存接受或撤回、语言、时间与文档版本。旧用户不自动同意。仅在临时库执行，18096 仍为 V23。MySQL 5.7 的 CHECK 不能代替服务端参数校验，Java 同步校验文档、版本、语言及布尔类型。
 
 ## 2026-12-27 · V22 分类关联与 V23 菜品图记录
 

@@ -68,9 +68,16 @@
       }
     },
     mounted: function () {
+      const caption = document.getElementById("cartCaption");
+      const badge = document.getElementById("cartBadge");
+      const emptyLabel = caption.textContent;
       cart.subscribe(state => {
         this.loading = state.busy;
         this.dataList = state.rows;
+        const count = state.rows.reduce((sum,row) => sum + Number(row.buynumber), 0);
+        badge.hidden = !count;
+        badge.textContent = count > 99 ? '99+' : String(count);
+        caption.textContent = count ? this.formatMoney(this.totalPrice) : emptyLabel;
         this.loaded = state.ready || state.rows.length > 0;
         this.loginRequired = !state.account.signedIn || state.error?.code === 401 || state.error?.code === 403;
         this.error = this.loginRequired || state.error

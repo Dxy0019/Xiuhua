@@ -15,6 +15,11 @@
 </dialog>
 
 <template id="dishCardTemplate"><article class="dish-card">
-  <button class="dish-photo image-slot" type="button" ><span class="image-empty" aria-hidden="true"></span></button>
+  <button class="dish-photo image-slot" type="button">
+    <svg class="dish-placeholder" viewBox="0 0 72 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 41a24 24 0 0 1 48 0M8 41h56l-5 5H13zM32 17a4 4 0 1 1 8 0M20 33a17 17 0 0 1 9-8"/>
+      <path d="M20 12v6m-3-3h6M54 6v8m-4-4h8" stroke-width="1.6"/>
+    </svg>
+  </button>
   <div class="dish-body"><div class="dish-title-row"><h3 class="dish-name"></h3></div><div class="dish-purchase"><p class="dish-price" hidden></p><div class="cart-control"></div></div></div>
 </article></template>

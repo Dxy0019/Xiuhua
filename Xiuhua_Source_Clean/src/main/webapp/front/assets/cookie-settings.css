@@ -1,0 +1,114 @@
+.xh-policy-links {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 18px;
+  font-size:13px;
+  line-height:1.55;
+  font-family:"Xiuhua Cyrillic","Segoe UI","Microsoft YaHei",sans-serif;
+  letter-spacing:0;
+}
+footer:has(.xh-policy-links) { flex-wrap:wrap; row-gap:12px }
+.auth-left .xh-policy-links { padding:0 0 15px; color:#655c55 }
+button.xh-cookie-link {
+  display:inline;
+  width:fit-content;
+  min-height:28px;
+  margin:0;
+  padding:0;
+  border:none;
+  background:none;
+  font:inherit;
+  text-align:left;
+  color:inherit;
+  cursor:pointer;
+}
+.xh-policy-links :is(button,a):hover,button.xh-cookie-link:hover { text-decoration:underline; text-underline-offset:3px }
+#xh-cookie-banner, #xh-cookie-dialog, #xh-cookie-warning {
+  box-sizing:border-box;
+  color:#302b29;
+  background:#fffdfa;
+  border:1px solid #e8dfd8;
+  box-shadow:0 10px 40px #33212020;
+  border-radius:20px;
+  padding:20px;
+  font:14px/1.5 "Xiuhua Cyrillic","Segoe UI","Microsoft YaHei",sans-serif;
+  text-align:left;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#xh-cookie-banner, #xh-cookie-warning {
+  position:fixed;
+  z-index:32;
+  right:20px;
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  width:min(440px,calc(100% - 40px));
+  max-height:60dvh;
+}
+#xh-cookie-banner[hidden] {display:none}
+#xh-cookie-banner strong {display:block;font-weight:600;font-size:17px;padding-right:24px}
+#xh-cookie-banner [data-cookie-choice=dismiss] {
+  position:absolute;
+  top:7px;
+  right:6px;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:0;
+  background:none;
+  color:#655957;
+  cursor:pointer;
+  font:24px/1 Arial,sans-serif;
+}
+#xh-cookie-banner p {margin:5px 0 3px;color:#625b57}
+#xh-cookie-banner a,#xh-cookie-dialog a {color:#953537;text-decoration:underline;text-underline-offset:3px}
+#xh-cookie-dialog {
+  width:min(460px,calc(100% - 28px));
+  max-height:88dvh;
+  margin:auto;
+  padding:clamp(18px,4vw,28px);
+}
+#xh-cookie-dialog::backdrop {background:#241b1880}
+html:has(#xh-cookie-dialog[open]) {overflow:hidden}
+#xh-cookie-dialog h2 {margin:0 0 5px; font:600 23px/1.25 "Xiuhua Cyrillic","Segoe UI","Microsoft YaHei",sans-serif;color:inherit}
+#xh-cookie-dialog label {display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #eee6df;padding:14px 0;cursor:pointer}
+#xh-cookie-dialog label:first-of-type {margin-top:16px}
+#xh-cookie-dialog strong {font-size:15px;font-weight:600}
+#xh-cookie-dialog small {display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#655957}
+#xh-cookie-dialog input {
+  flex:0 0 19px;
+  width:19px;
+  height:19px;
+  margin:0 2px;
+  appearance:auto;
+  accent-color:#953537;
+}
+.xh-cookie-actions {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.xh-cookie-actions button {
+  flex:1 0 auto;
+  min-height:41px;
+  width:auto;
+  padding:8px 13px;
+  border:1px solid #953537;
+  color:#953537;
+  background:white;
+  border-radius:24px;
+  cursor:pointer;
+  font:inherit;
+  font-size:13px;
+  text-align:center;
+}
+.xh-cookie-actions button:is([data-cookie-choice=all],[data-cookie-choice=save]) {color:white;background:#953537}
+.xh-cookie-actions button[data-cookie-choice=custom] {border:none;background:none;padding:6px;min-height:32px}
+.xh-cookie-actions button:hover {box-shadow:0 0 0 2px #95353730}
+.xh-cookie-actions button:focus-visible, .xh-cookie-link:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+@media (max-width:760px) {
+  #xh-cookie-banner,#xh-cookie-warning {width:calc(100% - 24px);right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:15px 16px;font-size:13px}
+  .mobile-dock ~ #xh-cookie-banner, body:has(.mobile-dock) #xh-cookie-banner,
+  body:has(.mobile-dock) #xh-cookie-warning {bottom:calc(84px + env(safe-area-inset-bottom));max-height:calc(100dvh - 154px)}
+  .xh-cookie-actions button {font-size:12px;padding:8px 10px}
+  #xh-cookie-banner .xh-cookie-actions {gap:4px 7px;margin-top:10px}
+}
+@media print {
+  #xh-cookie-banner, #xh-cookie-dialog, #xh-cookie-warning, .xh-cookie-link {display:none!important}
+}

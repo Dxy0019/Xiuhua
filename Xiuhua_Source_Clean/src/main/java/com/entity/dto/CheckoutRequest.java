@@ -5,6 +5,12 @@ import java.util.List;
 /** Checkout payload. Product price and customer identity are NEVER taken from this DTO. */
 public class CheckoutRequest {
     private String requestId;
+    private String offerVersion;
+    private String legalLanguage;
+    public String getOfferVersion() { return offerVersion; }
+    public void setOfferVersion(String value) { this.offerVersion = value; }
+    public String getLegalLanguage() { return legalLanguage; }
+    public void setLegalLanguage(String value) { this.legalLanguage = value; }
     private String quoteId;
     public String getQuoteId() { return quoteId; }
     public void setQuoteId(String quoteId) { this.quoteId = quoteId; }

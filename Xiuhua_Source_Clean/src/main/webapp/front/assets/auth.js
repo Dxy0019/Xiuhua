@@ -87,7 +87,7 @@
     try {
       if (mode === 'login') {
         var account = input('username');
-        var result = await request('yonghu/login', 'POST', {username:account,password:password('password')});
+        var result = await request('yonghu/login', 'POST', {username:account,password:password('password'),...XHAgreements.account()});
         var token = result.token;
         if (!token) throw new Error(XHLocale.t('登录响应缺少凭证','Нет токена'));
         var session = await request('yonghu/session', 'GET', null, token);
@@ -97,7 +97,7 @@
         window.location.assign(home);
       } else if (mode === 'register') {
         var data = {gerenzhanghao:input('gerenzhanghao'),xingming:input('xingming'),shoujihaoma:XiuhuaPhone.normalize(input('shoujihaoma')),mima:password('mima')};
-        await request('yonghu/register', 'POST', data);
+        await request('yonghu/register', 'POST', {...data,...XHAgreements.account()});
         sessionStorage.setItem('xiuhuaJustRegistered', data.gerenzhanghao);
         window.location.assign(loginPage);
       } else if (mode === 'password') {

@@ -8,12 +8,11 @@
 </a>
 <nav aria-label="Навигация / 主导航" class="main-nav" id="mainNav">
 <a data-nav="" href="#top"><span>Главная</span></a>
-<a data-nav="" href="#story"><span>О нас</span></a>
 <a data-nav="" href="#menu"><span>Меню</span></a>
 <a data-nav="" href="#contacts"><span>Контакты</span></a><div class="mobile-menu-tools"><a class="loyalty-link" data-loyalty-link href="./pages/account/hub.jsp?view=loyalty" aria-label="Программа лояльности / 会员积分" hidden>Б 0</a></div></nav>
 <div class="header-reservations" aria-label="Бронирование столиков">
   <span class="reservation-label">Бронирование</span>
-  <a class="reservation-primary" href="tel:+79657898999">☎ <span>+7 (965) 789-89-99</span></a>
+  <a class="reservation-primary" href="tel:+79657898999"><span>+7 (965) 789-89-99</span></a>
   <a class="reservation-secondary" href="tel:+79657997888">+7 (965) 799-78-88</a>
 </div>
 <div class="header-actions">
@@ -25,8 +24,8 @@
   </div>
 </details>
 <button type="button" class="header-icon" id="headerDishSearch" aria-label="Поиск блюд / 搜索菜品"><span class="header-magnifier" aria-hidden="true"></span></button>
-<button type="button" class="header-icon" id="headerFavorites" aria-label="Избранное / 我的喜欢" aria-pressed="false">♡</button>
-<a class="nav-cart" href="?cart=1#menu" aria-label="Корзина / 购物车"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></a>
+<button type="button" class="header-icon" id="headerFavorites" aria-label="Избранное / 我的喜欢" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.5 13C-1 7 7 1 12 7c5-6 13 0 7.5 6Z"/></svg></button>
+<a class="nav-cart" href="?cart=1#menu" aria-label="Корзина / 购物车"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span id="cartCaption">Корзина / 购物车</span></a>
 <a class="loyalty-link desktop-loyalty" data-loyalty-link href="./pages/account/hub.jsp?view=loyalty" aria-label="Программа лояльности / 会员积分" hidden>Б 0</a>
 <div class="header-account"><a class="nav-account" href="./pages/login/phone-test.jsp" aria-label="Вход по телефону / 手机号登录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span class="account-initial" aria-hidden="true" hidden></span><img alt="" hidden></a>
 <nav class="account-dropdown" aria-label="Личный кабинет / 个人中心" hidden>
@@ -50,5 +49,5 @@
   <a href="#menu" data-dock-section="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h1m3 0h4M8 12h1m3 0h4m-8 4h1m3 0h4"/></svg><span>Меню / 菜单</span></a>
   <a href="./pages/login/phone-test.jsp" id="mobileProfile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 7 0 0 1 13 0"/></svg><span>Профиль / 个人中心</span></a>
   <button type="button" id="mobileFavorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.5 13C-1 7 7 1 12 7c5-6 13 0 7.5 6Z"/></svg><span>Избранное / 喜欢</span></button>
-  <a class="nav-cart" href="?cart=1#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Корзина / 购物车</span></a>
+  <a class="nav-cart" href="?cart=1#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 12h11l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Корзина / 购物车</span><b id="cartBadge" hidden></b></a>
 </nav>

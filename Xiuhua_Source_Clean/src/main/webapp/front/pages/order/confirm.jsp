@@ -6,15 +6,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#953537">
+  <link rel="stylesheet" href="../../assets/agreements.css?v=1">
   <title>Оформление заказа · 秀华餐厅</title>
   <script>
     if (sessionStorage.getItem('accountTableName') === 'users' && sessionStorage.getItem('token')) {
       location.replace('../../../index.jsp?section=menu');
     }
   </script>
-  <link rel="stylesheet" href="../../assets/cyrillic-font.css">
-  <link rel="stylesheet" href="../../assets/checkout.css?v=11">
-<script src="../../assets/locale.js?v=24"></script>
+  <link rel="stylesheet" href="../../assets/cyrillic-font.css?v=1">
+  <link rel="stylesheet" href="../../assets/checkout.css?v=12">
+  <%@ include file="/WEB-INF/storefront/privacy-head.jspf" %>
+  <script src="../../assets/locale.js?v=25"></script>
 </head>
 <body>
 <div id="app" v-cloak>
@@ -49,9 +51,12 @@
               </select>
               <div class="fields">
                 <label class="wide">{{t('街道和门牌号','Адрес')}} *
-                  <input autofocus v-model.trim="addressForm.street" maxlength="200" autocomplete="street-address" :placeholder="t('圣彼得堡，…','Санкт-Петербург, …')">
+                  <input autofocus v-model.trim="addressForm.street" @input="mapUrl=''" maxlength="200" autocomplete="street-address" :placeholder="t('圣彼得堡，…','Санкт-Петербург, …')">
                 </label>
-                <button class="locate wide" type="button" :disabled="!addressForm.street" @click="showStreet">{{t('在 Yandex 地图查看','Показать на Яндекс Картах')}} ↗</button>
+                <div class="wide">
+                  <p class="map-note" id="map-note">{{t('点击加载会向 Yandex 发送街道和门牌号及设备网络信息。无需加载地图也可保存地址。','При загрузке карты Яндекс получит улицу, номер дома и сетевые данные устройства. Адрес можно сохранить без карты.')}}</p>
+                  <button class="locate" type="button" aria-describedby="map-note" :disabled="!addressForm.street" @click="mapUrl ? mapUrl='' : showStreet()">{{mapUrl ? t('关闭地图','Закрыть карту') : t('允许并加载 Yandex 地图','Разрешить и загрузить Яндекс Карты')}}</button>
+                </div>
                 <label>{{t('公寓','Кв./офис')}}<input v-model.trim="addressForm.apartment" maxlength="15"></label>
                 <label>{{t('单元','Подъезд')}}<input v-model.trim="addressForm.entrance" maxlength="10"></label>
                 <label>{{t('楼层','Этаж')}}<input v-model.trim="addressForm.floor" maxlength="10"></label>
@@ -71,7 +76,12 @@
               </div>
             </fieldset>
           </form>
-          <div class="map">
+          <div class="map" :class="{'map-off':!mapUrl}">
+            <div v-if="!mapUrl" class="map-placeholder">
+              <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M24 43S9 27 9 18a15 15 0 0 1 30 0c0 9-15 25-15 25Z"/><circle cx="24" cy="18" r="5"/></svg>
+              <strong>{{t('地图尚未加载','Карта не загружена')}}</strong>
+              {{t('如需查看，请输入街道和门牌号，再允许加载地图。','Чтобы увидеть адрес на карте, укажите улицу и дом и разрешите загрузку карты.')}}
+            </div>
             <iframe v-if="mapUrl" :src="mapUrl" :title="t('圣彼得堡地图','Карта Санкт-Петербурга')" referrerpolicy="no-referrer"></iframe>
           </div>
         </div>
@@ -140,16 +150,27 @@
           </p>
           <small v-else-if="delivery && !saved && !loadingAddresses">{{t('请选择配送地址以计算费用','Укажите адрес для расчёта доставки')}}</small>
           <small v-else-if="quote && !totalKnown">{{t('配送费待餐厅确认，未计入小计','Доставка не включена. Стоимость уточнит ресторан.')}}</small>
+          <div class="xh-accept" v-if="quote && items.length">
+            <input id="order-offer" type="checkbox" autocomplete="off" v-model="offerAccepted" :disabled="submitting" aria-labelledby="offer-label offer-link">
+            <div>
+              <label id="offer-label" for="order-offer">{{t('我接受','Я принимаю условия')}}</label>
+              <a id="offer-link" :href="legalUrl('offer',lang)" target="_blank" rel="noopener">{{t('公开要约','публичной оферты')}}</a>
+              <a class="xh-policy" :href="legalUrl('privacy',lang)" target="_blank" rel="noopener">{{t('个人数据处理政策','Политика обработки персональных данных')}}</a>
+            </div>
+          </div>
           <button class="primary" :disabled="!canSubmit" @click="submitOrder">{{submitting?t('提交中…','Отправка…'):delivery && !saved?t('选择配送地址','Указать адрес'):reconfirm?t('确认更新并提交','Подтвердить заказ'):t('提交订单','Оформить заказ')}}</button>
         </aside>
       </div>
     </template>
   </main>
-  <footer><span>© {{t('秀华餐厅','Ресторан Сюхуа')}}</span><a href="tel:+79657898999">+7 (965) 789-89-99</a><a href="../../index.jsp#menu">{{t('菜单','Меню')}}</a></footer>
+  <footer><span>© {{t('秀华餐厅','Ресторан Сюхуа')}}</span><a href="tel:+79657898999">+7 (965) 789-89-99</a><a href="../../index.jsp#menu">{{t('菜单','Меню')}}</a>
+    <div class="xh-policy-links" data-xh-policy-links></div>
+  </footer>
 </div>
 <script src="../../js/vue.js"></script>
 <script src="../../assets/phone.js?v=1"></script>
 <script src="../../assets/cart-state.js?v=24"></script>
-<script src="../../assets/checkout-v13.2.js?v=quote3"></script>
+<script src="../../assets/agreements.js?v=1"></script>
+<script src="../../assets/checkout-v13.2.js?v=legal1"></script>
 </body>
 </html>

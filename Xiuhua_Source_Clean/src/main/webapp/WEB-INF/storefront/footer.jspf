@@ -4,9 +4,10 @@
 <div><a class="footer-brand" data-brand="name" href="#top">Ресторан Сюхуа</a><p><a href="tel:+79657898999">+7 (965) 789-89-99</a><br/><a href="tel:+79657997888">+7 (965) 799-78-88</a><br/><a href="mailto:qiankun@mail.ru">qiankun@mail.ru</a></p></div>
 <div class="footer-links">
 <a href="#top">Главная </a>
-<a href="#story">О нас </a>
 <a href="#menu">Меню </a>
-<a href="#contacts">Контакты </a><a href="./legal/index.html">Правовая информация </a></div>
+<a href="#contacts">Контакты </a><a href="./legal/index.html" data-xh-legal>Правовая информация </a>
+<a href="./legal/index.html#privacy" data-xh-legal="privacy">Конфиденциальность</a>
+<button type="button" class="xh-cookie-link" data-cookie-settings>Настройки cookie</button></div>
 <div class="footer-meta"><span>© <span id="year">2026</span> <span data-brand="name">Ресторан Сюхуа</span></span><small class="release-version">XIUHUA</small></div>
 </div>
 </footer>

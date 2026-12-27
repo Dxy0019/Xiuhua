@@ -81,7 +81,7 @@
       return {mode:'delivery',addresses:[],selectedAddressId:null,noIntercom:false,hasIntercom:false,addressError:'',mapUrl:'',originalAddress:'',deliveryContact:{name:'',phone:''},editingId:null,
         addressForm:freshAddress(),pickup:{name:'',phone:''},items:[],loadingCart:true,cartChanged:false,
         loadingAddresses:true,savingAddress:false,submitting:false,error:'',success:null,reconfirm:false,
-        requestId:null,lang:XHLocale.lang,quote:null,quoteIssue:'',quoteSeq:0};
+        requestId:null,lang:XHLocale.lang,quote:null,quoteIssue:'',quoteSeq:0,offerAccepted:false};
     },
     computed:{
       delivery:function () {return this.mode==='delivery';},
@@ -102,16 +102,18 @@
       totalKnown:function () {return !!this.quote && this.quote.total!==null;},
       canSubmit:function () {
         return !this.loadingCart && !this.cartChanged && !this.submitting && !this.savingAddress && !this.loadingAddresses && this.items.length>0 &&
-          (this.delivery && !this.saved || !!this.quote);
+          (this.delivery && !this.saved || (this.offerAccepted && !!this.quote));
       }
     },
-    watch:{quoteRequest:'loadQuote'},
+    watch:{quoteRequest:function(){this.offerAccepted=false;this.loadQuote();}},
     methods:{
+      legalUrl:XHAgreements.url,
       displayAddress:function(value){return XHLocale.address(value);},
       setTitle:function(){document.title=this.t('确认订单 · 秀华餐厅','Оформление заказа · Ресторан Сюхуа');},
       message:function(value){return XHLocale.message(value);},
       t:function (zh,ru) {return this.lang==='zh'?zh:ru;},
       toggleLanguage:function () {
+        this.offerAccepted=false;
         this.lang=this.lang==='zh'?'ru':'zh';
         document.documentElement.lang=this.t("zh-CN","ru");
         XHLocale.save(this.lang);
@@ -162,7 +164,7 @@
         this.originalAddress=JSON.stringify(form);
         this.editingId=address ? address.id : null;
         this.addressError='';
-        this.mapUrl='https://yandex.ru/map-widget/v1/?ll=30.3159%2C59.9391&z=11';
+        this.mapUrl='';
       },
       loadCart:async function () {
         try {
@@ -272,6 +274,7 @@
             }
           }
           var payload={requestId:this.requestId,quoteId:this.quote.quoteId,mode:this.mode,
+            offerVersion:XHAgreements.version,legalLanguage:this.lang,
             addressId:this.mode==='delivery'?this.selectedAddressId:null,
             noIntercom:this.delivery && this.noIntercom,
             name:this.mode==='pickup'?this.pickup.name.trim():null,
@@ -294,6 +297,7 @@
           window.scrollTo({top:0,behavior:'smooth'});
         } catch (e) {
           if (e.quoteChanged) {
+            this.offerAccepted=false;
             this.reconfirm=true;
             this.quote=null;
             // Re-read the selected address before requesting new, displayable prices.

@@ -31,6 +31,12 @@
     return [item.xiaochimingcheng, ...aliases].filter(Boolean);
   }
 
+  // Only the three dishes identified on the restaurant's own banner have editorial photos.
+  const specials = new Map([['大盘鸡','intro-left'], ['锅包肉','intro-right'], ['风味茄子','feature']]);
+  function specialPhoto(name) {
+    const key = specials.get(name);
+    return key ? new URL('front/assets/site-images/'+key+'.jpg?v=14.3.7', root).href : '';
+  }
   let photoIndex;
   function readPhotoIndex() {
     if (!photoIndex) {
@@ -60,10 +66,11 @@
       const file = files.get(key.normalize('NFC'));
       if (file) return new URL('front/assets/dishes/' + file, root).href;
     }
-    return null;
+    return window.XiuhuaAdminMenuMode ? null : specialPhoto(item.xiaochimingcheng);
   }
 
   async function loadMenu() {
+    readPhotoIndex();
     try {
       const all = [];
       const limit = 100;
@@ -83,5 +90,5 @@
       return [];
     }
   }
-  window.XiuhuaShowcase = {root, api, menu:loadMenu, image, imageKeys, items};
+  window.XiuhuaShowcase = {root, api, menu:loadMenu, image, imageKeys, items, specialPhoto};
 })();

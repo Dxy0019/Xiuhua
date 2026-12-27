@@ -10,9 +10,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Xiuhua</title>
+<link rel="stylesheet" href="../../assets/agreements.css?v=1">
 <link rel="stylesheet" href="../../assets/account.css?v=20261227c">
 <script src="../../assets/customer-session.js?v=24"></script>
-  <script src="../../assets/locale.js?v=24"></script>
+  <%@ include file="/WEB-INF/storefront/privacy-head.jspf" %>
+  <script src="../../assets/locale.js?v=25"></script>
 </head>
 <body>
 <div id="xh-account" v-cloak @click="languages=false" @keydown.esc="languages=false">
@@ -33,6 +35,38 @@
 <section class="content">
 <h1>{{titles[tab]}}</h1>
 <div v-if="notice" class="ac-notice" role="status">{{localMessage(notice)}} <button @click="notice=''" :aria-label="t('关闭','Закрыть')">×</button></div>
+<div v-if="tab==='privacy'" class="xh-privacy">
+  <p>{{t('以下两项授权均为自愿，可随时撤回。关闭后仍可使用账户和下单。','Оба согласия добровольны. Их можно отозвать в любой момент. Заказывать и пользоваться аккаунтом можно без них.')}}</p>
+  <a :href="legalUrl('privacy',lang)" target="_blank" rel="noopener">{{t('个人数据处理政策','Политика обработки персональных данных')}}</a>
+  <section :aria-busy="String(preferenceBusy)">
+    <h2>{{t('优惠与活动','Акции и предложения')}}</h2>
+    <template v-if="preferences">
+      <label>
+        <input id="consent" type="checkbox" :checked="preferences.consent" :disabled="preferenceBusy" @change="updatePreferences('consent',$event.target.checked)">
+        <span>{{t('我同意餐厅为推送优惠处理我的联系方式。','Я согласен на обработку моих контактных данных для рассылки предложений ресторана.')}}</span>
+      </label>
+      <label>
+        <input id="marketing" type="checkbox" :checked="preferences.marketing" :disabled="preferenceBusy" @change="updatePreferences('marketing',$event.target.checked)">
+        <span>{{t('我同意接收餐厅的广告及优惠通知。','Я согласен получать рекламу и сообщения об акциях ресторана.')}}</span>
+      </label>
+      <p>{{t('每次选择自动保存。仅在两项均开启时允许发送推广信息。本地预览不会发送。','Выбор сохраняется сразу. Для рассылки нужны оба согласия. В тестовой версии сообщения не отправляются.')}}</p>
+    </template>
+    <a :href="legalUrl('consent',lang)" target="_blank" rel="noopener">{{t('阅读授权与撤回说明','Условия согласий и их отзыва')}}</a>
+    <div role="status" aria-live="polite">
+      <span v-if="preferenceBusy">{{t('正在同步…','Обновляем…')}}</span>
+      <span v-else-if="preferenceSaved">{{t('设置已保存','Настройки сохранены')}}</span>
+      <template v-else-if="preferenceError">
+        {{t('无法确认设置，请重试或重新登录。','Не удалось проверить настройки. Повторите попытку или войдите снова.')}}
+        <button class="xh-settings" @click="updatePreferences()">{{t('重试','Повторить')}}</button>
+        <a href="../login/login.jsp">{{t('登录','Войти')}}</a>
+      </template>
+    </div>
+  </section>
+  <section>
+    <h2>{{t('此浏览器','Этот браузер')}}</h2>
+    <button type="button" class="xh-settings" data-cookie-settings>{{t('Cookie 设置','Настройки cookie')}}</button>
+  </section>
+</div>
         <!-- PROFILE: no identity-card/passport field is rendered or sent. -->
         <div v-show="tab==='profile'" class="ac-section">
 
@@ -133,13 +167,16 @@
       </section>
     </div>
   </main>
-  <footer class="wrap"><button @click="logout">↗ {{t('退出登录','Выйти')}}</button><span>© Xiuhua Restaurant</span></footer>
+  <footer class="wrap"><button @click="logout">↗ {{t('退出登录','Выйти')}}</button><span>© Xiuhua Restaurant</span>
+    <div class="xh-policy-links" data-xh-policy-links></div>
+  </footer>
 </div>
 <script>window.XIUHUA_ACCOUNT_INITIAL_VIEW = '<%= initialView %>';</script>
 <script src="../../js/vue.js"></script>
-<script src="../../assets/cart-images.js?v=1"></script>
+<script src="../../assets/cart-images.js?v=27"></script>
 <script src="../../assets/phone.js?v=1"></script>
-<script src="../../assets/favorites.js?v=1"></script>
-<script src="../../assets/account.js?v=24"></script>
+<script src="../../assets/favorites.js?v=24"></script>
+<script src="../../assets/agreements.js?v=1"></script>
+<script src="../../assets/account.js?v=26"></script>
 </body>
 </html>

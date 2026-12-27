@@ -20,11 +20,13 @@ public class AccountAccessService {
     private final JdbcTemplate db;
     private final TokenService tokens;
     private final CustomerService customers;
+    private final LegalService legal;
 
-    public AccountAccessService(DataSource source, TokenService tokens, CustomerService customers) {
+    public AccountAccessService(DataSource source, TokenService tokens, CustomerService customers, LegalService legal) {
         this.db = new JdbcTemplate(source);
         this.tokens = tokens;
         this.customers = customers;
+        this.legal = legal;
     }
 
     // Only fixed identifiers are used in SQL. Token realms retain their API names.
@@ -64,12 +66,26 @@ public class AccountAccessService {
         db.update("DELETE FROM token WHERE tablename=? AND userid=?", account.realm, id);
     }
 
+    public void registerCustomer(CustomerEntity user, LegalService.Terms terms) {
+        if (!customers.insert(user)) throw new IllegalStateException("Customer creation failed");
+        legal.acceptTerms(user.getId(), terms);
+    }
+
+    public String authenticateAdministrator(String login, String password) {
+        return authenticate(Account.ADMIN, login, password, null);
+    }
+
+    public String authenticateCustomer(String login, String password, LegalService.Terms terms) {
+        return authenticate(Account.CUSTOMER, login, password, terms);
+    }
+
     /** Serialize legacy upgrades and token issuance with password changes and disablement. */
-    public String authenticate(Account account, String login, String password) {
+    private String authenticate(Account account, String login, String password, LegalService.Terms terms) {
         Credential user = lock(account, null, login);
         if (user == null || (account == Account.CUSTOMER && (user.otp() || disabled(user.id()))) ||
                 !PasswordSecurity.matches(password, user.password())) return null;
         if (!PasswordSecurity.isHashed(user.password())) writePassword(account, user.id(), password);
+        if (account == Account.CUSTOMER) legal.acceptTerms(user.id(), terms);
         return tokens.generateToken(user.id(), user.login(), account.realm, user.role());
     }
 

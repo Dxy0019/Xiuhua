@@ -13,10 +13,10 @@
   <title>运营总览 · 秀华餐厅</title>
   <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/xiuhua-overview.css?v=24">
   <% if (menuEditor) { %>
-  <link rel="stylesheet" href="front/assets/menu.css?v=24">
+  <link rel="stylesheet" href="front/assets/menu.css?v=30">
   <link rel="stylesheet" href="resources/css/xiuhua-admin-menu.css?v=24">
   <% } %>
-<script src="front/assets/locale.js?v=24"></script>
+<script src="front/assets/locale.js?v=25"></script>
 </head>
 <body data-context="${pageContext.request.contextPath}/">
   <a class="skip" href="#mainContent" data-ru="К содержанию">跳至内容</a>
@@ -112,12 +112,12 @@
   <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-workspace.js?v=24"></script>
   <script src="${pageContext.request.contextPath}/resources/js/xiuhua-orders-v13.2.js?v=24"></script>
   <% if (menuEditor) { %>
-  <script src="front/assets/static-copy.js?v=24"></script>
-  <script src="front/assets/cart-images.js?v=24"></script>
-  <script src="front/assets/catalog.js?v=24"></script>
-  <script src="front/assets/menu-admin.js?v=24"></script>
-  <script src="front/assets/dish-card.js?v=24"></script>
-  <script src="front/assets/menu.js?v=24"></script>
+  <script src="front/assets/static-copy.js?v=26"></script>
+  <script src="front/assets/cart-images.js?v=27"></script>
+  <script src="front/assets/catalog.js?v=27"></script>
+  <script src="front/assets/menu-admin.js?v=27"></script>
+  <script src="front/assets/dish-card.js?v=27"></script>
+  <script src="front/assets/menu.js?v=30"></script>
   <% } %>
 </body>
 </html>

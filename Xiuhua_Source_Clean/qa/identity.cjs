@@ -54,7 +54,7 @@ module.exports = async function identity({base,a,b,owner,post,sql,login,password
   assert.equal((await request(uploaded.avatarPath,'')).status,401)
   await post('yonghu/access/'+identityId,owner,{disabled:true})
   assert.equal((await request('yonghu/session',token)).status,401)
-  const blocked=await fetch(base+'yonghu/login',{method:'POST',body:new URLSearchParams({username:'qaIdentity',password})})
+  const blocked=await fetch(base+'yonghu/login',{method:'POST',body:new URLSearchParams({username:'qaIdentity',password,...require('./legal.cjs').terms})})
   assert.notEqual((await blocked.json()).code,0)
   await post('yonghu/access/'+identityId,owner,{disabled:false})
   assert.equal((await request('yonghu/session',token)).status,401)
@@ -91,7 +91,7 @@ module.exports = async function identity({base,a,b,owner,post,sql,login,password
   assert.equal(changed.filter(code=>code===0).length,1)
   assert.equal((await request('yonghu/session',changing)).status,401)
   const updated=await post('yonghu/login','',new URLSearchParams({
-    username:'qaIdentity',password:password+(changed[0]===0?'A':'B')
+    ...require('./legal.cjs').terms,username:'qaIdentity',password:password+(changed[0]===0?'A':'B')
   }))
   const customer=(await (await request('yonghu/session',updated.token)).json()).data
   assert.equal(customer.xingming,'QA edited')

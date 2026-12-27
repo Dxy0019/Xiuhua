@@ -1,0 +1,5 @@
+<%@ page pageEncoding="UTF-8" %>
+<meta name="referrer" content="same-origin">
+<meta http-equiv="Content-Security-Policy" content="img-src 'self' blob: data:; connect-src 'self'; frame-src https://yandex.ru">
+<link rel="stylesheet" href="<%= request.getContextPath() %>/front/assets/cookie-settings.css?v=1">
+<script src="<%= request.getContextPath() %>/front/assets/cookie-settings.js?v=1"></script>

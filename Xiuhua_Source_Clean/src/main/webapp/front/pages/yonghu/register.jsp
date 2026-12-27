@@ -7,11 +7,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3ed">
   <script src="../../assets/customer-session.js?v=24"></script>
-  <script src="../../assets/locale.js?v=24"></script><title>Регистрация</title><script>document.title=XHLocale.t('注册','Регистрация')</script>
+  <%@ include file="/WEB-INF/storefront/privacy-head.jspf" %>
+  <script src="../../assets/locale.js?v=25"></script><title>Регистрация</title><script>document.title=XHLocale.t('注册','Регистрация')</script>
   <link rel="icon" type="image/png" href="../../assets/favicon.png">
-  <link rel="stylesheet" href="../../assets/auth.css?v=7">
+  <link rel="stylesheet" href="../../assets/auth.css?v=26">
   <script src="../../assets/phone.js?v=1" defer></script>
-  <script src="../../assets/auth.js?v=24" defer></script>
+  <link rel="stylesheet" href="../../assets/agreements.css?v=1">
+  <script src="../../assets/agreements.js?v=1" defer></script>
+  <script src="../../assets/auth.js?v=25" defer></script>
 
 <style>
 html[data-localizing] body{visibility:hidden}
@@ -39,17 +42,19 @@ button[data-switch-language]:hover{text-decoration:underline}
           <a class="auth-tab" href="../login/login.jsp">登录 / Вход</a>
           <a class="auth-tab active" href="./register.jsp" aria-current="page">注册 / Регистрация</a>
         </nav>
-        <form id="authForm" class="auth-form" autocomplete="on" novalidate>
+        <form method="post" id="authForm" class="auth-form" autocomplete="on" novalidate>
           <div class="auth-field"><label for="gerenzhanghao">账号 / Логин</label><input class="auth-input" id="gerenzhanghao" name="gerenzhanghao" type="text" placeholder="3–32位字母或数字 / Логин" autocomplete="username" maxlength="32" required></div>
           <div class="auth-field"><label for="xingming">姓名 / Имя</label><input class="auth-input" id="xingming" name="xingming" type="text" placeholder="如何称呼您？ / Ваше имя" autocomplete="name" maxlength="60" required></div>
           <div class="auth-field"><label for="shoujihaoma">手机号码 / Телефон</label><input class="auth-input" id="shoujihaoma" name="shoujihaoma" type="tel" placeholder="+7 999 123 45 67" autocomplete="tel" maxlength="24" required></div>
           <div class="auth-field"><label for="mima">设置密码 / Пароль</label><div class="auth-input-wrap"><input class="auth-input has-toggle" id="mima" name="mima" type="password" placeholder="至少8位" autocomplete="new-password" minlength="8" maxlength="72" required><button class="auth-toggle" type="button" data-toggle-password="mima" aria-pressed="false">显示 / Показать</button></div></div>
           <div class="auth-field"><label for="confirmPassword">确认密码 / Повторите пароль</label><div class="auth-input-wrap"><input class="auth-input has-toggle" id="confirmPassword" name="confirmPassword" type="password" placeholder="再次输入密码" autocomplete="new-password" minlength="8" maxlength="72" required><button class="auth-toggle" type="button" data-toggle-password="confirmPassword" aria-pressed="false">显示 / Показать</button></div></div>
+          <%@ include file="/WEB-INF/account-terms.jspf" %>
           <p id="authMessage" class="auth-message" aria-live="polite"></p>
           <button id="authSubmit" class="auth-submit" type="submit" data-label="创建账号 / Создать аккаунт"><span class="btn-text">创建账号 / Создать аккаунт</span><span class="arrow" aria-hidden="true">↗</span></button>
           <p class="auth-note">我们不会要求您填写身份证号码。手机号目前仅用于联系，不代表短信验证。 / Паспорт не требуется. Подтверждение номера по SMS пока не подключено.</p>
         </form>
       </main>
+      <div class="xh-policy-links" data-xh-policy-links></div>
       <footer class="auth-footer"><span>© XIUHUA RESTAURANT</span><span>用心烹饪 / Готовим с душой</span></footer>
     </section>
     <aside class="auth-art" aria-label="秀华餐厅">
@@ -57,6 +62,6 @@ button[data-switch-language]:hover{text-decoration:underline}
       <div class="art-copy"><span class="eyebrow">欢迎光临 / Добро пожаловать</span><h2>好味道，从此刻开始。 / Тёплые встречи начинаются здесь.</h2><div class="art-mark"></div></div>
     </aside>
   </div>
-<script src="../../assets/static-copy.js?v=24"></script>
+<script src="../../assets/static-copy.js?v=26"></script>
 </body>
 </html>

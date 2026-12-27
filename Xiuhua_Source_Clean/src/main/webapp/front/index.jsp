@@ -17,12 +17,13 @@
 <meta content="Ресторан Сюхуа — меню китайской кухни, контакты и бронирование столиков. Санкт-Петербург, Аптекарская набережная, 12." name="description"/>
 <title>Ресторан Сюхуа · Меню и контакты</title>
 <link href="./assets/favicon.png?v=14.3.7" rel="icon" type="image/png"/>
-<script src="./assets/locale.js?v=24"></script>
+<%@ include file="/WEB-INF/storefront/privacy-head.jspf" %>
+<script src="./assets/locale.js?v=25"></script>
 <script src="./assets/storefront.js?v=24"></script>
-<link rel="stylesheet" href="./assets/cyrillic-font.css?v=22">
-<link rel="stylesheet" href="./assets/storefront.css?v=22">
-<link rel="stylesheet" href="./assets/navigation.css?v=22">
-<link rel="stylesheet" href="./assets/menu.css?v=24">
+<link rel="stylesheet" href="./assets/cyrillic-font.css?v=1">
+<link rel="stylesheet" href="./assets/storefront.css?v=29">
+<link rel="stylesheet" href="./assets/navigation.css?v=26">
+<link rel="stylesheet" href="./assets/menu.css?v=30">
 <link rel="stylesheet" href="./assets/cart-drawer.css?v=22">
 </head>
 <body data-static-copy>
@@ -36,18 +37,18 @@
 <%@ include file="/WEB-INF/storefront/dish.jspf" %>
 <%@ include file="/WEB-INF/storefront/cart.jspf" %>
 
-<script src="./assets/static-copy.js?v=24"></script>
+<script src="./assets/static-copy.js?v=26"></script>
 <script src="./assets/customer-session.js?v=24"></script>
-<script src="./assets/navigation.js?v=24"></script>
-<script src="./assets/gallery.js?v=24"></script>
-<script src="./assets/cart-images.js?v=24"></script>
-<script src="./assets/catalog.js?v=24"></script>
+<script src="./assets/navigation.js?v=26"></script>
+<script src="./assets/gallery.js?v=29"></script>
+<script src="./assets/cart-images.js?v=27"></script>
+<script src="./assets/catalog.js?v=27"></script>
 <script src="./assets/cart-state.js?v=24"></script>
 <script src="./assets/cart-controls.js?v=24"></script>
 <script src="./assets/favorites.js?v=24"></script>
-<script src="./assets/dish-card.js?v=24"></script>
-<script src="./assets/menu.js?v=24"></script>
+<script src="./assets/dish-card.js?v=27"></script>
+<script src="./assets/menu.js?v=30"></script>
 <script src="./js/vue.js"></script>
-<script src="./assets/cart-drawer.js?v=24"></script>
+<script src="./assets/cart-drawer.js?v=26"></script>
 </body>
 </html>

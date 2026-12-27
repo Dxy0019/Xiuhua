@@ -32,7 +32,33 @@ module.exports = async function testMedia({base,owner,post,sql,docker,compose,pr
     assert.equal(image.status,200)
     assert.equal(createHash('sha256').update(Buffer.from(await image.arrayBuffer())).digest('hex'),digest)
   }
-  await send('upload','intro-left.jpg')
+  // The storefront remains anonymous. Only the test server's admin request carries a token.
+  await require('./chrome.cjs')(async ({js,send:browser,until,click})=>{
+    const card = '.dish-card[data-id="'+id+'"] .dish-photo'
+    const slot = 'document.querySelector('+JSON.stringify(card)+')'
+    const target = JSON.stringify(base+'site-media/dish/'+id)
+    const rendered = slot+'?.querySelector("img.loaded")'
+    const ready = rendered+'?.naturalWidth>0 && '+rendered+'.src==='+target
+    await browser('Page.navigate',{url:base+'front/index.jsp'})
+    await until('unassigned dish photo placeholder',slot+'?.querySelector(".dish-placeholder") && !'+slot+'.querySelector("img")')
+    await until('fonts ready','document.fonts.status==="loaded"')
+    const bounds = '['+slot+'.offsetWidth,'+slot+'.offsetHeight]'
+    const before = await js(bounds)
+    assert(before[0]>100 && before[1]>60)
+    await send('upload','intro-left.jpg')
+    // Send the same notification as the editor after a successful upload.
+    await js('XiuhuaImages.notifyDish(XiuhuaShowcase.root,'+id+');true')
+    await until('photo refresh in the open storefront',ready)
+    assert.deepEqual(await js(bounds),before)
+    await click(card)
+    await until('photo in details','document.querySelector("#dishDialog[open] img")?.naturalWidth>0')
+    await browser('Page.navigate',{url:base+'front/index.jsp?qa=uploaded'})
+    await until('uploaded image on a new visit',"location.search==='?qa=uploaded' && "+ready)
+    await js(slot+'.querySelector("img.loaded").src="data:image/png;base64,AAAA";true')
+    await until('image error keeps placeholder','!'+slot+'.querySelector("img") && getComputedStyle('+slot+'.querySelector(".dish-placeholder")).visibility==="visible"')
+    assert.deepEqual(await js(bounds),before)
+    console.log('PASS guest card placeholder, admin upload, live image, details, reload and broken image without layout shift')
+  })
   await verify()
   await post('menu/update',owner,{id,meishitupian:'stale.jpg',price:Number(sql('SELECT price FROM dishes WHERE id='+id))})
   assert.equal(sql('SELECT meishitupian FROM dishes WHERE id='+id),'/xiuhua/site-media/dish/'+id)

@@ -68,6 +68,12 @@ db qa_candidate < "$migration" >/dev/null
 test "$(db qa_candidate -e 'SELECT COUNT(*) FROM xiuhua_schema_history WHERE version_no=23')" = 1
 test "$(db qa_candidate -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='xiuhua_dish_media'")" = 1
 echo "PASS V23 media table and repeat"
+migration=/docker-entrypoint-initdb.d/13-V24_legal_events.sql
+db qa_candidate < "$migration" >/dev/null
+db qa_candidate < "$migration" >/dev/null
+test "$(db qa_candidate -e 'SELECT COUNT(*) FROM xiuhua_schema_history WHERE version_no=24')" = 1
+test "$(db qa_candidate -e 'SELECT COUNT(*) FROM xiuhua_legal_events')" = 0
+echo "PASS V24 upgrade twice, no inferred agreements"
 # Rollback is a switch to an untouched original or restored pre-cutover backup.
 db -e 'CREATE DATABASE qa_rollback DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci'
 db qa_rollback < v20.sql

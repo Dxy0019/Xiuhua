@@ -12,7 +12,7 @@ module.exports=async function commerce({base,a,b,owner,post,sql,goodid}){
   assert.equal((await quote({...delivery,items:[{...line,buynumber:3}]})).total,1440)
   assert.equal((await quote({...delivery,mode:'pickup'})).deliveryFee,0)
   await post('checkout/quote',b,delivery,400)
-  const submit=async()=> (await post('checkout/submit',a,{...delivery,quoteId:(await quote(delivery)).quoteId,
+  const submit=async()=> (await post('checkout/submit',a,{...delivery,...require('./legal.cjs').offer,quoteId:(await quote(delivery)).quoteId,
     requestId:randomBytes(16).toString('hex')})).data
   const {orderId}=await submit(),prefix=orderId.slice(0,34)
   assert.match(prefix,/^XH[0-9A-F]{32}$/)

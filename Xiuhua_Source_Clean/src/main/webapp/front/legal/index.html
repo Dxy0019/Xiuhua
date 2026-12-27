@@ -1,58 +1,229 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f5f0">
-<meta name="description" content="Правовая информация ресторана Сюхуа.">
-<meta name="application-version" content="14.3.7-showcase-preview">
-<meta name="asset-version" content="14.3.7">
-<meta name="robots" content="noindex,nofollow">
-<script src="../assets/locale.js?v=1"></script><title>Правовая информация</title><script>document.title=XHLocale.t('法律信息','Правовая информация')</script>
-<link rel="icon" type="image/png" href="../assets/favicon.png?v=14.3.7">
-<link rel="stylesheet" href="./legal.css?v=14.3.7">
-
-<style>
-html[data-localizing] body{visibility:hidden}
-button[data-switch-language]{font:500 14px/1.3 "Xiuhua Cyrillic",Arial,sans-serif;cursor:pointer;background:transparent;color:#953537;border:0;padding:7px;white-space:nowrap;letter-spacing:0}
-button[data-switch-language]:hover{text-decoration:underline}
-@media(max-width:600px){button[data-switch-language]{font-size:12px;padding:4px}}
-</style>
-<script>document.documentElement.setAttribute('data-localizing','');window.addEventListener('DOMContentLoaded',()=>document.documentElement.removeAttribute('data-localizing'))</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="application-version" content="2026-12-27.1">
+  <title>Правовая информация · Сюхуа</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../assets/cyrillic-font.css?v=1">
+  <link rel="stylesheet" href="legal.css?v=2026-12-27.1">
+  <link rel="stylesheet" href="../assets/cookie-settings.css?v=1">
+  <script src="../assets/cookie-settings.js?v=1"></script>
+  <script src="../assets/locale.js?v=25"></script>
+  <script src="legal.js?v=2026-12-27.1"></script>
 </head>
-<body data-static-copy>
-<a class="skip-link" href="#main">Перейти к содержанию / 跳转到正文</a>
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="../index.jsp" aria-label="Главная — Ресторан Сюхуа / 秀华餐厅首页">
-      <img src="../assets/site-images/logo.png?v=14.3.7" width="53" height="53" alt="Ресторан Сюхуа — логотип">
-      <span class="brand-words"><strong>Ресторан Сюхуа</strong></span>
-    </a>
-    <button type="button" data-switch-language></button><a class="return-link" href="../index.jsp"><span class="arrow" aria-hidden="true">←</span><span>На главную </span></a>
-  </div>
+<body>
+<a class="skip" href="#main"><span class="ru" lang="ru">К документу</span><span class="zh" lang="zh-CN">跳转到正文</span></a>
+<header class="wrap mast">
+  <a class="brand" href="../index.jsp"><img src="../assets/site-images/logo.png" width="44" height="44" alt=""><span class="ru" lang="ru">Ресторан Сюхуа</span><span class="zh" lang="zh-CN">秀华餐厅</span></a>
+  <nav class="languages" aria-label="Язык / 语言"><a lang="ru" hreflang="ru" href="?lang=ru">Русский</a><a lang="zh-CN" hreflang="zh-CN" href="?lang=zh">中文</a></nav>
 </header>
-<main id="main" class="legal-main">
-  <nav class="breadcrumb" aria-label="Путь к странице / 页面路径">
-    <a href="../index.jsp">Главная </a><span aria-hidden="true">/</span><span aria-current="page">Правовая информация </span>
-  </nav>
-  <h1>Правовая информация </h1>
-  <div class="legal-card">
-    <ul class="legal-list">
-      <li><a class="legal-document" href="./company.html"><span class="document-title">Реквизиты организации </span><span class="document-arrow" aria-hidden="true">→</span></a></li>
-    </ul>
+<main class="wrap" id="main">
+  <h1><span class="ru" lang="ru">Правовая информация</span><span class="zh" lang="zh-CN">法律信息</span></h1>
+  <div class="notice">
+    <strong><span class="ru" lang="ru">Локальный просмотр · Проект</span><span class="zh" lang="zh-CN">本地预览 · 草案</span></strong>
+    <span><span class="ru" lang="ru">Документы не утверждены. Условия продаж пока не действуют.</span><span class="zh" lang="zh-CN">文件尚未定稿，商业交易条款尚未生效。</span></span>
+    <span class="version"><span class="ru" lang="ru">Редакция</span><span class="zh" lang="zh-CN">版本</span> 2026-12-27.1</span>
+  </div>
+  <div class="reading">
+    <nav class="contents" aria-label="Документы / 文件目录">
+      <a href="#company"><span class="ru" lang="ru">Реквизиты продавца</span><span class="zh" lang="zh-CN">经营主体信息</span></a>
+      <a href="#terms"><span class="ru" lang="ru">Условия использования аккаунта</span><span class="zh" lang="zh-CN">账户使用条款</span></a>
+      <a href="#offer"><span class="ru" lang="ru">Публичная оферта</span><span class="zh" lang="zh-CN">公开要约</span></a>
+      <a href="#privacy"><span class="ru" lang="ru">Политика обработки персональных данных</span><span class="zh" lang="zh-CN">个人信息处理政策</span></a>
+      <a href="#consent"><span class="ru" lang="ru">Добровольные согласия</span><span class="zh" lang="zh-CN">自愿营销授权</span></a>
+      <a href="#cookies"><span class="ru" lang="ru">Cookie и настройки сайта</span><span class="zh" lang="zh-CN">Cookie 与网站设置</span></a>
+      <a href="#delivery"><span class="ru" lang="ru">Доставка и самовывоз</span><span class="zh" lang="zh-CN">配送与自提</span></a>
+      <a href="#payment"><span class="ru" lang="ru">Оплата и кассовый чек</span><span class="zh" lang="zh-CN">付款与收银小票</span></a>
+      <a href="#refund"><span class="ru" lang="ru">Отмена и возврат</span><span class="zh" lang="zh-CN">取消与退款</span></a>
+      <a href="#loyalty"><span class="ru" lang="ru">Программа лояльности</span><span class="zh" lang="zh-CN">会员积分</span></a>
+    </nav>
+    <label class="picker"><span class="ru" lang="ru">Документ</span><span class="zh" lang="zh-CN">文件</span><select id="documents"></select></label>
+    <div class="papers">
+<article id="company" aria-labelledby="company-heading">
+  <h2 tabindex="-1" id="company-heading"><span class="ru" lang="ru">Реквизиты продавца</span><span class="zh" lang="zh-CN">经营主体信息</span></h2>
+  <h3><span class="ru" lang="ru">Кто принимает заказ</span><span class="zh" lang="zh-CN">谁受理订单</span></h3>
+  <p><span class="ru" lang="ru">Название «Ресторан Сюхуа» обозначает заведение. До открытия продаж необходимо подтвердить, кто заключает договор с гостем, принимает оплату, выдаёт чек и отвечает за обработку персональных данных.</span><span class="zh" lang="zh-CN">“秀华餐厅”是门店名称。正式营业前需要确认与顾客签约、收款、开票和处理个人信息的主体。</span></p>
+  <h3><span class="ru" lang="ru">До запуска нужно уточнить</span><span class="zh" lang="zh-CN">启用前待确认</span></h3>
+  <dl class="pending">
+  <dt><span class="ru" lang="ru">Продавец и исполнитель</span><span class="zh" lang="zh-CN">销售方与服务提供方</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">ИНН, ОГРН или ОГРНИП</span><span class="zh" lang="zh-CN">纳税人识别号及企业或个体工商户登记号</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Адрес регистрации и адрес обслуживания</span><span class="zh" lang="zh-CN">注册地址与经营地址</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Телефон, почта и часы приёма обращений</span><span class="zh" lang="zh-CN">受理咨询的电话、邮箱和时间</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Оператор персональных данных и адрес для запросов</span><span class="zh" lang="zh-CN">个人信息处理者与权利请求受理地址</span></dt><dd><span class="blank">—</span></dd>
+  </dl>
+  <div class="related"><a href="../index.jsp#contacts"><span class="ru" lang="ru">Контакты ресторана</span><span class="zh" lang="zh-CN">餐厅联系方式</span></a><a href="#offer"><span class="ru" lang="ru">Публичная оферта</span><span class="zh" lang="zh-CN">公开要约</span></a></div>
+</article>
+<article id="terms" aria-labelledby="terms-heading">
+  <h2 tabindex="-1" id="terms-heading"><span class="ru" lang="ru">Условия использования аккаунта</span><span class="zh" lang="zh-CN">账户使用条款</span></h2>
+  <h3><span class="ru" lang="ru">Вход и регистрация</span><span class="zh" lang="zh-CN">登录与注册</span></h3>
+  <p><span class="ru" lang="ru">Эти условия относятся к личному кабинету. При входе или регистрации пользователь подтверждает ознакомление с выбранной редакцией и принимает условия использования аккаунта. Для оформления заказа действует отдельная оферта.</span><span class="zh" lang="zh-CN">本条款适用于个人中心。用户在登录或注册时确认已阅读并接受对应版本的账户使用条款。提交订单时另行确认公开要约。</span></p>
+  <p><span class="ru" lang="ru">Указывайте свой номер телефона и достоверные данные. Для проверки используйте только доступный на странице способ входа. В локальной версии проверка по коду может быть тестовой. Не вводите реальные данные для проверки.</span><span class="zh" lang="zh-CN">请使用自己的手机号码和准确的资料，通过页面提供的方式验证身份。本地版的验证码可能仅用于模拟验证。测试请使用模拟资料。</span></p>
+  <h3><span class="ru" lang="ru">Что хранится в кабинете</span><span class="zh" lang="zh-CN">个人中心的内容</span></h3>
+  <p><span class="ru" lang="ru">В кабинете можно изменить профиль, управлять адресами и избранным, проверять историю и состояние заказов. При входе избранное, сохранённое на этом устройстве без авторизации, может быть добавлено к избранному аккаунта. Проверьте адрес и получателя перед каждым заказом.</span><span class="zh" lang="zh-CN">可在个人中心修改资料、管理地址和收藏、查询订单与状态。登录时，本机访客收藏可能合并至当前账户。每次下单前请核对收货人和地址。</span></p>
+  <h3><span class="ru" lang="ru">Безопасность и выход</span><span class="zh" lang="zh-CN">账户安全与退出</span></h3>
+  <p><span class="ru" lang="ru">Не передавайте другим пароль или одноразовый код. На общем устройстве завершайте сеанс после работы. При подозрении на чужой доступ прекратите использование аккаунта и обратитесь к оператору. Выход из аккаунта не отменяет заказ и не удаляет его историю.</span><span class="zh" lang="zh-CN">请勿向他人透露密码或一次性验证码。在共用设备上使用后请退出账户。如怀疑账户被盗用，请暂停使用并联系运营方。退出登录不会取消订单或清除订单记录。</span></p>
+  <h3><span class="ru" lang="ru">Выбор рассылок</span><span class="zh" lang="zh-CN">营销偏好</span></h3>
+  <p><span class="ru" lang="ru">Вход, регистрация и заказ не требуют согласия на рекламу. Настройки рассылок можно изменить отдельно.</span><span class="zh" lang="zh-CN">登录、注册和下单均不要求同意广告推送。可单独管理营销偏好。</span></p>
+  <h3><span class="ru" lang="ru">До запуска нужно уточнить</span><span class="zh" lang="zh-CN">启用前待确认</span></h3>
+  <dl class="pending">
+  <dt><span class="ru" lang="ru">Поддержка, восстановление доступа и закрытие аккаунта</span><span class="zh" lang="zh-CN">客服、找回账户与注销申请渠道</span></dt><dd><span class="blank">—</span></dd>
+  </dl>
+  <div class="related"><a href="#privacy"><span class="ru" lang="ru">Обработка персональных данных</span><span class="zh" lang="zh-CN">个人信息处理政策</span></a><a href="#consent"><span class="ru" lang="ru">Добровольные согласия</span><span class="zh" lang="zh-CN">自愿授权说明</span></a></div>
+</article>
+<article id="offer" aria-labelledby="offer-heading">
+  <h2 tabindex="-1" id="offer-heading"><span class="ru" lang="ru">Публичная оферта</span><span class="zh" lang="zh-CN">公开要约</span></h2>
+  <h3><span class="ru" lang="ru">Предмет договора</span><span class="zh" lang="zh-CN">合同内容</span></h3>
+  <p><span class="ru" lang="ru">Проект описывает приготовление заказанных блюд и их передачу гостю в ресторане или по адресу доставки. Данные исполнителя и условия заключения договора ещё согласуются. Тестовый заказ не отправляется на кухню для исполнения.</span><span class="zh" lang="zh-CN">本草案适用于按订单制作菜品，并由顾客到店自提或配送到指定地址的服务。服务提供方和合同成立条件尚待确认。测试订单不会作为真实订单交给厨房制作。</span></p>
+  <h3><span class="ru" lang="ru">Выбор блюд и стоимость</span><span class="zh" lang="zh-CN">选菜与价格</span></h3>
+  <p><span class="ru" lang="ru">Перед отправкой заказа проверьте состав блюд, размер порций, количество, цены в рублях, способ получения и контакты. Уточните у ресторана сведения об ингредиентах, если они важны для вашего решения. Если цена или доступность изменились, проверьте расчёт повторно.</span><span class="zh" lang="zh-CN">提交前请核对菜品配料、份量、数量、卢布价格、取餐方式和联系方式。如选菜取决于特定原料，请事先向餐厅核实。价格或供应情况有变时，请重新核对报价。</span></p>
+  <p><span class="ru" lang="ru">Итог включает стоимость выбранных блюд и согласованной доставки с учётом применимых скидок. Дополнительные платные услуги требуют отдельного выбора. Если тариф ещё не определён, стоимость блюд не является окончательной суммой к оплате.</span><span class="zh" lang="zh-CN">订单合计包括菜品费和已确认的配送费，并计入适用的优惠。付费附加服务需单独选择。若运费待定，菜品小计不能作为最终应付金额。</span></p>
+  <h3><span class="ru" lang="ru">Подтверждение и исполнение</span><span class="zh" lang="zh-CN">订单确认与履行</span></h3>
+  <p><span class="ru" lang="ru">На странице оформления гость отдельно принимает редакцию оферты и отправляет заказ. Номер заявки помогает найти её в кабинете. Принятие рестораном, оплата и выдача отражают разные этапы. Для предварительного заказа нужно сохранить подтверждение согласованных условий.</span><span class="zh" lang="zh-CN">顾客在结算页单独接受对应版本的要约并提交订单。可通过订单号在个人中心查询。餐厅接单、支付和交付是不同的步骤。预订应留存双方确认的订单条件。</span></p>
+  <p><span class="ru" lang="ru">При задержке, ошибке в заказе или замечаниях к качеству сохраните номер заказа и свяжитесь с исполнителем. Условия отмены и рассмотрения претензий приведены отдельно. Права сторон определяются договором и применимым законодательством.</span><span class="zh" lang="zh-CN">如遇延迟、错餐或质量问题，请保留订单号并联系服务提供方。取消与投诉处理办法另列。双方权利义务依合同及适用法律确定。</span></p>
+  <h3><span class="ru" lang="ru">До запуска нужно уточнить</span><span class="zh" lang="zh-CN">启用前待确认</span></h3>
+  <dl class="pending">
+  <dt><span class="ru" lang="ru">Исполнитель и момент заключения договора</span><span class="zh" lang="zh-CN">服务提供方与合同成立时间点</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Способ подтверждения заказа, сроки исполнения и порядок оплаты</span><span class="zh" lang="zh-CN">订单确认方式、履约时限与付款规则</span></dt><dd><span class="blank">—</span></dd>
+  </dl>
+  <div class="related"><a href="#company"><span class="ru" lang="ru">Продавец</span><span class="zh" lang="zh-CN">经营主体</span></a><a href="#delivery"><span class="ru" lang="ru">Получение заказа</span><span class="zh" lang="zh-CN">取餐与配送</span></a><a href="#payment"><span class="ru" lang="ru">Оплата</span><span class="zh" lang="zh-CN">付款</span></a><a href="#refund"><span class="ru" lang="ru">Отмена и возврат</span><span class="zh" lang="zh-CN">取消与退款</span></a></div>
+</article>
+<article id="privacy" aria-labelledby="privacy-heading">
+  <h2 tabindex="-1" id="privacy-heading"><span class="ru" lang="ru">Политика обработки персональных данных</span><span class="zh" lang="zh-CN">个人信息处理政策</span></h2>
+  <h3><span class="ru" lang="ru">Оператор и цели обработки</span><span class="zh" lang="zh-CN">处理者及处理目的</span></h3>
+  <p><span class="ru" lang="ru">Сведения об операторе и способах связи приведены в разделе реквизитов. Перед запуском необходимо подтвердить оператора, основания для каждой цели и сроки хранения. В локальной версии используйте только тестовые данные.</span><span class="zh" lang="zh-CN">处理者及联系方式详见经营主体信息。正式启用前仍需确认责任主体、每项用途的处理依据和保存期限。本地测试请仅使用模拟数据。</span></p>
+  <p><span class="ru" lang="ru">Для входа и защиты аккаунта используются идентификатор, телефон, данные проверки и сведения о сеансе. Профиль может содержать имя, фото, пол и возраст, если они указаны. В кабинете доступны избранное и адресная книга.</span><span class="zh" lang="zh-CN">登录和账户安全涉及账户标识、手机号、验证信息和会话记录。个人资料可包括用户填写的姓名、照片、性别和年龄。个人中心还可管理收藏和地址簿。</span></p>
+  <p><span class="ru" lang="ru">Для оформления и выполнения заказа нужны данные получателя, телефон, состав корзины, суммы, способ получения и история статусов. Для доставки добавляются адрес и инструкции курьеру. Для работы с оплатой и возвратом могут понадобиться идентификатор операции и сведения о чеке.</span><span class="zh" lang="zh-CN">下单和履约涉及收货人信息、电话、购物车明细、金额、取餐方式和订单状态记录。配送另需地址及给配送员的说明。处理支付和退款时可能需要交易编号和收银凭证信息。</span></p>
+  <h3><span class="ru" lang="ru">Основания и операции</span><span class="zh" lang="zh-CN">处理依据与方式</span></h3>
+  <p><span class="ru" lang="ru">Данные, необходимые для заключения и исполнения договора, обрабатываются в этих целях. Отдельные записи могут требоваться для исполнения обязанностей по закону. Для необязательного маркетинга предусмотрено отдельное согласие. Выбор пользователя, версия текста и время могут фиксироваться для подтверждения его решения.</span><span class="zh" lang="zh-CN">订立和履行合同所需的数据用于相应目的。符合法定义务可能需要保留特定记录。可选营销另行征得同意。系统可记录用户选择、文本版本和时间，以证明当时的决定。</span></p>
+  <p><span class="ru" lang="ru">Обработка может включать сбор, запись, хранение, уточнение, использование, передачу необходимого объёма данных исполнителям, ограничение доступа и удаление. Для технической диагностики могут использоваться IP-адрес, время и сведения о запросах. Не указывайте пароли и банковские данные в комментариях.</span><span class="zh" lang="zh-CN">处理方式可能包括收集、记录、保存、更正、使用、向服务方提供必要数据、限制访问和删除。故障诊断可能使用 IP 地址、时间及请求信息。请勿在备注中填写密码或银行卡资料。</span></p>
+  <h3><span class="ru" lang="ru">Кому могут понадобиться данные</span><span class="zh" lang="zh-CN">数据可能提供给谁</span></h3>
+  <p><span class="ru" lang="ru">Для исполнения заказа могут привлекаться курьер, служба связи, платёжный и кассовый сервисы. Состав получателей ещё уточняется. Открывая карту по запросу, вы обращаетесь к Яндексу. При поиске улицы сервису передаются поисковый запрос и технические данные соединения. Адрес можно ввести вручную.</span><span class="zh" lang="zh-CN">履约可能涉及配送员、通信、支付和收银服务方。接收方名单待核实。主动打开地图时会连接 Yandex。查询街道时，搜索内容和连接所需的技术信息会发送给地图服务。也可手动填写地址。</span></p>
+  <h3><span class="ru" lang="ru">Как управлять данными</span><span class="zh" lang="zh-CN">如何管理个人信息</span></h3>
+  <p><span class="ru" lang="ru">Проверьте профиль и сохранённые адреса в кабинете. У оператора можно запросить сведения об обработке, уточнение, блокирование или удаление данных при наличии оснований. Согласие можно отозвать. Записи, которые нужно хранить на ином законном основании, рассматриваются отдельно. При споре можно обратиться в Роскомнадзор или в суд.</span><span class="zh" lang="zh-CN">可在个人中心核对资料和已保存地址。可向处理者查询处理情况，并在符合条件时要求更正、限制处理或删除，也可撤回同意。依据其他合法事由仍需保留的记录另行处理。如有争议，可向俄罗斯联邦通信监管局或法院申诉。</span></p>
+  <h3><span class="ru" lang="ru">До запуска нужно уточнить</span><span class="zh" lang="zh-CN">启用前待确认</span></h3>
+  <dl class="pending">
+  <dt><span class="ru" lang="ru">Оператор и канал для обращений</span><span class="zh" lang="zh-CN">处理者及个人信息请求渠道</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Места хранения, получатели и условия трансграничной передачи</span><span class="zh" lang="zh-CN">存储地点、接收方及跨境传输安排</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Сроки по целям, порядок удаления, меры защиты</span><span class="zh" lang="zh-CN">各用途保存期限、删除流程与保护措施</span></dt><dd><span class="blank">—</span></dd>
+  </dl>
+  <div class="related"><a href="#company"><span class="ru" lang="ru">Реквизиты</span><span class="zh" lang="zh-CN">经营主体</span></a><a href="#cookies"><span class="ru" lang="ru">Cookie и карта</span><span class="zh" lang="zh-CN">Cookie 与地图</span></a><a href="#consent"><span class="ru" lang="ru">Управление согласиями</span><span class="zh" lang="zh-CN">授权管理</span></a></div>
+</article>
+<article id="consent" aria-labelledby="consent-heading">
+  <h2 tabindex="-1" id="consent-heading"><span class="ru" lang="ru">Добровольные согласия</span><span class="zh" lang="zh-CN">自愿营销授权</span></h2>
+  <h3><span class="ru" lang="ru">Два независимых решения</span><span class="zh" lang="zh-CN">两项独立选择</span></h3>
+  <p><span class="ru" lang="ru">Оба согласия добровольны. Можно отказаться от любого из них и пользоваться аккаунтом, оформлять заказы и получать сообщения о заказе. Чтение этой страницы не означает согласия. В локальной версии рекламные сообщения не отправляются.</span><span class="zh" lang="zh-CN">两项授权均为自愿选择。拒绝任一项均不影响使用账户、下单或接收订单通知。阅读本页不会产生授权。本地版不发送真实广告。</span></p>
+  <h3><span class="ru" lang="ru">1. Обработка данных для маркетинга</span><span class="zh" lang="zh-CN">1. 为营销处理个人信息</span></h3>
+  <p><span class="ru" lang="ru">Я разрешаю указанному оператору использовать идентификатор моего аккаунта, номер телефона и настройки подписки для подготовки предложений ресторана и управления моим выбором. Для этой цели разрешаю сбор, запись, хранение, уточнение, использование и удаление этих данных. Отправку рекламы я выбираю отдельно.</span><span class="zh" lang="zh-CN">我同意指定的处理者为准备餐厅优惠信息及管理我的选择，使用我的账户标识、手机号码和订阅设置。为此可收集、记录、保存、更正、使用和删除上述信息。是否接收广告由我另行决定。</span></p>
+  <h3><span class="ru" lang="ru">2. Получение рекламы</span><span class="zh" lang="zh-CN">2. 接收营销消息</span></h3>
+  <p><span class="ru" lang="ru">Я согласен получать сообщения о скидках, новинках и акциях ресторана по выбранному каналу. Согласие не распространяется на предложения других компаний. Уведомления о входе и статусе заказа не относятся к этой подписке.</span><span class="zh" lang="zh-CN">我同意通过选定的渠道接收餐厅的折扣、新品及活动消息。本授权不涵盖其他企业的广告。登录和订单状态通知不属于此项订阅。</span></p>
+  <h3><span class="ru" lang="ru">Изменение и отзыв</span><span class="zh" lang="zh-CN">更改与撤回</span></h3>
+  <p><span class="ru" lang="ru">В личном кабинете откройте раздел «Конфиденциальность». Изменения сохраняются автоматически. Разрешения можно отозвать по отдельности. Для рекламы, требующей обеих отметок, недостаточно одного разрешения. Отзыв не отменяет заказ.</span><span class="zh" lang="zh-CN">在个人中心打开“隐私设置”，修改选项后会自动保存。可逐项撤回。对于需要两项许可的营销活动，只有一项许可时不能发送。撤回不会取消订单。</span></p>
+  <h3><span class="ru" lang="ru">До запуска нужно уточнить</span><span class="zh" lang="zh-CN">启用前待确认</span></h3>
+  <dl class="pending">
+  <dt><span class="ru" lang="ru">Оператор, отправитель и адрес для отзыва</span><span class="zh" lang="zh-CN">处理者、发送方与其他撤回渠道</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Каналы, срок действия, получатели данных и срок удаления</span><span class="zh" lang="zh-CN">渠道、授权有效期、接收方及删除期限</span></dt><dd><span class="blank">—</span></dd>
+  </dl>
+  <div class="related"><a href="../pages/account/hub.jsp?view=privacy"><span class="ru" lang="ru">Изменить или отозвать согласия</span><span class="zh" lang="zh-CN">修改或撤回授权</span></a><a href="#privacy"><span class="ru" lang="ru">Политика обработки данных</span><span class="zh" lang="zh-CN">个人信息处理政策</span></a></div>
+</article>
+<article id="cookies" aria-labelledby="cookies-heading">
+  <h2 tabindex="-1" id="cookies-heading"><span class="ru" lang="ru">Cookie и настройки сайта</span><span class="zh" lang="zh-CN">Cookie 与网站设置</span></h2>
+  <h3><span class="ru" lang="ru">Что хранится в браузере</span><span class="zh" lang="zh-CN">浏览器中保存的内容</span></h3>
+  <p><span class="ru" lang="ru">Сайт использует cookie и хранилища браузера. Вы можете разрешить только необходимые функции либо отдельно включить сохранение предпочтений и статистику. Выбор сохраняется на этом устройстве.</span><span class="zh" lang="zh-CN">网站使用 Cookie 和浏览器存储。可仅保留必要功能，或另行允许保存偏好和统计。选择保存在本机。</span></p>
+  <h3><span class="ru" lang="ru">Необходимые функции</span><span class="zh" lang="zh-CN">必要功能</span></h3>
+  <p><span class="ru" lang="ru">Сеанс входа, синхронизация корзины, защита от повторной отправки заказа, избранное гостя и ваш выбор настроек используют данные в браузере. Временные записи вкладки очищаются по завершении её сеанса. Локальные данные могут сохраняться после закрытия браузера.</span><span class="zh" lang="zh-CN">登录会话、购物车同步、防止重复下单、访客收藏和网站设置会使用浏览器存储。标签页临时记录随会话结束清除。本机持久记录可能在关闭浏览器后继续保留。</span></p>
+  <h3><span class="ru" lang="ru">Предпочтения и статистика</span><span class="zh" lang="zh-CN">偏好与统计</span></h3>
+  <p><span class="ru" lang="ru">Без сохранения предпочтений язык запоминается на время работы вкладки. Если разрешить сохранение, язык будет доступен при следующем посещении. Статистика отключена по умолчанию. Сервис аналитики пока не подключён.</span><span class="zh" lang="zh-CN">未允许保存偏好时，语言选择仅在当前标签页会话内记忆。允许后可在下次访问时沿用。统计默认关闭，尚未接入统计服务商。</span></p>
+  <h3><span class="ru" lang="ru">Карта и внешние сервисы</span><span class="zh" lang="zh-CN">地图与外部服务</span></h3>
+  <p><span class="ru" lang="ru">Карта Яндекса загружается по отдельному запросу. Сервис может получить IP-адрес, сведения о браузере и введённую улицу при поиске. Для оформления адреса можно обойтись без карты.</span><span class="zh" lang="zh-CN">仅当主动请求时才加载 Yandex 地图。服务商可能获得 IP 地址、浏览器信息和查询时输入的街道。也可以不用地图，手动填写地址。</span></p>
+  <h3><span class="ru" lang="ru">Как изменить выбор</span><span class="zh" lang="zh-CN">如何更改选择</span></h3>
+  <p><span class="ru" lang="ru">Откройте настройки ниже. Чтобы удалить все записи сайта на этом устройстве, очистите данные сайта в браузере. После этого может потребоваться повторный вход, а несинхронизированное избранное может исчезнуть. Это не удаляет аккаунт.</span><span class="zh" lang="zh-CN">可在下方更改设置。如需移除本机记录，可在浏览器中清除网站数据。清除后可能需要重新登录，尚未同步的收藏可能丢失。此操作不会注销账户。</span></p>
+  <button type="button" class="cookie-link" data-cookie-settings><span class="ru" lang="ru">Настройки cookie</span><span class="zh" lang="zh-CN">Cookie 设置</span></button>
+  <h3><span class="ru" lang="ru">До запуска нужно уточнить</span><span class="zh" lang="zh-CN">启用前待确认</span></h3>
+  <dl class="pending">
+  <dt><span class="ru" lang="ru">Сроки хранения по категориям и условия подключения аналитики</span><span class="zh" lang="zh-CN">各类别保存期限与统计服务启用条件</span></dt><dd><span class="blank">—</span></dd>
+  </dl>
+</article>
+<article id="delivery" aria-labelledby="delivery-heading">
+  <h2 tabindex="-1" id="delivery-heading"><span class="ru" lang="ru">Доставка и самовывоз</span><span class="zh" lang="zh-CN">配送与自提</span></h2>
+  <h3><span class="ru" lang="ru">Доставка по адресу</span><span class="zh" lang="zh-CN">送货上门</span></h3>
+  <p><span class="ru" lang="ru">Укажите имя и телефон получателя, выберите сохранённый адрес или добавьте новый. Проверьте улицу, дом, квартиру, подъезд, этаж и инструкции для связи. Если домофон использовать нельзя, укажите, как связаться с получателем.</span><span class="zh" lang="zh-CN">请填写收货人姓名和电话，选择已保存的地址或新增地址。请核对街道、门牌号、房间、单元、楼层和联系说明。如不能使用门禁对讲机，请注明其他联系方式。</span></p>
+  <p><span class="ru" lang="ru">Отметка на карте помогает проверить улицу. Она не подтверждает доступность доставки. Пока стоимость доставки не рассчитана, не считайте её нулевой. Перед оплатой необходимо уточнить итоговую сумму и время получения.</span><span class="zh" lang="zh-CN">地图标记用于核对街道，并不代表该地址已在配送范围内。运费待定时请勿按免运费理解。付款前需确认总额与收餐时间。</span></p>
+  <h3><span class="ru" lang="ru">Самовывоз</span><span class="zh" lang="zh-CN">到店自提</span></h3>
+  <p><span class="ru" lang="ru">Выберите самовывоз, проверьте ресторан и оставьте имя и телефон. Перед поездкой уточните готовность заказа. Для выдачи подготовьте номер заказа. В тестовом расчёте для самовывоза доставка не начисляется.</span><span class="zh" lang="zh-CN">选择自提后，请核对门店，填写姓名和手机号。出发前请确认餐品是否已备好，并准备订单号。测试报价中自提不计配送费。</span></p>
+  <h3><span class="ru" lang="ru">До запуска нужно уточнить</span><span class="zh" lang="zh-CN">启用前待确认</span></h3>
+  <dl class="pending">
+  <dt><span class="ru" lang="ru">Зона, минимум заказа, тариф и условия бесплатной доставки</span><span class="zh" lang="zh-CN">配送范围、起送金额、费率及免运费条件</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Пункт выдачи, часы приёма заказов и сроки</span><span class="zh" lang="zh-CN">取餐地点、接单时段与履约时间</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Изменение адреса и действия при отсутствии получателя</span><span class="zh" lang="zh-CN">变更地址与无法联系收货人时的处理方式</span></dt><dd><span class="blank">—</span></dd>
+  </dl>
+  <div class="related"><a href="#payment"><span class="ru" lang="ru">Оплата</span><span class="zh" lang="zh-CN">付款</span></a><a href="#refund"><span class="ru" lang="ru">Проблема с заказом</span><span class="zh" lang="zh-CN">订单问题</span></a></div>
+</article>
+<article id="payment" aria-labelledby="payment-heading">
+  <h2 tabindex="-1" id="payment-heading"><span class="ru" lang="ru">Оплата и кассовый чек</span><span class="zh" lang="zh-CN">付款与收银小票</span></h2>
+  <h3><span class="ru" lang="ru">Тестовый режим</span><span class="zh" lang="zh-CN">测试模式</span></h3>
+  <p><span class="ru" lang="ru">Сайт не принимает реальные платежи в этой версии. ЮKassa рассматривается для приёма оплаты. Названия платёжных средств и статусы тестовых операций не подтверждают списание денег. Не вводите реальные реквизиты карты.</span><span class="zh" lang="zh-CN">本版本未开放真实收款。计划使用 ЮKassa。页面上的付款方式和测试交易状态不代表实际扣款。请勿输入真实银行卡信息。</span></p>
+  <h3><span class="ru" lang="ru">Проверка суммы</span><span class="zh" lang="zh-CN">核对金额</span></h3>
+  <p><span class="ru" lang="ru">До оплаты проверьте блюда, количество, цены в рублях, доставку и итог. Если итог не определён или состав изменился, дождитесь нового расчёта. При неизвестном результате операции сначала проверьте статус заказа, прежде чем повторять платёж.</span><span class="zh" lang="zh-CN">付款前请核对菜品、数量、卢布价格、运费和合计。总额待定或清单变动时，请等待重新报价。如支付结果不明，请先核对订单状态，避免重复付款。</span></p>
+  <h3><span class="ru" lang="ru">Подтверждение оплаты</span><span class="zh" lang="zh-CN">支付凭证</span></h3>
+  <p><span class="ru" lang="ru">Номер заказа помогает найти заказ. Подтверждение платёжного сервиса и кассовый чек выполняют разные функции. Для электронного чека до оплаты нужен номер телефона или адрес электронной почты. Порядок выдачи чека зависит от того, когда и кому вы платите.</span><span class="zh" lang="zh-CN">订单号用于查询订单。支付服务商的回执与收银小票用途不同。接收电子小票需在付款前提供手机号或电子邮箱。开票方式取决于付款时间和收款方。</span></p>
+  <h3><span class="ru" lang="ru">До запуска нужно уточнить</span><span class="zh" lang="zh-CN">启用前待确认</span></h3>
+  <dl class="pending">
+  <dt><span class="ru" lang="ru">Получатель, способы и момент оплаты</span><span class="zh" lang="zh-CN">收款主体、支持的方式与付款时点</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Срок подтверждения, касса и способ выдачи чеков</span><span class="zh" lang="zh-CN">确认时限、收银服务及开票方式</span></dt><dd><span class="blank">—</span></dd>
+  </dl>
+  <div class="related"><a href="#refund"><span class="ru" lang="ru">Отмена и возврат</span><span class="zh" lang="zh-CN">取消与退款</span></a><a href="#company"><span class="ru" lang="ru">Реквизиты</span><span class="zh" lang="zh-CN">经营主体</span></a></div>
+</article>
+<article id="refund" aria-labelledby="refund-heading">
+  <h2 tabindex="-1" id="refund-heading"><span class="ru" lang="ru">Отмена и возврат</span><span class="zh" lang="zh-CN">取消与退款</span></h2>
+  <h3><span class="ru" lang="ru">Если заказ больше не нужен</span><span class="zh" lang="zh-CN">取消订单</span></h3>
+  <p><span class="ru" lang="ru">Проверьте статус в личном кабинете. Если кнопка отмены доступна, воспользуйтесь ею и проверьте новый статус. Если отмена через кабинет недоступна, обратитесь в ресторан с номером заказа. Отсутствие кнопки не лишает вас права обратиться к исполнителю.</span><span class="zh" lang="zh-CN">请在个人中心查看状态。如有取消按钮，操作后请确认新状态。如不能在线取消，请凭订单号联系餐厅。页面未提供按钮时，仍可向服务提供方提出申请。</span></p>
+  <p><span class="ru" lang="ru">При отказе от услуги учитываются фактические расходы исполнителя, связанные с выполнением конкретного заказа. Можно запросить их обоснование. При недостатках блюда или нарушении условий заказа действуют отдельные основания для требований.</span><span class="zh" lang="zh-CN">取消服务时需考虑服务提供方履行该笔订单实际发生的费用，可要求说明依据。菜品存在质量问题或订单履行不符合约定时，可另行提出相应诉求。</span></p>
+  <h3><span class="ru" lang="ru">Опоздание, недостача или качество</span><span class="zh" lang="zh-CN">延迟、缺餐或质量问题</span></h3>
+  <p><span class="ru" lang="ru">Сообщите номер заказа, время получения, какие блюда затронуты и что произошло. Если есть фото или чек, приложите их. Укажите, какое решение вы просите. Не отправляйте коды подтверждения и данные карты.</span><span class="zh" lang="zh-CN">请说明订单号、收餐时间、涉及菜品和具体问题。如有照片或小票，可一并提供，并说明希望的解决方式。请勿发送验证码和银行卡信息。</span></p>
+  <h3><span class="ru" lang="ru">Проверка возврата</span><span class="zh" lang="zh-CN">核对退款</span></h3>
+  <p><span class="ru" lang="ru">Отмена заказа, подтверждение возврата и зачисление денег банком происходят отдельно. При частичном возврате проверьте сумму по позициям и доставке. В тестовой версии движения реальных денег нет.</span><span class="zh" lang="zh-CN">订单取消、退款确认与银行入账分属不同步骤。部分退款时请核对相关菜品和配送费金额。测试版本不发生真实资金往来。</span></p>
+  <h3><span class="ru" lang="ru">До запуска нужно уточнить</span><span class="zh" lang="zh-CN">启用前待确认</span></h3>
+  <dl class="pending">
+  <dt><span class="ru" lang="ru">Канал претензий, сроки рассмотрения и возврата средств</span><span class="zh" lang="zh-CN">投诉渠道、处理及退款时限</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Способ возврата и подтверждающие документы</span><span class="zh" lang="zh-CN">退款路径及凭证</span></dt><dd><span class="blank">—</span></dd>
+  </dl>
+  <div class="related"><a href="#company"><span class="ru" lang="ru">Обращение к исполнителю</span><span class="zh" lang="zh-CN">联系服务方</span></a><a href="#payment"><span class="ru" lang="ru">Оплата и чек</span><span class="zh" lang="zh-CN">付款与小票</span></a></div>
+</article>
+<article id="loyalty" aria-labelledby="loyalty-heading">
+  <h2 tabindex="-1" id="loyalty-heading"><span class="ru" lang="ru">Программа лояльности</span><span class="zh" lang="zh-CN">会员积分</span></h2>
+  <h3><span class="ru" lang="ru">Как устроена тестовая программа</span><span class="zh" lang="zh-CN">测试方案</span></h3>
+  <p><span class="ru" lang="ru">В кабинете показан проект программы. Тестовые баллы не имеют денежной стоимости, их нельзя вывести или использовать для оплаты. Участие в программе не означает согласия на рекламу.</span><span class="zh" lang="zh-CN">个人中心展示的是拟定方案。测试积分没有现金价值，不能提现或用于支付。参与积分计划不会自动授权接收广告。</span></p>
+  <h3><span class="ru" lang="ru">Пять уровней</span><span class="zh" lang="zh-CN">五个等级</span></h3>
+  <p><span class="ru" lang="ru">В таблице приведены тестовые пороги расходов на блюда и проценты начисления. Ставки в ресторане приведены для сравнения. Порядок учёта самовывоза ещё не утверждён.</span><span class="zh" lang="zh-CN">下表列出测试用的菜品累计消费门槛和积分比例。到店比例仅供参考。自提订单的归类尚待确认。</span></p>
+  <table>
+  <thead><tr><th scope="col"><span class="ru" lang="ru">Сумма от</span><span class="zh" lang="zh-CN">消费满</span></th><th scope="col"><span class="ru" lang="ru">Доставка</span><span class="zh" lang="zh-CN">外卖</span></th><th scope="col"><span class="ru" lang="ru">В ресторане</span><span class="zh" lang="zh-CN">到店</span></th></tr></thead>
+  <tbody>
+  <tr><th scope="row">0 ₽</th><td>10%</td><td>3%</td></tr>
+  <tr><th scope="row">5 000 ₽</th><td>10%</td><td>5%</td></tr>
+  <tr><th scope="row">30 000 ₽</th><td>10%</td><td>10%</td></tr>
+  <tr><th scope="row">60 000 ₽</th><td>15%</td><td>15%</td></tr>
+  <tr><th scope="row">90 000 ₽</th><td>20%</td><td>20%</td></tr>
+  </tbody>
+  </table>
+  <h3><span class="ru" lang="ru">Расчёт и возврат</span><span class="zh" lang="zh-CN">计算与冲回</span></h3>
+  <p><span class="ru" lang="ru">В тестовом расчёте учитывается стоимость блюд в оплаченном и завершённом заказе без платы за доставку. Используется уровень до начисления, дробная часть баллов отбрасывается. При возврате учитывается изменение стоимости блюд и корректируются начисления.</span><span class="zh" lang="zh-CN">测试按已付款且已完成订单的菜品金额计算，不含运费。按发放前的等级计算，舍去不足一分的小数部分。退款时按菜品金额变化调整积分。</span></p>
+  <h3><span class="ru" lang="ru">До запуска нужно уточнить</span><span class="zh" lang="zh-CN">启用前待确认</span></h3>
+  <dl class="pending">
+  <dt><span class="ru" lang="ru">Итоговые ставки, сроки действия и списание</span><span class="zh" lang="zh-CN">正式比例、有效期与抵扣方式</span></dt><dd><span class="blank">—</span></dd>
+  <dt><span class="ru" lang="ru">Обменный курс, ограничения и порядок рассмотрения споров</span><span class="zh" lang="zh-CN">兑换比例、使用限制和异议处理方式</span></dt><dd><span class="blank">—</span></dd>
+  </dl>
+  <div class="related"><a href="#refund"><span class="ru" lang="ru">Возврат</span><span class="zh" lang="zh-CN">退款说明</span></a><a href="#terms"><span class="ru" lang="ru">Условия аккаунта</span><span class="zh" lang="zh-CN">账户条款</span></a></div>
+</article>
+    </div>
   </div>
 </main>
-<footer class="site-footer">
-  <div class="footer-inner">
-    <a class="footer-brand" href="../index.jsp">Ресторан Сюхуа </a>
-    <nav class="footer-links" aria-label="Навигация в подвале / 页脚导航">
-      <a href="../index.jsp#menu">Меню </a>
-      <a href="../index.jsp#contacts">Контакты </a>
-      <a href="./index.html" aria-current="page">Правовая информация </a>
-    </nav>
-    <div class="footer-meta">© 2026 XIUHUA</div>
-  </div>
+<footer class="wrap end">
+  <a href="../index.jsp">← <span class="ru" lang="ru">На главную</span><span class="zh" lang="zh-CN">返回首页</span></a>
+  <a href="../index.jsp#contacts"><span class="ru" lang="ru">Контакты</span><span class="zh" lang="zh-CN">联系方式</span></a>
+  <button type="button" class="cookie-link" data-cookie-settings><span class="ru" lang="ru">Настройки cookie</span><span class="zh" lang="zh-CN">Cookie 设置</span></button>
 </footer>
-<script src="../assets/static-copy.js?v=1"></script>
 </body>
 </html>

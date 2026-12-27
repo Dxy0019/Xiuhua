@@ -33,7 +33,8 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         "/orders/page","/orders/list","/orders/info/{id}","/orders/detail/{id}","/orders/cancel",
         "/cart/page","/cart/list","/cart/lists","/cart/query","/cart/info/{id}","/cart/detail/{id}",
         "/cart/save","/cart/add","/cart/update","/cart/delete",
-        "/checkout/quote","/checkout/submit","/loyalty/summary","/payments/yookassa/create","/payments/yookassa/status"
+        "/checkout/quote","/checkout/submit","/loyalty/summary","/payments/yookassa/create","/payments/yookassa/status",
+        "/legal/preferences"
     ));
     @Autowired private TokenService tokenService;
     @Autowired private AccountAccessService access;
@@ -77,7 +78,7 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         boolean admin="users".equals(token.getTablename()) && "管理员".equals(token.getRole());
         boolean customer="yonghu".equals(token.getTablename());
         boolean cart=path.startsWith("/cart/");
-        boolean customerOnly=cart || path.startsWith("/checkout/") || path.startsWith("/loyalty/")
+        boolean customerOnly=cart || path.startsWith("/checkout/") || path.startsWith("/loyalty/") || path.startsWith("/legal/")
             || path.startsWith("/payments/yookassa/") || path.equals("/yonghu/session")
             || path.equals("/storeup/dishes") || path.equals("/storeup/list") || path.equals("/file/avatar/{name}") || path.equals("/yonghu/logout") || path.equals("/yonghu/changePassword");
         if(!(admin && !customerOnly || customer && CUSTOMER.contains(path))) return reject(response,403);

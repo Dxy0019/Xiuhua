@@ -7,10 +7,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3ed">
   <script src="../../assets/customer-session.js?v=24"></script>
-  <script src="../../assets/locale.js?v=24"></script><title>Вход</title><script>document.title=XHLocale.t('登录','Вход')</script>
+  <%@ include file="/WEB-INF/storefront/privacy-head.jspf" %>
+  <script src="../../assets/locale.js?v=25"></script><title>Вход</title><script>document.title=XHLocale.t('登录','Вход')</script>
   <link rel="icon" type="image/png" href="../../assets/favicon.png">
-  <link rel="stylesheet" href="../../assets/auth.css?v=7">
-  <script src="../../assets/auth.js?v=24" defer></script>
+  <link rel="stylesheet" href="../../assets/auth.css?v=26">
+  <link rel="stylesheet" href="../../assets/agreements.css?v=1">
+  <script src="../../assets/agreements.js?v=1" defer></script>
+  <script src="../../assets/auth.js?v=25" defer></script>
 
 <style>
 html[data-localizing] body{visibility:hidden}
@@ -38,7 +41,7 @@ button[data-switch-language]:hover{text-decoration:underline}
           <a class="auth-tab active" href="./login.jsp" aria-current="page">登录 / Вход</a>
           <a class="auth-tab" href="../yonghu/register.jsp">注册 / Регистрация</a>
         </nav>
-        <form id="authForm" class="auth-form" autocomplete="on" novalidate>
+        <form method="post" id="authForm" class="auth-form" autocomplete="on" novalidate>
           <div class="auth-field">
             <label for="username">账号 / Логин</label>
             <div class="auth-input-wrap"><input class="auth-input" id="username" name="username" type="text" placeholder="请输入账号 / Ваш логин" autocomplete="username" maxlength="32" required></div>
@@ -47,12 +50,14 @@ button[data-switch-language]:hover{text-decoration:underline}
             <label for="password">密码 / Пароль</label>
             <div class="auth-input-wrap"><input class="auth-input has-toggle" id="password" name="password" type="password" placeholder="请输入密码 / Ваш пароль" autocomplete="current-password" required><button class="auth-toggle" type="button" data-toggle-password="password" aria-pressed="false">显示 / Показать</button></div>
           </div>
+          <%@ include file="/WEB-INF/account-terms.jspf" %>
           <p id="authMessage" class="auth-message" aria-live="polite"></p>
           <button id="authSubmit" class="auth-submit" type="submit" data-label="登录 / Войти"><span class="btn-text">登录 / Войти</span><span class="arrow" aria-hidden="true">↗</span></button>
           <div class="auth-links"><span>还没有账号？ / Нет аккаунта?</span><a href="../yonghu/register.jsp">立即注册 / Создать аккаунт →</a></div>
           <p class="auth-note">忘记密码？请联系餐厅工作人员协助处理。 / Забыли пароль? Обратитесь к сотрудникам ресторана.</p>
         </form>
       </main>
+      <div class="xh-policy-links" data-xh-policy-links></div>
       <footer class="auth-footer"><span>© XIUHUA RESTAURANT</span><span>一桌好味，一段好时光。 / Вкус, который объединяет.</span></footer>
     </section>
     <aside class="auth-art" aria-label="秀华餐厅">
@@ -60,6 +65,6 @@ button[data-switch-language]:hover{text-decoration:underline}
       <div class="art-copy"><span class="eyebrow">美味时光 / Вкусные моменты</span><h2>每一次相聚，都值得回味。 / Место, куда хочется возвращаться.</h2><div class="art-mark"></div></div>
     </aside>
   </div>
-<script src="../../assets/static-copy.js?v=24"></script>
+<script src="../../assets/static-copy.js?v=26"></script>
 </body>
 </html>

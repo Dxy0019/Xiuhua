@@ -14,8 +14,8 @@ button:disabled{cursor:wait;opacity:.7}
 .auth-top{display:flex;justify-content:space-between;align-items:center;gap:20px}
 .auth-brand{display:inline-flex;align-items:center;gap:12px;min-width:0}
 .auth-logo{height:49px;width:49px;object-fit:contain;flex-shrink:0}
-.auth-brand-words{display:flex;flex-direction:column;gap:0}
-.auth-brand-words strong{font-family:"Xiuhua Cyrillic","Songti SC","Noto Serif CJK SC",serif;font-size:22px;font-weight:600;letter-spacing:.08em;white-space:nowrap}
+.auth-brand-words{display:flex;min-width:0;flex-direction:column;gap:0}
+.auth-brand-words strong{font-family:"Xiuhua Cyrillic","Songti SC","Noto Serif CJK SC",serif;font-size:22px;font-weight:600;letter-spacing:.08em;line-height:1.2}
 .auth-brand-words small{font-size:10px;letter-spacing:.17em;color:var(--muted)}
 .auth-back{font-size:12px;color:var(--muted);transition:color .2s;white-space:nowrap}
 .auth-back:hover{color:var(--accent)}
@@ -62,7 +62,9 @@ button:disabled{cursor:wait;opacity:.7}
 @keyframes enter{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:1000px){.auth-shell{width:calc(100% - 32px);margin:16px auto;min-height:calc(100vh - 32px);grid-template-columns:minmax(0,1fr) minmax(310px,.7fr)}.auth-left{padding:28px 34px}.auth-main{padding:50px 0 30px}.auth-art{min-height:620px}.art-copy{left:35px}.art-copy h2{font-size:40px}}
 @media(max-width:740px){.auth-shell{width:100%;margin:0;min-height:100dvh;border-radius:0;border:0;display:flex;flex-direction:column;box-shadow:none}.auth-left{padding:22px clamp(20px,6vw,38px) 24px;min-height:100dvh}.auth-main{width:min(100%,450px);padding:45px 0 35px}.auth-art{display:none}.auth-title{font-size:38px}.auth-footer{font-size:10px}}
-@media(max-width:420px){.auth-brand-words strong{font-size:19px}.auth-logo{width:43px;height:43px}.auth-back{font-size:11px}.auth-main{padding-top:35px}.auth-form{gap:14px}.auth-input{height:49px}.auth-footer{flex-direction:column;gap:3px}}
+@media(max-width:480px){.auth-top,.auth-brand{gap:8px}.auth-brand-words strong{font-size:16px;letter-spacing:0}.auth-brand-words small{font-size:9px;letter-spacing:.09em}}
+@media(max-width:350px){.auth-brand-words small{display:none}}
+@media(max-width:420px){.auth-logo{width:43px;height:43px}.auth-back{font-size:11px}.auth-main{padding-top:35px}.auth-form{gap:14px}.auth-input{height:49px}.auth-footer{flex-direction:column;gap:3px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
 /* V7 polish: consistent with the new administration interface */

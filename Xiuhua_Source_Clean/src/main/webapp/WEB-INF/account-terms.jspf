@@ -1,0 +1,9 @@
+<%@ page pageEncoding="UTF-8" %>
+<div class="xh-accept">
+  <input id="account-terms" type="checkbox" required autocomplete="off" aria-labelledby="account-terms-label terms-link">
+  <div>
+    <label id="account-terms-label" for="account-terms">我接受 / Я принимаю</label>
+    <a id="terms-link" data-document="terms" href="../../legal/index.html#terms" target="_blank" rel="noopener">账户使用条款 / пользовательское соглашение</a>
+    <a class="xh-policy" data-document="privacy" href="../../legal/index.html#privacy" target="_blank" rel="noopener">个人数据处理政策 / Политика обработки персональных данных</a>
+  </div>
+</div>

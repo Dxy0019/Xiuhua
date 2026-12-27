@@ -181,13 +181,13 @@ document.addEventListener('click', event => {
   const updateDock = () => {
     const showingFavorites = desktopFavorites.getAttribute('aria-pressed') === 'true';
     favorites.setAttribute('aria-pressed',String(showingFavorites));
-    const section = location.hash ? location.hash.slice(1) : 'top';
+    const section = location.hash === '#contacts' ? 'contacts' : 'menu';
     for (const link of sections) {
       link.setAttribute('aria-current',String(!showingFavorites && section === link.dataset.dockSection));
     }
   };
   favorites.addEventListener('click',() => desktopFavorites.click());
-  for (const link of sections) link.addEventListener('click',() => {
+  for (const link of document.querySelectorAll('a[href="#menu"],a[href="#top"]')) link.addEventListener('click',() => {
     if (desktopFavorites.getAttribute('aria-pressed') === 'true') desktopFavorites.click();
   });
   new MutationObserver(updateDock).observe(desktopFavorites,{attributes:true,attributeFilter:['aria-pressed']});

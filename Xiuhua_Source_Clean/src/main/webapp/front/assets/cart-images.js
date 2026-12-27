@@ -36,5 +36,17 @@
       return parsed.origin === window.location.origin ? parsed.pathname + parsed.search : url;
     } catch (e) { return ''; }
   }
-  window.XiuhuaImages = {resolve:resolve, fallback:fallback, saveUrl:saveUrl};
+  // Only signal a dish ID. Each menu reads the public photo reference from its own server.
+  function dishChanges(appRoot) {
+    if (!window.BroadcastChannel) return null;
+    try { return new BroadcastChannel('xiuhua-dish-photo:' + appRoot.pathname); }
+    catch { return null; }
+  }
+  function notifyDish(appRoot, id) {
+    const channel = dishChanges(appRoot);
+    if (!channel) return;
+    channel.postMessage(String(id));
+    channel.close();
+  }
+  window.XiuhuaImages = {resolve:resolve, fallback:fallback, saveUrl:saveUrl, dishChanges, notifyDish};
 })(window);

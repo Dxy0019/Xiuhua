@@ -116,6 +116,7 @@
         await api(kind === 'site' ? 'site-media/admin/upload' : 'site-media/admin/dish-upload', {
           method:'POST', body:uploadForm(kind === 'site' ? {slot:item.key} : {id:item.id}, file)
         });
+        if (kind === 'dish') XiuhuaImages.notifyDish(appRoot, item.id);
         message('图片已保存，刷新官网即可看到新照片。 / Фото обновлено. Обновите сайт.', 'success');
         await refresh(kind);
       } catch (err) {
@@ -133,6 +134,7 @@
         await api(kind === 'site' ? 'site-media/admin/reset' : 'site-media/admin/dish-reset', {
           method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}, body:form
         });
+        if (kind === 'dish') XiuhuaImages.notifyDish(appRoot, item.id);
         message('已恢复原图。 / Исходное фото восстановлено.', 'success');
         await refresh(kind);
       } catch (err) { message('恢复失败：' + err.message, 'error'); reset.disabled = false; }

@@ -48,7 +48,7 @@ module.exports = async function orders({ base, a, b, owner, post, sql }) {
   await post('menu/update',owner,{id:dish,price:'480.10'})
   assert.equal(sql('SELECT price FROM dishes WHERE id='+dish),'480.10')
   const line = { goodid:dish, tablename:'xiaochixinxi', buynumber:1 }
-  const pickup = () => ({ requestId:randomBytes(16).toString('hex'), mode:'pickup',
+  const pickup = () => ({ ...require('./legal.cjs').offer, requestId:randomBytes(16).toString('hex'), mode:'pickup',
     name:'QA', phone:'+70000000001', items:[line] })
   const raw = async (path, token, body) => {
     const response = await fetch(base + path, { method:'POST', redirect:'error',

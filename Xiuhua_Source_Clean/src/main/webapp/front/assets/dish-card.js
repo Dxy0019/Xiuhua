@@ -4,7 +4,6 @@
  const { items, imageKeys, image, bindCartControl, openCart } = XiuhuaShowcase;
  const dialog = $('dishDialog');
  let selected, previousFocus;
- const imageCache = new Map();
 
  const rubleFormatter=new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',minimumFractionDigits:0,maximumFractionDigits:2});
  function formatDishPrice(card){
@@ -20,34 +19,33 @@
    if(price && portion){
      const weight=document.createElement('span');
      weight.className='dish-weight';
-     weight.textContent=' · '+XHLocale.t(portion.replace(/\s*г$/,' 克').replace(/\s*мл$/,' 毫升'),portion.replace(/克$/,' г').replace(/毫升$/,' мл'));
+     weight.textContent=XHLocale.t(portion.replace(/\s*г$/,' 克').replace(/\s*мл$/,' 毫升'),portion.replace(/克$/,' г').replace(/毫升$/,' мл'));
      node.append(weight);
    }
    node.hidden=!price;
  }
- function resolveImage(card) {
-   const id = card.dataset.id;
-   if (!imageCache.has(id)) imageCache.set(id, image(items.get(id)));
-   return imageCache.get(id);
+ function paintImage(slot,url,alt,lazy=false){
+   slot.querySelector('img')?.remove();
+   if (!url) return;
+   const img = document.createElement('img');
+   img.alt = alt;
+   img.decoding = 'async';
+   if (lazy) img.loading='lazy';
+   img.onload=()=>img.classList.add('loaded');
+   img.onerror=()=>img.remove();
+   slot.append(img);
+   img.src=url;
  }
- function paintImage(slot,url,alt){
-   slot.querySelectorAll('img').forEach(img=>img.remove());slot.classList.remove('has-image');
-   if(!url)return;const img=document.createElement('img');img.alt=alt;img.decoding='async';
-   img.onload=()=>{if(img.isConnected)slot.classList.add('has-image');};img.onerror=()=>{img.remove();slot.classList.remove('has-image');};
-   slot.insertBefore(img,slot.firstChild);img.src=url;
+ async function loadPhoto(card,item) {
+   const source = item.meishitupian;
+   const url = await image(item);
+   if (source !== item.meishitupian) return;
+   const title = card.querySelector('.dish-name').textContent;
+   paintImage(card.querySelector('.dish-photo'),url,title,true);
+   // A deep link can open before the photo index has arrived.
+   if (selected === card && dialog.open) paintImage($('dialogImage'),url,title);
+   return url;
  }
- function loadCard(card) {
-   const name = card.querySelector('.dish-name').textContent;
-   resolveImage(card).then(url => paintImage(card.querySelector('.dish-photo'),url,name));
- }
- const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-   for (const entry of entries) {
-     if (!entry.isIntersecting) continue;
-     observer.unobserve(entry.target);
-     loadCard(entry.target);
-   }
- }, { rootMargin:'180px' }) : null;
-
  function create(item,categoryLabels) {
    const card=$('dishCardTemplate').content.firstElementChild.cloneNode(true);
    card.dataset.id=String(item.id);
@@ -63,8 +61,7 @@
    if (!window.XiuhuaAdminMenuMode) bindCartControl(card.querySelector('.cart-control'), item);
    renderPrice(card,card.querySelector('.dish-price'));
    card.querySelector('.dish-photo').addEventListener('click',()=>open(card));
-   if (observer) observer.observe(card);
-   else loadCard(card);
+   loadPhoto(card,item);
    return card;
  }
 
@@ -82,15 +79,14 @@
    const active = card.querySelector('.dish-favorite')?.getAttribute('aria-pressed') === 'true';
    $('favoriteDish').setAttribute('aria-pressed',String(active));
    $('favoriteDish').textContent = active ? '♥' : '♡';
+   dialog.querySelector('.dialog-label').hidden=!description;
    if (!window.XiuhuaAdminMenuMode) openCart(item);
-   paintImage($('dialogImage'),null,title);
+   const url=card.querySelector('.dish-photo img')?.src;
+   paintImage($('dialogImage'),url,title);
    dialog.showModal();
-   resolveImage(card).then(url => {
-     if (selected === card && dialog.open) paintImage($('dialogImage'),url,title);
-   });
  }
  $('dialogClose').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',event=>{ if(event.target===dialog) dialog.close(); });
- dialog.addEventListener('close',()=>{ selected=null; previousFocus?.focus(); });
- window.XiuhuaDishCard = { create, open, current:()=>selected };
+ dialog.addEventListener('close',()=>{ selected=null; previousFocus?.focus({preventScroll:true}); });
+ window.XiuhuaDishCard = { create, open, loadPhoto, current:()=>selected };
 })();

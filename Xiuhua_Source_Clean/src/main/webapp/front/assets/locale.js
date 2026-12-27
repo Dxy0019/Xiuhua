@@ -2,22 +2,46 @@
 (function(){
   'use strict';
   const key='xh-account-lang';
-  const admin=/\/(jsp\/|index\.jsp$)/.test(location.pathname.replace(/\/front\/.*/,''));
-  const current=()=>localStorage.getItem(key) || (admin && localStorage.getItem('xiuhua-admin-locale')!=='ru'?'zh':'ru');
+  const admin=!location.pathname.includes('/front/');
+  const remember=()=>window.XHCookies?.allows('preferences')===true;
+  const current=()=>{
+    try {
+      if(admin)return localStorage.getItem('xiuhua-admin-locale')==='ru'?'ru':'zh';
+      const saved=localStorage.getItem(key);
+      if(remember())return saved==='zh'?'zh':'ru';
+      // Move the previous release's language to this tab until storage is allowed.
+      if(saved){
+        localStorage.removeItem(key);
+        if(!sessionStorage.getItem(key))sessionStorage.setItem(key,saved);
+      }
+      return sessionStorage.getItem(key)==='zh'?'zh':'ru';
+    }catch{return 'ru'}
+  };
+  function storeLanguage(lang){
+    try {
+      if(admin)localStorage.setItem('xiuhua-admin-locale',document.documentElement.lang);
+      else if(remember()){
+        sessionStorage.removeItem(key);
+        localStorage.setItem(key,lang);
+      }else{
+        localStorage.removeItem(key);
+        sessionStorage.setItem(key,lang);
+      }
+    }catch{/* Blocked storage must not break the current page. */}
+  }
   const catalogRoot=new URL('../../',document.currentScript.src);
   let catalog;
   const locale={
     accountTitles:{
-      zh:{profile:'个人资料',loyalty:'会员积分',addresses:'收货地址',orders:'我的订单',favorites:'我的收藏'},
-      ru:{profile:'Личная информация',loyalty:'Программа лояльности',addresses:'Адреса',orders:'Заказы',favorites:'Избранное'}
+      zh:{profile:'个人资料',loyalty:'会员积分',addresses:'收货地址',orders:'我的订单',favorites:'我的收藏',privacy:'隐私设置'},
+      ru:{profile:'Личная информация',loyalty:'Программа лояльности',addresses:'Адреса',orders:'Заказы',favorites:'Избранное',privacy:'Конфиденциальность'}
     },
     lang:current(),
     t(zh,ru){return this.lang==='zh'?zh:ru},
     save(value){
       this.lang=value==='ru'?'ru':'zh';
       document.documentElement.lang=this.t('zh-CN','ru');
-      localStorage.setItem(key,this.lang);
-      localStorage.setItem('xiuhua-admin-locale',document.documentElement.lang);
+      storeLanguage(this.lang);
     },
     message(text){
       if(!text)return '';
@@ -54,6 +78,7 @@
     }
   };
   window.XHLocale=locale;
+  if(!admin)window.addEventListener('xh-cookie-change',()=>storeLanguage(locale.lang));
   document.documentElement.lang=locale.t('zh-CN','ru');
   window.addEventListener('pageshow',event=>{
     if(event.persisted && current()!==locale.lang)location.reload();

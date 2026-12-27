@@ -14,7 +14,7 @@ function client(base) {
   }
   let profile, sent = 0, offline = false
   const env = {
-    URL,URLSearchParams,localStorage,location:new URL('front/pages/account/hub.jsp',base),
+    URL,URLSearchParams,localStorage,document:{getElementById(){return null}},location:new URL('front/pages/account/hub.jsp',base),
     addEventListener(){},XHLocale:{lang:'zh',t:zh=>zh},
     Vue:function(options) { profile = Object.assign(options.data(),options.methods) },
     fetch:(url,opts)=>{
@@ -25,7 +25,7 @@ function client(base) {
     }
   }
   env.window=env
-  for (const asset of ['phone.js','favorites.js','account.js']) {
+  for (const asset of ['phone.js','favorites.js','agreements.js','account.js']) {
     vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/main/webapp/front/assets',asset),'utf8'),env)
   }
   assert.equal(env.XiuhuaPhone.normalize('8 (000) 000-00-16'),'+70000000016')
@@ -40,7 +40,7 @@ function client(base) {
 
 module.exports = async function testProfile({base,b,owner,password,login,post,sql,goodid}) {
   const browser=client(base)
-  const account={gerenzhanghao:'qaProfile',xingming:'QA Profile',shoujihaoma:'8 (000) 000-00-16',mima:password}
+  const account={...require('./legal.cjs').terms,gerenzhanghao:'qaProfile',xingming:'QA Profile',shoujihaoma:'8 (000) 000-00-16',mima:password}
   await post('yonghu/register','',{...account,shoujihaoma:'1234567'},400)
   await post('yonghu/register','',account)
   const token=await login(account.gerenzhanghao)

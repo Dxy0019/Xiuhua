@@ -124,6 +124,7 @@
     data.set('id', String(id));
     data.set('file', photo, 'dish.jpg');
     await api('site-media/admin/dish-upload', {method: 'POST', body: data});
+    XiuhuaImages.notifyDish(root, id);
   }
 
   form.addEventListener('submit', event => {

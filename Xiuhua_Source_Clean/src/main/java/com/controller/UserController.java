@@ -46,7 +46,7 @@ public class UserController{
         String source = "admin:ip:" + request.getRemoteAddr();
         String key = "admin:account:" + account.toLowerCase(java.util.Locale.ROOT);
         if (LoginThrottle.blocked(source, 30) || LoginThrottle.blocked(key)) return R.error(429, "尝试次数过多，请稍后再试");
-        String token = access.authenticate(Account.ADMIN, account, password);
+        String token = access.authenticateAdministrator(account, password);
         if (token == null) {
             LoginThrottle.fail(key);
             LoginThrottle.fail(source);

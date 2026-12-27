@@ -32,9 +32,10 @@ public class TokenServiceImpl extends ServiceImpl<TokenDao, TokenEntity> impleme
             tokenEntity.setToken(token);
             tokenEntity.setUsername(username);
             tokenEntity.setExpiratedtime(cal.getTime());
-            this.updateById(tokenEntity);
+            if (!this.updateById(tokenEntity)) throw new IllegalStateException("Session rotation failed");
         } else {
-            this.insert(new TokenEntity(userid,username, tableName, role, token, cal.getTime()));
+            if (!this.insert(new TokenEntity(userid,username, tableName, role, token, cal.getTime())))
+                throw new IllegalStateException("Session creation failed");
         }
         return token;
     }

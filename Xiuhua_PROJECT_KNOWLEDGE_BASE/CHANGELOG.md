@@ -1,9 +1,9 @@
 ---
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "CHANGELOG.md"
-software_version: "local-20261227-v23 · 本地未发布 · Maven 1.0-SNAPSHOT"
-document_version: "2.5.6"
-last_updated: "2026-12-27"
+software_version: "dev-20261228-v24-preview · 本地未发布 · Maven 1.0-SNAPSHOT"
+document_version: "2.5.7"
+last_updated: "2026-12-28"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
 analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A1 独立检查"
@@ -11,11 +11,21 @@ analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A
 
 # 版本及修改记录
 
+## 2026-12-28 · 完整版开发分支 · 文档 2.5.7
+
+- 第一笔共 78 个文件。纳入 V24 协议事件、中俄法律中心、隐私与 Cookie 选择，归档菜单布局、桌面与手机轮播、菜图占位、后台上传和相关测试。前后台共享 `menu.css` 与 `menu.js` 更新为 v30。末分类较短、搜索改变可见分组或页面提前到达底部时，修正侧栏位置与分类高亮。
+- 第二笔仅含后台登录、个人资料、修改密码的 JSP。三页统一 `locale.js` v25，登录页同步 `static-copy.js` v26。
+- 详见[工作日志](WORK_LOG.md)。本次未迁移 18096，也未更新正式浏览版。
+
 ## 2026-12-27 · 正式浏览版 `6d00e4d` · 文档 2.5.6
 
 - 2026-12-25 的 `ed5dd96` 增加手机菜单分类分区。12 月 27 日依次发布 `93146ef`、`9730838`、`9acdea5`、`6d00e4d`，完成手机轮播、导航简化及桌面菜单布局，移除两端「О нас」。
 - 本轮改动涉及 `public/index.html` 和新增的 `public/assets/site-images/taste-of-china.jpg`。保留原有菜品、图片关联和联系方式，无数据库迁移、交易接口或完整版发布。
 - [发布及验收说明](SHOWCASE_UI_2026-12-27.md) · [逐次提交与工作流](WORK_LOG.md)
+
+## 2026-12-27 · local-20261227-v24-preview · 文档 2.5.0
+
+[中俄法律中心与隐私机制](LEGAL_PRIVACY_2026-12-27.md)。10 篇中俄草案、Cookie 选择与撤回、账户条款、公开要约和营销偏好。18097 临时预览。18096、18081 和正式浏览版未切换。
 
 ## 2026-12-27 · local-20261227-v23 · 文档 2.4.0
 

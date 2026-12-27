@@ -1,6 +1,7 @@
 package com.controller;
 
 import com.service.AccountAccessService;
+import com.service.LegalService.Terms;
 import com.service.AccountAccessService.Account;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -54,6 +55,9 @@ public class CustomerController {
     @IgnoreAuth
     @RequestMapping(value = "/login", method = RequestMethod.POST)
     public R login(String username, String password, HttpServletRequest request) {
+        Terms terms;
+        try { terms = new Terms(request.getParameter("termsVersion"), request.getParameter("legalLanguage")); }
+        catch (IllegalArgumentException ex) { return R.error(400, ex.getMessage()); }
         String account = username == null ? "" : username.trim();
         if (account.toLowerCase(java.util.Locale.ROOT).startsWith(com.utils.TestPhoneOtp.ACCOUNT_PREFIX)) return R.error(403, "请使用测试验证码登录 / Войдите по тестовому коду");
         if (account.length() > 100) return R.error(400, "账号格式无效 / Неверный логин");
@@ -61,7 +65,7 @@ public class CustomerController {
         String throttleKey = "customer:account:" + account.toLowerCase(java.util.Locale.ROOT);
         if (LoginThrottle.blocked(source, 30) || LoginThrottle.blocked(throttleKey)) return R.error(429, "尝试次数过多，请10分钟后再试 / Слишком много попыток");
         if (account.isEmpty() || password == null || password.isEmpty()) return R.error("请输入账号和密码 / Введите логин и пароль");
-        String token = access.authenticate(Account.CUSTOMER, account, password);
+        String token = access.authenticateCustomer(account, password, terms);
         if (token == null) {
             LoginThrottle.fail(throttleKey);
             LoginThrottle.fail(source);
@@ -71,19 +75,25 @@ public class CustomerController {
         return R.ok().put("token", token);
     }
 
+    public record Registration(String gerenzhanghao, String xingming, String shoujihaoma, String mima,
+                               String termsVersion, String legalLanguage) {}
+
     /** Register a customer only; never bind financial or administrative fields from a public JSON body. */
     @IgnoreAuth
     @RequestMapping(value = "/register", method = RequestMethod.POST)
-    public R register(@RequestBody CustomerEntity input) {
-        String account = input.getGerenzhanghao() == null ? "" : input.getGerenzhanghao().trim();
-        String name = input.getXingming() == null ? "" : input.getXingming().trim();
-        String phone = input.getShoujihaoma() == null ? "" : input.getShoujihaoma().trim();
+    public R register(@RequestBody Registration input) {
+        Terms terms;
+        try { terms = new Terms(input.termsVersion(), input.legalLanguage()); }
+        catch (IllegalArgumentException ex) { return R.error(400, ex.getMessage()); }
+        String account = input.gerenzhanghao() == null ? "" : input.gerenzhanghao().trim();
+        String name = input.xingming() == null ? "" : input.xingming().trim();
+        String phone = input.shoujihaoma() == null ? "" : input.shoujihaoma().trim();
         if (account.toLowerCase(java.util.Locale.ROOT).startsWith(com.utils.TestPhoneOtp.ACCOUNT_PREFIX)) return R.error(403, "保留测试账号 / Зарезервировано");
         if (!ACCOUNT.matcher(account).matches()) return R.error("账号需为3–32位字母、数字或 . _ @ - / Проверьте логин");
         if (name.length() < 2 || name.length() > 60) return R.error("姓名需为2–60个字符 / Проверьте имя");
         try { phone = com.utils.RussianPhone.normalize(phone); }
         catch (IllegalArgumentException ex) { return R.error(400, ex.getMessage()); }
-        if (!PasswordSecurity.validNewPassword(input.getMima()))
+        if (!PasswordSecurity.validNewPassword(input.mima()))
             return R.error("密码需要8–72个字符 / Пароль должен содержать 8–72 символа");
         if (customerService.selectOne(new EntityWrapper<CustomerEntity>().eq("gerenzhanghao", account)) != null)
             return R.error("账号已存在 / Логин уже занят");
@@ -93,10 +103,10 @@ public class CustomerController {
         user.setGerenzhanghao(account);
         user.setXingming(name);
         user.setShoujihaoma(phone);
-        user.setMima(PasswordSecurity.hash(input.getMima()));
+        user.setMima(PasswordSecurity.hash(input.mima()));
         user.setMoney(java.math.BigDecimal.ZERO);
         try {
-            customerService.insert(user);
+            access.registerCustomer(user, terms);
         } catch (org.springframework.dao.DuplicateKeyException ex) {
             return R.error("账号已存在 / Логин уже занят");
         }

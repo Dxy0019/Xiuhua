@@ -3,6 +3,7 @@ package com.service.impl;
 import com.entity.dto.CheckoutRequest;
 import com.service.CheckoutService;
 import com.service.CommerceService;
+import com.service.LegalService;
 import java.math.BigDecimal;
 import com.service.CheckoutQuote;
 import com.utils.RussianPhone;
@@ -34,10 +35,12 @@ public class CheckoutServiceImpl implements CheckoutService {
 
     private final JdbcTemplate db;
     private final CommerceService commerce;
+    private final LegalService legal;
 
-    @Autowired public CheckoutServiceImpl(DataSource source, CommerceService commerce) {
+    @Autowired public CheckoutServiceImpl(DataSource source, CommerceService commerce, LegalService legal) {
         this.db = new JdbcTemplate(source);
         this.commerce = commerce;
+        this.legal = legal;
     }
 
     private String required(String input, int max, String message) {
@@ -83,6 +86,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
     @Override public Map<String,Object> createCheckout(CheckoutRequest request, Long userId) {
         if (request == null || userId == null) throw new IllegalArgumentException("请先登录 / Авторизуйтесь");
+        LegalService.Offer offer = new LegalService.Offer(request.getOfferVersion(), request.getLegalLanguage());
         String requestId = required(request.getRequestId(), 36, "订单请求编号无效 / Некорректный запрос").replace("-", "");
         if (!requestId.matches("[a-fA-F0-9]{32}"))
             throw new IllegalArgumentException("订单请求编号无效 / Некорректный запрос");
@@ -143,6 +147,7 @@ public class CheckoutServiceImpl implements CheckoutService {
                   name,phone,destination,delivery && request.isNoIntercom(),subtotal,fee,index,delivery?"waiting":"none",prefix);
         db.update("INSERT INTO xiuhua_order_history(order_prefix,actor_type,actor_id,event_type,new_status) "+
                   "VALUES(?,'customer',?,'submit','未支付')",prefix,userId);
+        legal.acceptOffer(userId, offer, prefix);
         return receipt(prefix,subtotal,fee,"未支付",index,false);
     }
 }

@@ -1,16 +1,10 @@
 <%@ page pageEncoding="UTF-8" %>
 <section aria-labelledby="menu-title" class="menu-section section-wrap" id="menu">
-<div class="menu-head reveal">
-<div class="menu-heading-copy">
-  <div class="menu-title-row">
-    <h2 id="menu-title">Меню</h2>
-
-  </div>
-
-</div>
-<p class="menu-result-count" aria-live="polite" id="menuCount"></p>
-</div>
 <div class="menu-tools">
+  <div class="menu-head">
+    <h1 class="menu-heading-copy" id="menu-title">Меню</h1>
+    <p class="menu-result-count" aria-live="polite" id="menuCount"></p>
+  </div>
   <div class="menu-search"><label class="menu-sr-only" for="dishSearch">Поиск по меню / 搜索菜品</label><span class="menu-search-icon" aria-hidden="true"></span><input autocomplete="off" id="dishSearch" placeholder="Поиск по меню / 搜索菜品" type="search"/></div>
   <div class="category-rail" id="categoryRail" data-more="false">
     <button class="category-arrow" id="categoryPrev" type="button" aria-label="Предыдущие категории / 向左查看分类" aria-controls="categoryFilters" disabled>‹</button>
@@ -18,6 +12,8 @@
     <button class="category-arrow" id="categoryNext" type="button" aria-label="Следующие категории / 向右查看分类" aria-controls="categoryFilters" disabled>›</button>
   </div>
 </div>
+<div class="menu-content">
 <div class="dish-grid" id="menuList"></div><p class="menu-state" hidden="" id="emptyResults">Ничего не найдено / 没有找到匹配菜品。</p>
 <p class="menu-hint" id="menuHint">Ассортимент уточняйте в ресторане. / 菜品以餐厅实际供应为准。</p>
+</div>
 </section>

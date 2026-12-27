@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<section aria-labelledby="contactTitle" class="contact-section section-wrap reveal" id="contacts">
+<section aria-labelledby="contactTitle" class="contact-section section-wrap" id="contacts">
   <h2 id="contactTitle">Контакты </h2>
   <div class="contact-grid">
     <div><h3>Бронирование </h3>
@@ -16,11 +16,4 @@
       <p class="contact-value"><a href="mailto:qiankun@mail.ru">qiankun@mail.ru</a></p>
     </div>
   </div>
-</section>
-<section class="closing section-wrap reveal">
-<span aria-hidden="true" class="closing-mark">✳</span>
-<p class="eyebrow">Вкусная еда · прекрасные моменты</p>
-<h2>До встречи в ресторане Сюхуа</h2>
-
-<a class="button button-dark" href="#menu"><span class="button-copy">Смотреть меню </span><span aria-hidden="true">↗</span></a>
 </section>

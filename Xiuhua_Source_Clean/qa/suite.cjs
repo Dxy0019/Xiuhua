@@ -59,10 +59,11 @@ async function test() {
       assert.equal(result.code,code,path+' returned '+result.code)
       return result
     }
-    const login = async (username,admin=false) => (await post((admin?'users':'yonghu')+'/login','',new URLSearchParams({username,password}))).token
+    const legal=require('./legal.cjs')
+    const login = async (username,admin=false) => (await post((admin?'users':'yonghu')+'/login','',new URLSearchParams({username,password,...(admin?{}:legal.terms)}))).token
     const a=await login('qaA'), b=await login('qaB'), owner=await login('qaowner',true)
     assert(a&&b&&owner&&a!==b)
-    const inactive=await fetch(base+'yonghu/login',{method:'POST',body:new URLSearchParams({username:'qaInactive',password})})
+    const inactive=await fetch(base+'yonghu/login',{method:'POST',body:new URLSearchParams({username:'qaInactive',password,...legal.terms})})
     const denied=await inactive.json()
     assert(denied.code!==0 && !denied.token,'unusable credential accepted')
     console.log('PASS isolated fixtures and three logins')
@@ -83,6 +84,8 @@ async function test() {
     console.log('PASS cart ownership, prices and batch atomicity')
     const order={mode:'delivery',addressId:701,items:[{...line,cartId:id}],requestId:'a'.repeat(32)}
     order.quoteId=(await post('checkout/quote',a,order)).data.quoteId
+    await legal.verify(context,order)
+    Object.assign(order,legal.offer)
     const submit=()=>post('checkout/submit',a,order)
     const result=(await submit()).data
     assert.equal(Number(result.subtotal),480)
@@ -91,6 +94,7 @@ async function test() {
     assert.equal(sql('SELECT COUNT(*) FROM cart WHERE userid=701'),'0')
     await post('orders/admin/transition',owner,{orderid:result.orderId,action:'accept'})
     assert.equal(sql('SELECT status FROM orders WHERE userid=701'),'已接单')
+    legal.checkOrder(sql,result.orderId)
     console.log('PASS cart +/-, checkout, retry, acceptance')
     // Each check gets its own error report. A failure still blocks the snapshot.
     const failures=[]
@@ -111,6 +115,8 @@ async function test() {
     await check('orders',()=>require('./orders.cjs')(context))
     await check('commerce',()=>require('./commerce.cjs')(context))
     await check('storefront',()=>require('./browser.cjs')(base,level,{a,goodid}))
+    await check('privacy UI',()=>require('./legal-browser.cjs')(context))
+    await check('privacy OTP',()=>require('./legal-otp.cjs')({...context,docker,compose,project}))
     await check('schema',()=>{
       const drill=fs.readFileSync('qa/schema-upgrade.sh','utf8').replaceAll('\r\n','\n')
       console.log(docker(compose('exec','-T','database','sh','-s','--',project),drill))
@@ -156,7 +162,15 @@ async function main(){
   const templateRoot='src/main/webapp/WEB-INF/storefront/'
   const includes=source=>[...source.matchAll(/include file="\/WEB-INF\/storefront\/([^"]+)"/g)].map(m=>m[1])
   const publicParts=includes(home)
-  const adminParts=includes(fs.readFileSync('src/main/webapp/index.jsp','utf8'))
+  const adminHome=fs.readFileSync('src/main/webapp/index.jsp','utf8')
+  const adminParts=includes(adminHome)
+  const versions=source=>new Map([...source.matchAll(/(?:src|href)="(?:\.\/|front\/)assets\/([\w-]+\.(?:css|js))(?:\?v=([^"]+))?"/g)]
+    .map(([,file,version])=>[file,version]))
+  const publicAssets=versions(home), adminAssets=versions(adminHome)
+  for(const name of ['menu.js','menu.css','locale.js','static-copy.js','catalog.js','dish-card.js','cart-images.js']){
+    assert(publicAssets.get(name),'missing version for '+name)
+    assert.equal(adminAssets.get(name), publicAssets.get(name),'admin and public cache versions differ for '+name)
+  }
   assert(!publicParts.includes('editor.jspf'),'public storefront includes admin editor')
   assert.equal(new Set(publicParts).size,publicParts.length,'duplicate public fragments')
   assert.deepEqual(adminParts.sort(),['dish.jspf','editor.jspf','menu.jspf'])

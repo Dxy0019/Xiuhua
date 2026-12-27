@@ -1,18 +1,31 @@
 (function () {
   'use strict';
   var root = new URL('../../../', window.location.href);
-  var views = ['profile','loyalty','addresses','orders','favorites'];
+  var views = ['profile','loyalty','addresses','orders','favorites','privacy'];
+  const accountToken = localStorage.getItem('Token');
+  const accountId = localStorage.getItem('userid');
+  // An open form must never be shown or submitted as the user of a different tab.
+  function sameAccount() {
+    if (localStorage.getItem('Token') === accountToken && localStorage.getItem('userid') === accountId) return true;
+    const account = document.getElementById('xh-account');
+    if (account) account.style.visibility = 'hidden';
+    location.replace('../login/login.jsp');
+    return false;
+  }
+  window.addEventListener('storage', sameAccount);
+  window.addEventListener('pageshow', sameAccount);
   var requestedView = new URLSearchParams(location.search).get('view');
   var initial = views.includes(requestedView) ? requestedView : window.XIUHUA_ACCOUNT_INITIAL_VIEW || 'profile';
   function api(path, options) {
+    if (!sameAccount()) return Promise.reject(new Error('Session changed'));
     var opts = options || {};
     opts.headers = Object.assign({Accept:'application/json'}, opts.headers || {});
-    var token = localStorage.getItem('Token');
-    if (token && token !== 'null') opts.headers.Token = token;
+    if (accountToken && accountToken !== 'null') opts.headers.Token = accountToken;
     return fetch(new URL(path, root), opts).then(function (response) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.json();
     }).then(function (payload) {
+      if (!sameAccount()) throw new Error('Session changed');
       if (payload.code !== 0) {
         var error = new Error(payload.msg || '操作失败 / Ошибка');
         error.code = payload.code;
@@ -60,6 +73,7 @@
     el:'#xh-account',
     data:function () {return {
       lang:XHLocale.lang,languages:false,
+      preferences:null,preferenceBusy:false,preferenceError:false,preferenceSaved:false,
       loyalty:null,tierRules:[],loadingLoyalty:false,loyaltyError:false,
       tab:initial,notice:'',noticeType:'success',loadingProfile:true,savingProfile:false,uploading:false,
       profile:{id:null,gerenzhanghao:'',xingming:'',shoujihaoma:'',xingbie:'',nianling:null,xiangpian:'',money:null},avatarSrc:'',
@@ -94,6 +108,14 @@
       }
     },
     methods:{
+      revealTab:function(){
+        this.$nextTick(function(){
+          const current=this.$el.querySelector('aside [aria-current=page]');
+          if(!current)return;
+          const nav=current.parentElement;
+          if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=current.offsetLeft-nav.offsetLeft-(nav.clientWidth-current.offsetWidth)/2;
+        });
+      },
       displayAddress:function(value){return XHLocale.address(value);},
       orderAddress:function(value){return XHLocale.orderAddress(value);},
       dishName:function(item){
@@ -118,6 +140,25 @@
         document.documentElement.lang=lang==='zh'?'zh-CN':'ru';
         document.title=this.t('个人中心','Личный кабинет')+' · Xiuhua';
         XHLocale.save(lang);
+        this.revealTab();
+      },
+      legalUrl:XHAgreements.url,
+      updatePreferences:async function(documentCode,accepted){
+        if(this.preferenceBusy)return;
+        this.preferenceBusy=true;
+        this.preferenceError=this.preferenceSaved=false;
+        try {
+          if(!accountToken || accountToken==='null')throw new Error();
+          const data=documentCode ? await post('legal/preferences',{
+            document:documentCode,accepted:accepted,version:XHAgreements.version,legalLanguage:this.lang
+          }) : await api('legal/preferences',{cache:'no-store'});
+          if(typeof data.consent!=='boolean' || typeof data.marketing!=='boolean')throw new Error();
+          this.preferences=data;
+          this.preferenceSaved=!!documentCode;
+        } catch(e) {
+          this.preferences=null;
+          this.preferenceError=true;
+        } finally { this.preferenceBusy=false; }
       },
       loadLoyalty:async function(){
         if(this.loadingLoyalty)return;
@@ -155,10 +196,12 @@
       openTab:function (name) {
         if (this.tab===name) return;
         this.tab=name;this.notice='';
+        this.revealTab();
         var url = new URL(location.href);
         url.searchParams.set('view',name);
         history.replaceState(null,'',url.href);
         if (name==='loyalty') this.loadLoyalty();
+        if (name==='privacy') this.updatePreferences();
         if (name==='orders' && !this.ordersLoaded) this.loadOrders();
         if (name==='addresses' && !this.addressesLoaded) this.loadAddresses();
         if (name==='favorites' && !this.favoritesLoaded) this.loadFavorites();
@@ -203,7 +246,7 @@
           if (!data) throw new Error('无法读取个人资料 / Нет данных профиля');
           this.profile={id:data.id,gerenzhanghao:data.gerenzhanghao || '',xingming:data.xingming || '',shoujihaoma:data.shoujihaoma || '',xingbie:data.xingbie || '',nianling:data.nianling,xiangpian:data.xiangpian || '',money:data.money};
           if (/^file\/avatar\/[a-f0-9]{32}$/.test(data.xiangpian)) {
-            var photo=await fetch(new URL(data.xiangpian,root),{headers:{Token:localStorage.getItem('Token') || ''},redirect:'error'});
+            var photo=await fetch(new URL(data.xiangpian,root),{headers:{Token:accountToken || ''},redirect:'error'});
             this.avatarSrc=photo.ok ? URL.createObjectURL(await photo.blob()) : '';
           } else {
             this.avatarSrc=this.imageUrl(data.xiangpian);
@@ -244,9 +287,11 @@
             canvas.toBlob(resolve,file.type==='image/png'?'image/png':'image/jpeg',0.9);
           });
           var data=new FormData();data.append('file',preview,'avatar');
-          var response=await fetch(new URL('file/upload',root),{method:'POST',headers:{Token:localStorage.getItem('Token') || ''},body:data});
+          if (!sameAccount()) return;
+          var response=await fetch(new URL('file/upload',root),{method:'POST',headers:{Token:accountToken || ''},body:data});
           if (!response.ok) throw new Error('HTTP '+response.status);
           var result=await response.json();
+          if (!sameAccount()) return;
           if (result.code!==0) throw new Error(result.msg || '上传失败 / Ошибка загрузки');
           if (result.avatarPath) {
             this.profile.xiangpian=result.avatarPath;
@@ -343,9 +388,10 @@
         }
         finally {this.loadingFavorites=false;}
       },
-      removeFavorite:function (fav) {return favoriteStore.remove(fav.refid);},
+      removeFavorite:function (fav) {if (sameAccount()) return favoriteStore.remove(fav.refid);},
       favoriteUrl:function (fav) {if (fav.tablename==='xiaochixinxi' && /^\d+$/.test(String(fav.refid))) return '../../index.jsp?dish='+encodeURIComponent(fav.refid)+'#menu';return '../../index.jsp#menu';},
       logout:async function () {
+        if (!sameAccount()) return;
         await XiuhuaCustomerSession.logout(root);
         window.location.href='../login/login.jsp';
       }
@@ -354,6 +400,7 @@
       this.setLang(this.lang);
       this.loadProfile();
       if (this.tab==='loyalty') this.loadLoyalty();
+      if (this.tab==='privacy') this.updatePreferences();
       if (this.tab==='orders') this.loadOrders();
       if (this.tab==='addresses') this.loadAddresses();
       if (this.tab==='favorites') this.loadFavorites();

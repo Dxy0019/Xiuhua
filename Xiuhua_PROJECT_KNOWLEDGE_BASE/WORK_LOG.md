@@ -2,7 +2,7 @@
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "WORK_LOG.md"
 software_version: "local-20261227-v23 · 本地未发布 · Maven 1.0-SNAPSHOT"
-document_version: "2.4.1"
+document_version: "2.5.6"
 last_updated: "2026-12-27"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
@@ -10,6 +10,22 @@ analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A
 ---
 
 # 工作日志与历史决策
+
+## 2026-12-27 · 正式浏览版电脑与手机界面 · 文档 2.5.6
+
+下表按提交时间排列，使用莫斯科时间（UTC+3）。12 月 25 日的分类改动一并补记。五次 GitHub Actions 发布均成功，链接分别指向代码差异和发布记录。
+
+| 日期及时间 | 提交 | 本次上线内容 | 发布记录 |
+| --- | --- | --- | --- |
+| 2026-12-25 11:50:04 | [`ed5dd96`](https://github.com/Dxy0019/Xiuhua/commit/ed5dd96316096916919a0ebfd7df0860797d3386) | 手机菜单按现有分类分区，增加中俄标题和分类跳转。 | [51758119652](https://github.com/Dxy0019/Xiuhua/actions/runs/51758119652) |
+| 2026-12-27 19:58:00 | [`93146ef`](https://github.com/Dxy0019/Xiuhua/commit/93146ef1a7f23ab13d400e5f9c0b4d8ca174aac8) | 手机菜单上方加入「ВКУС КИТАЯ」海报和三张招牌菜横幅，支持循环滑动和详情。 | [52141338825](https://github.com/Dxy0019/Xiuhua/actions/runs/52141338825) |
+| 2026-12-27 20:15:39 | [`9730838`](https://github.com/Dxy0019/Xiuhua/commit/9730838693293600c2b43f39e1abd2a844adb44e) | 更新手机页头、搜索、分类、菜品卡片与联系区，加入含「关于我们」的四项悬浮导航。 | [52143560826](https://github.com/Dxy0019/Xiuhua/actions/runs/52143560826) |
+| 2026-12-27 20:29:41 | [`9acdea5`](https://github.com/Dxy0019/Xiuhua/commit/9acdea5e627692704f4daafa054906d51bf1b5c8) | 手机端移除「О нас」内容和入口，底栏改为三项，菜单末尾接联系方式。 | [52145289069](https://github.com/Dxy0019/Xiuhua/actions/runs/52145289069) |
+| 2026-12-27 20:49:56 | [`6d00e4d`](https://github.com/Dxy0019/Xiuhua/commit/6d00e4d5b15d9ab4060fcad1796bdf4b54270724) | 电脑端改为左侧搜索分类、右侧招牌菜轮播和三列菜单。删除旧首屏、介绍模块及其导航，保留手机版三项底栏。 | [52147752006](https://github.com/Dxy0019/Xiuhua/actions/runs/52147752006) |
+
+- 最终发布任务于 2026-12-27 20:51:31 完成。官网首页返回 HTTP 200，统一换行符后与测试版一致。修正了手机页头高度覆盖和电脑端跳转至甜品时侧栏提前上移的问题。
+- 本地预览及线上 Chrome 自动化检查通过，覆盖轮播、搜索、分类、详情、导航、联系信息及手机单双列切换。手机使用触屏模拟，未做实体机验收。
+- 归档时重新对比 `ed5dd96` 与 `6d00e4d` 的 61 张菜品卡片和图片映射，内容一致。只发布静态浏览界面，未部署完整版，未改数据库。详见[维护与回退记录](SHOWCASE_UI_2026-12-27.md)。
 
 ## 2026-12-27 · 本地六阶段及 V23 切换 · 2.4.0
 

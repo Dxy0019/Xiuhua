@@ -2,7 +2,7 @@
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "PROJECT_STATUS.md"
 software_version: "local-20261227-v23 · 本地未发布 · Maven 1.0-SNAPSHOT"
-document_version: "2.4.1"
+document_version: "2.5.6"
 last_updated: "2026-12-27"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
@@ -10,6 +10,14 @@ analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A
 ---
 
 # 当前开发进度与测试状态
+
+## 2026-12-27 · 正式浏览版已更新 · main `6d00e4d`
+
+[官网](https://xiuhuarestaurant.ru/)现已直接展示菜单。电脑端左侧固定搜索和分类，右侧为三张招牌菜轮播及三列菜品。手机端保留首张海报和三张招牌菜，默认双列，底栏为首页、菜单、联系我们。两端均已移除「О нас / 关于我们」及入口。
+
+线上共 7 类、61 道菜，55 道关联照片，6 道保留占位图。中俄双语、价格、份量、预订电话、地图及法律信息入口保留。官网仍为静态浏览版，无登录、积分、收藏、购物车或下单支付。本地完整版 18096 的 V23 和 18097 的 V24 预览均未随本次发布上线。
+
+[浏览版界面与验收记录](SHOWCASE_UI_2026-12-27.md) · [发布工作流](https://github.com/Dxy0019/Xiuhua/actions/runs/52147752006)
 
 ## 2026-12-27 · 本地完整版六阶段整改完成
 

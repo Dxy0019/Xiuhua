@@ -2,7 +2,7 @@
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "CHANGELOG.md"
 software_version: "local-20261227-v23 · 本地未发布 · Maven 1.0-SNAPSHOT"
-document_version: "2.4.1"
+document_version: "2.5.6"
 last_updated: "2026-12-27"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
@@ -10,6 +10,12 @@ analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A
 ---
 
 # 版本及修改记录
+
+## 2026-12-27 · 正式浏览版 `6d00e4d` · 文档 2.5.6
+
+- 2026-12-25 的 `ed5dd96` 增加手机菜单分类分区。12 月 27 日依次发布 `93146ef`、`9730838`、`9acdea5`、`6d00e4d`，完成手机轮播、导航简化及桌面菜单布局，移除两端「О нас」。
+- 本轮改动涉及 `public/index.html` 和新增的 `public/assets/site-images/taste-of-china.jpg`。保留原有菜品、图片关联和联系方式，无数据库迁移、交易接口或完整版发布。
+- [发布及验收说明](SHOWCASE_UI_2026-12-27.md) · [逐次提交与工作流](WORK_LOG.md)
 
 ## 2026-12-27 · local-20261227-v23 · 文档 2.4.0
 

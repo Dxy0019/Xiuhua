@@ -9,12 +9,12 @@
   <title>Оформление заказа · 秀华餐厅</title>
   <script>
     if (sessionStorage.getItem('accountTableName') === 'users' && sessionStorage.getItem('token')) {
-      location.replace('../../index.jsp?view=menu-admin-v2#menu');
+      location.replace('../../../index.jsp?section=menu');
     }
   </script>
   <link rel="stylesheet" href="../../assets/cyrillic-font.css">
   <link rel="stylesheet" href="../../assets/checkout.css?v=11">
-<script src="../../assets/locale.js?v=1"></script>
+<script src="../../assets/locale.js?v=24"></script>
 </head>
 <body>
 <div id="app" v-cloak>
@@ -116,7 +116,9 @@
         </fieldset>
         <aside>
           <h2>{{t('您的订单','Ваш заказ')}}</h2>
-          <p v-if="!items.length">{{t('购物车为空','Корзина пуста')}}</p>
+          <p v-if="cartChanged" role="alert">{{t('购物车已变动，请返回购物车重新确认','Корзина изменилась. Вернитесь в корзину и проверьте заказ.')}}</p>
+          <p v-else-if="loadingCart" role="status">{{t('正在读取购物车…','Загрузка корзины…')}}</p>
+          <p v-else-if="!items.length && !error">{{t('购物车为空','Корзина пуста')}}</p>
           <div v-for="item in displayItems" :key="item.goodid" class="dish">
             <span>{{lang==='ru' && item.ruName || item.goodname}}</span>
             <small>{{item.buynumber}} {{t('份','шт.')}}</small>
@@ -147,6 +149,7 @@
 </div>
 <script src="../../js/vue.js"></script>
 <script src="../../assets/phone.js?v=1"></script>
-<script src="../../assets/checkout-v13.2.js?v=quote2"></script>
+<script src="../../assets/cart-state.js?v=24"></script>
+<script src="../../assets/checkout-v13.2.js?v=quote3"></script>
 </body>
 </html>

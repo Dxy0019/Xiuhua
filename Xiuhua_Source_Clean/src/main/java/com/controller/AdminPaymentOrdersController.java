@@ -1,5 +1,6 @@
 package com.controller;
 
+import com.service.order.OrderRules;
 import com.utils.R;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -62,11 +63,22 @@ public class AdminPaymentOrdersController {
         String batch=grouped+" ORDER BY newest DESC,group_key DESC,owner DESC LIMIT ? OFFSET ?";
         List<Map<String,Object>> lines=db.queryForList(
             "SELECT o.id,o.orderid,o.goodid,h.delivery_fee AS deliveryFee,h.mode AS fulfillmentMode,"+
+            "h.status AS headerState,p.status AS attemptState,h.user_id AS headerOwner,"+
             "h.payment_mode AS paymentMode,h.payment_status AS verifiedStatus,o.userid,o.goodname,"+
             "o.buynumber,o.price,o.total,o.address,o.status,DATE_FORMAT(o.addtime,'%Y-%m-%d %H:%i:%s') AS addtime, "+
             PAY+" AS paymentStatus,p.amount AS paymentAmount,CASE WHEN p.id IS NOT NULL THEN 1 ELSE 0 END AS paymentTracked"+
             FROM+" JOIN ("+batch+") batch ON BINARY ("+GROUP_KEY+")=BINARY batch.group_key AND o.userid=batch.owner "+
             "ORDER BY batch.newest DESC,batch.group_key DESC,batch.owner DESC,o.orderid,o.id",pageArgs.toArray());
+        for (Map<String,Object> row:lines) {
+            Object attempt=row.remove("attemptState");
+            Object state=row.remove("headerState");
+            Object owner=row.remove("headerOwner");
+            boolean consistent=state!=null && state.equals(row.get("status")) && owner!=null && owner.equals(row.get("userid"));
+            OrderRules rules=OrderRules.of(state,row.get("fulfillmentMode"),row.get("paymentMode"),
+                    row.get("verifiedStatus"),attempt!=null && !"canceled".equals(attempt));
+            row.put("statusCode",rules.phase().name());
+            row.put("availableActions",consistent ? rules.actions(true) : List.of());
+        }
         Map<String,Object> data=new HashMap<String,Object>();
         data.put("list",lines);data.put("total",count);data.put("totalPage",pages);data.put("currPage",page);
         return R.ok().put("data",data);

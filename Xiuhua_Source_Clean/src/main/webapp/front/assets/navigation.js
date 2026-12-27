@@ -67,13 +67,8 @@ document.addEventListener('click', event => {
 
   const dropdown = document.querySelector('.account-dropdown');
   document.getElementById('headerAccountLogout').addEventListener('click', async () => {
-    const token = localStorage.getItem('Token');
-    try {
-      if (token) await fetch(new URL('yonghu/logout', root), {method:'POST', headers:{Token:token}});
-    } finally {
-      ['Token','role','sessionTable','adminName','userid','userTable'].forEach(key => localStorage.removeItem(key));
-      location.assign('./index.jsp');
-    }
+    await XiuhuaCustomerSession.logout(root);
+    location.assign('./index.jsp');
   });
   const loginLabel = account.getAttribute('aria-label');
   const root = new URL('../', location.href);
@@ -92,7 +87,7 @@ document.addEventListener('click', event => {
         const {code,data} = await response.json();
         if (code === 0 && data && data.enabled === true && Number.isSafeInteger(data.points)) {
           balance = data.points;
-          label = XHLocale.t('会员积分','Программа лояльности')+' · '+balance;
+          label = XHLocale.accountTitles[XHLocale.lang].loyalty+' · '+balance;
         } else if (code === 0 && data && data.enabled === false) {
           balance = 0;
           label = XHLocale.t('积分规则预览','Предварительные условия программы лояльности');

@@ -1,0 +1,4 @@
+services:
+  web:
+    environment:
+      CATALINA_OPTS: "-javaagent:/tmp/agent.jar=destfile=/tmp/xiuhua-qa.exec,includes=com.*,append=true"

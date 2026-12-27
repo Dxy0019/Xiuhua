@@ -65,10 +65,8 @@
     document.getElementById('xho-next').disabled=busy||page>=totalPage;
   }
   var ACTIONS = {
-    '未支付':[{name:'确认接单 / Принять',act:'accept',cls:'xho-primary'},{name:'取消订单',act:'cancel',cls:'xho-danger'}],
-    '已接单':[{name:'开始制作 / Готовить',act:'prepare',cls:'xho-primary'},{name:'取消订单',act:'cancel',cls:'xho-danger'}],
-    '制作中':[{name:'开始配送 / В пути',act:'dispatch',cls:'xho-primary'},{name:'取消订单',act:'cancel',cls:'xho-danger'}],
-    '配送中':[{name:'订单完成 / Завершить',act:'complete',cls:'xho-primary'}]
+    accept:['确认接单','Принять'], prepare:['开始制作','Готовить'], dispatch:['开始配送','В пути'],
+    complete:['订单完成','Завершить'], cancel:['取消订单','Отменить заказ']
   };
   function card(g) {
     var article=el('article','xho-card');
@@ -103,16 +101,13 @@
       total.appendChild(el('small','',label('配送费','Доставка')+' · '+fee));
     }
     if(g.modern && !g.mixed) {
-      (ACTIONS[g.status]||[]).forEach(function (a) {
-        if (!order.paymentMode || order.paymentMode==='legacy') return;
-        if (a.act==='cancel') {
-          if (order.verifiedStatus!=='refunded' && (order.verifiedStatus!=='unpaid' || !['not_started','canceled'].includes(g.paymentStatus))) return;
-        } else if (order.verifiedStatus!=='paid' && !(order.paymentMode==='offline' && order.verifiedStatus==='unpaid')) return;
-        if (order.fulfillmentMode==='pickup' && a.act==='dispatch')
-          a={name:'确认已自提 / Заказ выдан',act:'complete',cls:a.cls};
-        var button=el('button','xho-btn '+a.cls,a.act==='cancel'?label('取消订单','Отменить заказ'):bilingual(a.name));button.type='button';
+      (order.availableActions || []).forEach(function (act) {
+        if (!Object.hasOwn(ACTIONS,act)) return;
+        var title=act==='complete' && order.fulfillmentMode==='pickup' ? ['确认已自提','Заказ выдан'] : ACTIONS[act];
+        var button=el('button','xho-btn '+(act==='cancel'?'xho-danger':'xho-primary'),label(title[0],title[1]));
+        button.type='button';
         button.disabled=busy;
-        button.addEventListener('click',function(){transition(g,a.act);});
+        button.addEventListener('click',function(){transition(g,act);});
         actions.appendChild(button);
       });
     }

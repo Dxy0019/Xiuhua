@@ -20,8 +20,10 @@ services:
       - ./db/migrations/V19_orders.sql:/docker-entrypoint-initdb.d/08-V19_orders.sql:ro
       - ./db/migrations/V20_commerce.sql:/docker-entrypoint-initdb.d/09-V20_commerce.sql:ro
       - ./db/migrations/V21_domain_schema.sql:/docker-entrypoint-initdb.d/10-V21_domain_schema.sql:ro
+      - ./db/migrations/V22_domain_categories.sql:/docker-entrypoint-initdb.d/11-V22_domain_categories.sql:ro
+      - ./db/migrations/V23_dish_media.sql:/docker-entrypoint-initdb.d/12-V23_dish_media.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysql -h127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" \"$$MYSQL_DATABASE\" -e 'SELECT COUNT(*) FROM dishes' >/dev/null 2>&1"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h127.0.0.1 -u\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -NBe 'SELECT MAX(version_no) FROM xiuhua_schema_history' | grep -qx 23"]
       interval: 5s
       timeout: 5s
       retries: 40

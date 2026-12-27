@@ -1,6 +1,7 @@
 package com.controller;
 
-import java.util.Arrays;
+import com.service.AccountAccessService;
+import com.service.AccountAccessService.Account;
 import java.util.Map;
 import java.util.regex.Pattern;
 import javax.servlet.http.HttpServletRequest;
@@ -30,7 +31,7 @@ import com.utils.LoginThrottle;
 public class CustomerController {
     @Autowired
     private CustomerService customerService;
-    @Autowired private com.service.AccountAccessService access;
+    @Autowired private AccountAccessService access;
 
     @RequestMapping(value="/access/{id}", method=RequestMethod.POST)
     public R updateAccess(@PathVariable("id") Long id, @RequestBody Map<String,Boolean> body, HttpServletRequest request) {
@@ -60,18 +61,13 @@ public class CustomerController {
         String throttleKey = "customer:account:" + account.toLowerCase(java.util.Locale.ROOT);
         if (LoginThrottle.blocked(source, 30) || LoginThrottle.blocked(throttleKey)) return R.error(429, "尝试次数过多，请10分钟后再试 / Слишком много попыток");
         if (account.isEmpty() || password == null || password.isEmpty()) return R.error("请输入账号和密码 / Введите логин и пароль");
-        CustomerEntity user = customerService.selectOne(new EntityWrapper<CustomerEntity>().eq("gerenzhanghao", account));
-        if (user == null || access.disabled(user.getId()) || !PasswordSecurity.matches(password, user.getMima())) {
+        String token = access.authenticate(Account.CUSTOMER, account, password);
+        if (token == null) {
             LoginThrottle.fail(throttleKey);
             LoginThrottle.fail(source);
             return R.error("账号或密码不正确 / Неверный логин или пароль");
         }
         LoginThrottle.success(throttleKey);
-        if (!PasswordSecurity.isHashed(user.getMima())) {
-            user.setMima(PasswordSecurity.hash(password));
-            customerService.updateById(user);
-        }
-        String token = tokenService.generateToken(user.getId(), user.getGerenzhanghao(), "yonghu", "用户");
         return R.ok().put("token", token);
     }
 
@@ -139,18 +135,9 @@ public class CustomerController {
     public R changePassword(@RequestBody Map<String, String> data, HttpServletRequest request) {
         if (!"yonghu".equals(request.getAttribute("tableName"))) return R.error(403, "无权限");
         Long id = (Long) request.getAttribute("userId");
-        CustomerEntity user = customerService.selectById(id);
-        if (user != null && user.getGerenzhanghao().startsWith(com.utils.TestPhoneOtp.ACCOUNT_PREFIX)) return R.error(403, "验证码账号无需密码 / Пароль не нужен");
-        if (user == null || !PasswordSecurity.matches(data.get("currentPassword"), user.getMima()))
-            return R.error("原密码不正确 / Неверный текущий пароль");
-        String next = data.get("newPassword");
-        if (!PasswordSecurity.validNewPassword(next)) return R.error("新密码需要8–72个字符 / Новый пароль: 8–72 символа");
-        if (PasswordSecurity.matches(next, user.getMima())) return R.error("新密码不能与原密码相同 / Выберите другой пароль");
-        user.setMima(PasswordSecurity.hash(next));
-        customerService.updateById(user);
-        tokenService.delete(new EntityWrapper<com.entity.TokenEntity>().eq("userid", id).eq("tablename", "yonghu"));
-        request.getSession().invalidate();
-        return R.ok("密码已修改，请重新登录 / Пароль изменён, войдите снова");
+        R result = access.changePassword(Account.CUSTOMER, id, data.get("currentPassword"), data.get("newPassword"));
+        if (Integer.valueOf(0).equals(result.get("code"))) request.getSession().invalidate();
+        return result;
     }
 
     /**
@@ -238,8 +225,7 @@ public class CustomerController {
             // Admin may update profile data; never accept a raw password in the old update route.
             try { normalizeAdminPhone(yonghu); }
             catch (IllegalArgumentException ex) { return R.error(400, ex.getMessage()); }
-            yonghu.setMima(null);
-            customerService.updateById(yonghu);
+            return access.updateCustomerAsAdmin(yonghu);
         }
         return R.ok();
     }
@@ -248,11 +234,7 @@ public class CustomerController {
      * 删除
      */
     @org.springframework.web.bind.annotation.PostMapping("/delete")
-    public R delete(@RequestBody Long[] ids){
-        if (ids==null || ids.length==0 || Arrays.asList(ids).contains(null)) return R.error(400,"请选择账号");
-        tokenService.delete(new EntityWrapper<com.entity.TokenEntity>().eq("tablename","yonghu").in("userid",Arrays.asList(ids)));
-        customerService.deleteBatchIds(Arrays.asList(ids));
-        return R.ok();
+    public R delete(@RequestBody Long[] ids, HttpServletRequest request) {
+        return access.deleteAccounts(Account.CUSTOMER, ids, (Long) request.getAttribute("userId"));
     }
-
 }

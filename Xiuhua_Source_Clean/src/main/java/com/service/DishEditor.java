@@ -11,7 +11,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class DishEditor {
     private final DishService dishes;
-    public DishEditor(DishService dishes) { this.dishes = dishes; }
+    private final CategoryService categories;
+
+    public DishEditor(DishService dishes, CategoryService categories) {
+        this.dishes = dishes;
+        this.categories = categories;
+    }
 
     private String validateDish(DishEntity dish, boolean create) {
         if (dish == null) return "缺少菜品信息 / Укажите блюдо";
@@ -28,9 +33,13 @@ public class DishEditor {
         if (price != null && (price.signum() < 0 || price.compareTo(BigDecimal.valueOf(10000000)) > 0
                 || price.stripTrailingZeros().scale() > 2))
             return "价格无效，最多两位小数 / Укажите цену с точностью до копейки";
+        // The image pointer is owned by DishMediaService. An editor opened before
+        // another upload must not restore a stale image during a price change.
+        dish.setMeishitupian(null);
+        if (!categories.bindCategory(dish, create))
+            return "请选择有效的菜品分类 / Выберите существующую категорию";
         return null;
     }
-
 
     public R create(DishEntity dish) {
         String error = validateDish(dish, true);

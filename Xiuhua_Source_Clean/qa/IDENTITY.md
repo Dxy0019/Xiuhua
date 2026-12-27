@@ -2,6 +2,10 @@
 
 2026-12-26 · 本地完整版 · SEC01、SEC04、SEC05、SEC06
 
+## 2026-12-27 · 账号与图片事务
+
+账号行锁覆盖密码登录、旧口令升级及改密。删除账号前检查关联数据。菜品图片只能通过媒体接口更换，常规菜品编辑忽略图片路径。恢复 V23 备份时应同时恢复数据库、媒体卷和上传卷，保留原始文件名并核对活动对象摘要。
+
 ## 接口使用范围
 
 2026-12-27 复核。旧编辑器已移除，保留固定的 option 分类列表接口并测试兼容性。前台使用 menu-categories/labels，后台通过分类管理维护名称。
@@ -12,7 +16,7 @@
 | 顾客 | AuthorizationInterceptor 中列出的本人资料、头像、地址、购物车、订单、结账、积分，以及由测试开关保护的支付。具体资源归属由各业务接口再检查 |
 | 管理员 | users 表中具有管理员角色的有效账号。配置、后台及其他管理接口不能由顾客访问。管理员不能以顾客身份读取头像、购物车或提交订单 |
 
-应用启动前需要完整 V21 结构，身份字段由 V17_identity.sql 引入。POST /yonghu/access/{id} 需要管理员 Token，JSON 字段 disabled 为布尔值，切换顾客状态时撤销该顾客已有令牌。新代码从 request.getAttribute 读取 userId、role、tableName 和 username，旧 JSP 兼容属性仍写入会话。会话 Cookie 本身不能代替 Token。
+本地完整版应用启动前需要完整 V23 结构，身份字段由 V17_identity.sql 引入。POST /yonghu/access/{id} 需要管理员 Token，JSON 字段 disabled 为布尔值，切换顾客状态时撤销该顾客已有令牌。新代码从 request.getAttribute 读取 userId、role、tableName 和 username，旧 JSP 兼容属性仍写入会话。会话 Cookie 本身不能代替 Token。
 
 反向代理部署时设置 XIUHUA_PUBLIC_ORIGIN 为精确来源，例如含协议、无路径、无尾部斜线的公开站点地址。正式环境显式设置 XIUHUA_ENV=production 并关闭两个测试开关。正式模式拒绝旧明文密码，需先迁移账号并更换默认账号凭据。登录失败计数按来源及账号分别维护，单进程内 10 分钟内达到 30 次或 6 次后限制。多实例部署需要统一限流和可信代理 IP 配置。后台 POST 审计只记录发起者数字 ID 和处理方法，表示尝试，不表示成功，仍需独立集中审计。
 

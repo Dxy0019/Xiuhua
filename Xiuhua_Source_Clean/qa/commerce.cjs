@@ -65,6 +65,8 @@ module.exports=async function commerce({base,a,b,owner,post,sql,goodid}){
   sql("DELETE FROM xiuhua_refunds WHERE refund_id='qa-transit'")
   await transition('complete')
   const balance=await summary(a)
+  assert.deepEqual(balance.tiers.map(t=>[t.minimum,t.delivery,t.restaurant]),
+    [[0,10,3],[5000,10,5],[30000,10,10],[60000,15,15],[90000,20,20]])
   assert.equal(balance.enabled,true)
   assert.equal(balance.points,48)
   assert.equal(balance.spend,480)

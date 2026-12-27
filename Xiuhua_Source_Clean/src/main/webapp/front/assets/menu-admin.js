@@ -2,7 +2,7 @@
   'use strict';
   const token = sessionStorage.getItem('token');
   if (!window.XiuhuaAdminMenuMode) return;
-  const root = new URL('../', location.href);
+  const root = new URL(document.body.dataset.context, location.origin);
 
   async function api(path, options = {}) {
     const headers = new Headers(options.headers);
@@ -53,18 +53,19 @@
   let activeDish = null;
   let createdDishId = null;
   const addButton = document.getElementById('menuAdminAdd');
-  function openEditor(dish) {
+  function showEditor(dish) {
     activeDish = dish;
     createdDishId = null;
     form.reset();
     status.textContent = '';
     document.getElementById('menuAdminTitle').textContent = dish
       ? XHLocale.t('编辑菜品','Редактирование блюда') : XHLocale.t('添加菜品','Добавить блюдо');
-    document.getElementById('menuAdminCategoryField').hidden = !!dish;
+    document.getElementById('menuAdminCategoryField').hidden = false;
     document.getElementById('menuAdminUploadAction').hidden = !dish;
     document.getElementById('menuAdminPhotoLabel').textContent = dish
       ? XHLocale.t('替换图片','Заменить фото') : XHLocale.t('菜品图片（可选）','Фото блюда (необязательно)');
-    fields.category.required = !dish;
+    fields.category.required = true;
+    fields.category.value = dish ? String(dish.categoryId) : '';
     fields.saveDish.textContent = dish ? XHLocale.t('保存资料','Сохранить') : XHLocale.t('添加菜品','Добавить блюдо');
     for (const field of ['xiaochimingcheng', 'russianname', 'jianjie', 'portiontext', 'price']) {
       fields[field].value = dish?.[field] ?? '';
@@ -72,7 +73,9 @@
     busy(false);
     dialog.showModal();
   }
-  addButton.addEventListener('click', async () => {
+  addButton.addEventListener('click', () => openEditor(null));
+  async function openEditor(dish) {
+    if (addButton.disabled || dialog.open || pending) return;
     addButton.disabled = true;
     const notice = document.getElementById('menuAdminNotice');
     try {
@@ -80,21 +83,21 @@
       const limit = 100;
       for (let page = 1; ; page++) {
         const {data} = await api('menu-categories/list?page=' + page + '&limit=' + limit);
-        for (const row of data.list) if (row.xiaochileixing) categories.set(row.xiaochileixing, XHLocale.t(row.xiaochileixing,row.russianname || row.xiaochileixing));
+        for (const row of data.list) if (row.xiaochileixing) categories.set(String(row.id), XHLocale.t(row.xiaochileixing,row.russianname || row.xiaochileixing));
         if (data.list.length < limit || page >= data.totalPage) break;
       }
       if (!categories.size) throw new Error(XHLocale.t('请先在后台创建菜品分类','Сначала создайте категорию'));
       fields.category.replaceChildren(new Option(XHLocale.t('请选择分类','Выберите категорию'), ''),
-        ...Array.from(categories, ([name,label]) => new Option(label, name)));
+        ...Array.from(categories, ([id,label]) => new Option(label, id)));
       notice.hidden = true;
-      openEditor(null);
+      showEditor(dish);
     } catch (error) {
       notice.textContent = XHLocale.message(error.message) || XHLocale.t('分类加载失败','Не удалось загрузить категории');
       notice.hidden = false;
     } finally {
       addButton.disabled = false;
     }
-  });
+  }
   let pending = false;
   function busy(value) {
     pending = value;
@@ -144,6 +147,7 @@
     if (!confirm(editing ? XHLocale.t('保存菜品信息？','Сохранить изменения?') : XHLocale.t('添加这道菜？','Добавить блюдо?'))) return;
     const dish = {
       xiaochimingcheng: name,
+      categoryId: fields.category.value,
       russianname: fields.russianname.value.trim(),
       jianjie: fields.jianjie.value.trim(),
       portiontext: fields.portiontext.value.trim(),
@@ -154,7 +158,6 @@
       perform(() => api('menu/update', json(dish)), XHLocale.t('保存失败','Ошибка сохранения'));
       return;
     }
-    dish.xiaochileixing = fields.category.value;
     dish.xinxibianhao = 'MENU-' + Date.now() + '-' + Math.floor(Math.random() * 1000000);
     const file = fields.photo.files[0];
     perform(async () => {

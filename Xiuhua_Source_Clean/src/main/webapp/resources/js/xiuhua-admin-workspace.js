@@ -5,6 +5,8 @@
   const overview = document.getElementById('overviewContent');
   const heading = document.getElementById('moduleTitle');
   const orderWorkspace = document.getElementById('adminOrderWorkspace');
+  const menuWorkspace = document.getElementById('adminMenuWorkspace');
+  window.XiuhuaAdminMenuMode = !!menuWorkspace;
   const status = document.getElementById('moduleStatus');
   const links = [...document.querySelectorAll('.navigation a'), ...document.querySelectorAll('.account a')];
   const home = new URL(document.body.dataset.context + 'index.jsp', location.origin);
@@ -37,6 +39,7 @@
     observer?.disconnect();
     workspace.hidden = true;
     orderWorkspace.hidden = true;
+    if (menuWorkspace) menuWorkspace.hidden = true;
     overview.hidden = false;
     frame.removeAttribute('src');
     activate(links[0]);
@@ -47,33 +50,28 @@
     activate(link);
     heading.textContent = link.textContent.trim();
     frame.title = heading.textContent;
-    const nativeOrder = url.pathname === home.pathname && url.searchParams.get('section') === 'orders';
-    orderWorkspace.hidden = !nativeOrder;
-    const nativeData = window.XiuhuaAdminData.supports(url.searchParams.get('section'));
+    const section = url.searchParams.get('section');
+    const nativeOrder = section === 'orders';
+    const nativeMenu = section === 'menu';
+    const nativeData = window.XiuhuaAdminData.supports(section);
     if (!nativeData) window.XiuhuaAdminData.close();
-    frame.hidden = nativeOrder || nativeData;
+    if (menuWorkspace) menuWorkspace.hidden = !nativeMenu;
+    orderWorkspace.hidden = !nativeOrder;
+    frame.hidden = nativeOrder || nativeData || nativeMenu;
     overview.hidden = true;
     workspace.hidden = false;
-    if (nativeData) {
+    if (frame.hidden) {
       frame.removeAttribute('src');
       status.hidden = true;
-      window.XiuhuaAdminData.open(url.searchParams.get('section'));
-      return;
-    }
-    if (nativeOrder) {
-      frame.removeAttribute('src');
-      status.hidden = true;
-      window.dispatchEvent(new CustomEvent('xiuhua:orders-open', {detail:url.search}));
+      if (nativeData) window.XiuhuaAdminData.open(section);
+      if (nativeOrder) window.dispatchEvent(new CustomEvent('xiuhua:orders-open', {detail:url.search}));
       return;
     }
     status.textContent = document.documentElement.lang === 'ru' ? 'Загрузка…' : '正在加载…';
     status.hidden = false;
-    frame.classList.remove('menu-frame');
     frame.style.height = '';
     frame.style.visibility = 'hidden';
     frame.src = url.href;
-    overview.hidden = true;
-    workspace.hidden = false;
   }
   function route(url) {
     if (url.origin !== home.origin) return null;
@@ -91,6 +89,15 @@
     const url = new URL(link.href);
     const target = route(url);
     if (!target) return;
+    // Only the dedicated editor response includes the shared menu and editor assets.
+    if (url.searchParams.get('section') === 'menu') {
+      if (target === current) event.preventDefault();
+      return;
+    }
+    if (menuWorkspace && !menuWorkspace.hidden) {
+      if (url.pathname === home.pathname) return;
+      history.replaceState(null, '', home);
+    }
     if (embedded && target === current && frame.contentWindow.location.href === url.href) return;
     event.preventDefault();
     if (target === current && !frame.hidden && frame.src === url.href) {
@@ -101,7 +108,11 @@
     else openModule(url,target);
   }
   document.addEventListener('click', event => navigate(event,false));
-  document.querySelector('.locale').addEventListener('click', () => {
+  document.querySelector('.locale').addEventListener('click', event => {
+    if (menuWorkspace && !menuWorkspace.hidden && event.target.closest('[data-locale]')) {
+      location.reload();
+      return;
+    }
     crumb.textContent=(current || links[0]).textContent.trim();
     if (!current) return;
     heading.textContent = current.textContent.trim();
@@ -121,32 +132,15 @@
     if (url.href === 'about:blank') return;
     if (url.pathname === login.pathname) { location.replace(login.href); return; }
     if (url.pathname === home.pathname) { showOverview(); return; }
-    const style = doc.createElement('style');
-    style.textContent = [
-      'html,body{height:auto!important;min-height:0!important;background:transparent!important}',
-      'body{margin:0!important}',
-      '.site-header,.site-footer,main#main>section:not(#menu),#menuAdminToolbar a{display:none!important}',
-      'main#main{margin:0!important;padding:0!important;width:100%!important;min-height:0!important}',
-      '#menu{padding-top:0!important}'
-    ].join('');
-    doc.head.append(style);
     doc.addEventListener('click', event => navigate(event,true));
     function fit() {
       const height = Math.max(360, doc.body.offsetHeight + 20);
       if (frame.style.height !== height + 'px') frame.style.height = height + 'px';
     }
     observer?.disconnect();
-    // A native dialog centers inside its own viewport. Keep the menu frame
-    // viewport-sized so its dialog never centers halfway down the dish list.
-    const menuFrame = !!doc.getElementById('menuAdminDialog');
-    frame.classList.toggle('menu-frame', menuFrame);
-    if (menuFrame) {
-      frame.style.height = '';
-    } else {
-      observer = new ResizeObserver(fit);
-      observer.observe(doc.body);
-      fit();
-    }
+    observer = new ResizeObserver(fit);
+    observer.observe(doc.body);
+    fit();
     status.hidden = true;
     frame.style.visibility = 'visible';
   });

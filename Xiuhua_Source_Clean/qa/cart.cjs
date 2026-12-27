@@ -14,7 +14,12 @@ module.exports = async function cart({base,a,b,owner,post,sql,goodid}) {
   assert(aId>0)
   assert.equal(sql('SELECT COUNT(*) FROM cart WHERE userid=702'),'0')
   const item={goodid,tablename:'xiaochixinxi',buynumber:1,userid:701,goodname:'QA ignored',price:1,discountprice:1}
-  await post('cart/add',b,item)
+  const create={...item,expectedQuantity:0}
+  const added=await post('cart/add',b,create)
+  assert.deepEqual(added.data.list.map(row=>[row.userid,row.goodid,row.buynumber]),[[702,goodid,1]])
+  await post('cart/save',b,create,409)
+  await post('cart/save',b,{...item,expectedQuantity:1},400)
+  assert.equal(sql('SELECT buynumber FROM cart WHERE userid=702'),'1')
   const bId=Number(sql("SELECT id FROM cart WHERE userid=702 AND goodid="+goodid))
   assert(bId>0 && aId!==bId)
   const valid = "SELECT COUNT(*) FROM cart c JOIN dishes d ON c.goodid=d.id WHERE c.userid=702 "+
@@ -40,11 +45,13 @@ module.exports = async function cart({base,a,b,owner,post,sql,goodid}) {
   await post('cart/delete',b,[bId,bId],400)
   for(const qty of [0,100,1.5]) await post('cart/update',b,{id:bId,buynumber:qty},400)
   assert.equal(state(),before)
-  await post('cart/update',b,{...item,id:bId,buynumber:2})
+  const updated=await post('cart/update',b,{...item,id:bId,buynumber:2,expectedQuantity:1})
+  assert.deepEqual(updated.data.list.map(row=>[row.id,row.buynumber]),[[bId,2]])
   assert.equal(sql(valid+' AND c.buynumber=2'),'1')
   await post('cart/save',b,item)
   assert.equal(sql("SELECT buynumber FROM cart WHERE userid=702"),'3')
-  await post('cart/delete',b,[bId])
+  const removed=await post('cart/delete',b,[bId])
+  assert.deepEqual(removed.data.list,[])
   assert.equal(sql('SELECT COUNT(*) FROM cart WHERE userid=702'),'0')
   assert.equal(sql("SELECT buynumber FROM cart WHERE userid=701 AND id="+aId),'1')
 }

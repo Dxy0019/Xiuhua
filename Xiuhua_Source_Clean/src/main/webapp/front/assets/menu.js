@@ -4,11 +4,11 @@
  const admin = window.XiuhuaAdminMenuMode;
  const favoritesButton = $('headerFavorites');
  const favoriteDish = $('favoriteDish');
- const favorites = window.XiuhuaFavorites.create(new URL('../',location.href), {
+ const favorites = admin ? null : window.XiuhuaFavorites.create(XiuhuaShowcase.root, {
    onChange:syncFavorites, onError:XiuhuaShowcase.showToast
  });
- const liked = favorites.ids;
- const labelsRequest = fetch(new URL('../menu-categories/labels',location.href),{cache:'no-store'})
+ const liked = favorites?.ids;
+ const labelsRequest = fetch(new URL('menu-categories/labels',XiuhuaShowcase.root),{cache:'no-store'})
    .then(response => response.ok ? response.json() : null)
    .then(result => result?.code === 0 ? result.data : {}).catch(() => ({}));
  const [items,categoryLabels]=await Promise.all([XiuhuaShowcase.menu(),labelsRequest]);
@@ -21,11 +21,11 @@
  const categoryFilters=$('categoryFilters');
  const categories=new Map();
  for (const card of cards) {
-   const key=card.dataset.category;
+   const key=card.dataset.categoryId;
    if (!categories.has(key)) {
      const heading=document.createElement('h3');
      heading.className='menu-category-heading';
-     heading.textContent=XHLocale.t(key,card.dataset.categoryRu);
+     heading.textContent=XHLocale.t(card.dataset.category,card.dataset.categoryRu);
      categories.set(key,{heading,cards:[]});
    }
    categories.get(key).cards.push(card);
@@ -89,7 +89,7 @@
    const onlyFavorites = !admin && favoritesButton.getAttribute('aria-pressed') === 'true';
    let count = 0;
    for (const card of cards) {
-     const {id, category, search} = card.dataset;
+     const {id, categoryId:category, search} = card.dataset;
      card.hidden = (!groupedMenu() && current && category !== current) ||
        !search.includes(query) || (onlyFavorites && !liked.has(id));
      if (!card.hidden) count++;
@@ -105,6 +105,7 @@
  }
  $('dishSearch').addEventListener('input',applyFilters);
  arrangeMenu();
+ if (admin) return;
  function paintFavorite(button, active) {
    button.setAttribute('aria-pressed',String(active));
    if(!button.classList.contains('dish-favorite'))button.textContent=active?'♥':'♡';
@@ -129,7 +130,7 @@
   if(selected)paintFavorite(favoriteDish,liked.has(selected.dataset.id));
    applyFilters();
  }
- if(!window.XiuhuaAdminMenuMode)cards.forEach(card=>{
+ cards.forEach(card=>{
    const button=document.createElement('button');
    button.type='button';button.className='dish-favorite';
    button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
@@ -141,7 +142,7 @@
    const selected = XiuhuaDishCard.current();
    if (selected) favorites.toggle(selected.dataset.id);
  });
- if (!admin) favorites.start();
+ favorites.start();
  const dishId = new URLSearchParams(location.search).get('dish');
  const linkedCard = cards.find(card=>card.dataset.id===dishId);
  if (linkedCard) XiuhuaDishCard.open(linkedCard);

@@ -21,23 +21,28 @@ async function workspace(base,owner,dishCount) {
         'document.querySelector("#adminDataWorkspace tbody") && !document.querySelector("#adminDataWorkspace > p[role=status]:not([hidden])") && '+
         'document.querySelector("#adminDataWorkspace tbody tr")')
     }
-    const menu='.navigation a[href*="menu-admin-v4"]'
+    const menu='.navigation a[href$="section=menu"]'
     const frame='document.getElementById("moduleFrame")'
     const inside=selector=>frame+'.contentDocument?.querySelector('+JSON.stringify(selector)+')'
     const visible='!'+frame+'.hidden && '+frame+'.style.visibility==="visible" && '
+    const editorReady=frame+'.hidden && !'+frame+'.hasAttribute("src") && document.querySelector("#adminMenuWorkspace .menu-admin-controls")'
     await click(menu)
-    await until('menu editor',visible+inside('#menuAdminDialog')+' && '+inside('.menu-admin-controls'))
+    await until('native menu editor',editorReady)
     await click(menu)
-    await until('menu editor second click',visible+inside('.menu-admin-controls'))
+    await until('menu editor second click',editorReady)
+    await click('.menu-admin-controls button:first-child')
+    await until('current dish category','document.querySelector("#menuAdminDialog[open] select[name=category]")?.value === document.querySelector(".dish-card").dataset.categoryId && !!document.querySelector(".dish-card").dataset.categoryId')
+    await click('#menuAdminDialog [name=closeEditor]')
+    await until('editor closed','!document.querySelector("#menuAdminDialog").open')
     await click('.account summary')
     await click('#dashboardProfile')
     await until('admin profile',visible+inside('#username')+'?.value==="qaowner" && '+inside('#submitBtn')+'?.disabled===false')
     await click('.account summary')
     await click('.account a[href$="/updatePassword.jsp"]')
     await until('password form',visible+inside('#oldPassword')+' && '+inside('#newPassword')+' && '+inside('#confirmPassword')+' && '+inside('#submitBtn')+'?.disabled===false')
-    await click('.navigation a[href="#mainContent"]')
+    await click('.navigation a[href="./index.jsp"]')
     await until('return to overview','!document.querySelector("#overviewContent").hidden && document.querySelector("#moduleContent").hidden')
-    console.log('PASS isolated Chrome admin overview, sections, menu reopen, profile and password form')
+    console.log('PASS isolated Chrome admin overview, sections, native menu reopen + edit category, profile and password form')
   })
 }
 
@@ -124,16 +129,39 @@ module.exports=async function admin({base,owner,post,sql,password}) {
     {mendianmingcheng:'QA restaurant edited',mendiandizhi:'QA 2'})
   await crud('xiaochileixing','dish_categories','xiaochileixing',
     {xiaochileixing:tag,russianname:'Тестовая категория'},
-    {russianname:'Проверочная категория'},async()=>{
+    {russianname:'Проверочная категория'},async categoryId=>{
       assert.equal((await get('menu-categories/labels'))[tag],'Проверочная категория')
+      await post('menu-categories/save',owner,{xiaochileixing:tag},409)
+      const sample={xinxibianhao:tag,xiaochimingcheng:'测试菜品',russianname:'Тестовое блюдо',price:24.50}
+      await post('menu/save',owner,{...sample,categoryId:-1},400)
+      await post('menu/save',owner,{...sample,xiaochileixing:tag+'Unknown'},400)
       await crud('menu','dishes','xinxibianhao',
-        {xinxibianhao:tag,xiaochimingcheng:'测试菜品',xiaochileixing:tag,russianname:'Тестовое блюдо',price:24.50},
+        {...sample,xiaochileixing:tag},
         {xiaochimingcheng:'测试新菜品',russianname:'Новое блюдо',price:28.75},async id=>{
+          const readDish=()=>get('menu/info/'+id)
           await post('menu/update',owner,{id,price:28.751},400)
-          assert.equal(Number((await get('menu/info/'+id)).price),28.75)
+          assert.equal(Number((await readDish()).price),28.75)
+          assert.equal(Number((await readDish()).categoryId),categoryId)
+          await post('menu-categories/delete',owner,[categoryId],409)
+          try {
+            await post('menu-categories/update',owner,{id:categoryId,xiaochileixing:tag+'Renamed',russianname:'Новая категория'})
+            const renamed=await readDish()
+            assert.equal(Number(renamed.categoryId),categoryId)
+            assert.equal(renamed.xiaochileixing,tag+'Renamed')
+            assert.equal(renamed.russiancategory,'Новая категория')
+            await post('menu/update',owner,{id,categoryId,xiaochileixing:tag},400)
+            const target=bounded.list[0]
+            assert(Number(target.categoryId)>0)
+            await post('menu/update',owner,{id,categoryId:target.categoryId})
+            const moved=await readDish()
+            assert.equal(Number(moved.categoryId),Number(target.categoryId))
+            assert.equal(moved.xiaochileixing,target.xiaochileixing)
+          } finally {
+            await post('menu-categories/update',owner,{id:categoryId,xiaochileixing:tag})
+          }
         })
     })
   assert.equal(sql('SELECT COUNT(*) FROM dishes'),before)
-  console.log('PASS admin CRUD customers, restaurants, categories, dishes and invalid price rejection')
+  console.log('PASS admin CRUD, category IDs, rename, reassignment, delete guard and invalid price rejection')
   await workspace(base,owner,before)
 }

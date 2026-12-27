@@ -6,7 +6,7 @@ const vm = require('node:vm')
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 process.chdir(__dirname + '/..')
 const project = 'xhqa' + randomBytes(6).toString('hex')
-const compose = (...args) => ['compose','-p',project,'-f','compose.yaml','-f','compose.qa.yaml',...args]
+const compose = (...args) => ['compose','-p',project,'-f','compose.yaml','-f','compose.qa.yaml',...(level===4?['-f','qa/coverage.yaml']:[]),...args]
 const docker = (args, input) => execFileSync('docker',args,{input,encoding:'utf8',stdio:['pipe','pipe','inherit']}).trim()
 const sql = query => docker(compose('exec','-T','database','sh','-c',
     'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER -N --default-character-set=utf8mb4 $MYSQL_DATABASE'),query+';\n')
@@ -25,6 +25,7 @@ async function test() {
   assert(web.volumes.every(v=>v.type==='volume' && config.volumes[v.source].name.startsWith(project+'_')))
   assert.equal(web.environment.XIUHUA_OTP_TEST_ONLY,'false')
   try {
+    const coverage=level===4?require('./coverage.cjs')(project,docker,compose):null
     docker(compose('up','-d','--no-build','--pull','never'))
     if(level===2) for(const name of overlay){
       docker(compose('cp',name,'web:/usr/local/tomcat/webapps/xiuhua/'+name.slice('src/main/webapp/'.length)))
@@ -100,6 +101,7 @@ async function test() {
         failures.push(name)
       }
     }
+    await check('media',()=>require('./media.cjs')({...context,docker,compose,project}))
     await check('admin',()=>require('./admin.cjs')(context))
     await check('identity',async ()=>{
       await require('./identity.cjs')(context)
@@ -120,6 +122,7 @@ async function test() {
       "AND data_type='decimal' AND numeric_scale=2")
     assert.equal(amounts,'8','DB01 decimal columns')
     console.log('PASS DB01 fixed precision')
+    if(coverage) await check('coverage',coverage)
     assert(!failures.length,'failed groups: '+failures.join(', '))
   } finally {
     docker(compose('down','-v'))
@@ -151,8 +154,14 @@ async function main(){
   }
   const home=fs.readFileSync(front+'index.jsp','utf8')
   const templateRoot='src/main/webapp/WEB-INF/storefront/'
-  const fragments=[...home.matchAll(/include file="\/WEB-INF\/storefront\/([^"]+)"/g)].map(m=>m[1])
-  assert.deepEqual(fragments.sort(),fs.readdirSync(templateRoot).sort(),'missing or orphaned home fragments')
+  const includes=source=>[...source.matchAll(/include file="\/WEB-INF\/storefront\/([^"]+)"/g)].map(m=>m[1])
+  const publicParts=includes(home)
+  const adminParts=includes(fs.readFileSync('src/main/webapp/index.jsp','utf8'))
+  assert(!publicParts.includes('editor.jspf'),'public storefront includes admin editor')
+  assert.equal(new Set(publicParts).size,publicParts.length,'duplicate public fragments')
+  assert.deepEqual(adminParts.sort(),['dish.jspf','editor.jspf','menu.jspf'])
+  const fragments=[...new Set([...publicParts,...adminParts])].sort()
+  assert.deepEqual(fragments,fs.readdirSync(templateRoot).sort(),'missing or orphaned page fragments')
   for(const name of [front+'index.jsp',...fragments.map(f=>templateRoot+f)]){
     const text=fs.readFileSync(name,'utf8')
     assert(!/<style\b|<script(?![^>]*\bsrc=)/i.test(text),name+' needs external CSS and JS')
@@ -161,6 +170,7 @@ async function main(){
     }
   }
   assert(!process.argv.includes('--negative-control'),'intentional failure before candidate build')
+  require('./quality.cjs')()
   if(level===1)return
   if(level>=3)execFileSync(process.execPath,['--test','qa/acceptance.test.cjs'],{stdio:'inherit'})
   if(level>=3)execFileSync('docker',['build','-t','xiuhua-phase1:qa','.'],{stdio:'inherit'})

@@ -60,7 +60,7 @@
     el:'#xh-account',
     data:function () {return {
       lang:XHLocale.lang,languages:false,
-      loyalty:null,loadingLoyalty:false,loyaltyError:false,
+      loyalty:null,tierRules:[],loadingLoyalty:false,loyaltyError:false,
       tab:initial,notice:'',noticeType:'success',loadingProfile:true,savingProfile:false,uploading:false,
       profile:{id:null,gerenzhanghao:'',xingming:'',shoujihaoma:'',xingbie:'',nianling:null,xiangpian:'',money:null},avatarSrc:'',
       orderStatuses:[{value:'全部',zh:'全部',ru:'Все'},{value:'未支付',zh:'待接单',ru:'Ожидает'},{value:'已接单',zh:'已接单',ru:'Принят'},{value:'制作中',zh:'制作中',ru:'Готовится'},{value:'配送中',zh:'配送中',ru:'В пути'},{value:'已支付',zh:'已支付',ru:'Оплачено'},{value:'已发货',zh:'配送中',ru:'В пути'},{value:'已完成',zh:'已完成',ru:'Завершено'},{value:'已取消',zh:'已取消',ru:'Отменено'},{value:'已退款',zh:'退款记录',ru:'Возвраты'}],
@@ -69,13 +69,12 @@
       dishNames:{},favorites:[],loadingFavorites:false,favoritesLoaded:false
     };},
     computed:{
-      titles:function(){return {
-        profile:this.t('个人资料','Личная информация'),loyalty:this.t('会员积分','Программа лояльности'),
-        addresses:this.t('收货地址','Адреса'),orders:this.t('我的订单','Заказы'),favorites:this.t('我的收藏','Избранное')
-      };},
+      titles:function(){return XHLocale.accountTitles[this.lang];},
       levels:function(){
         var names=[this.t('基础会员','Новичок в городе'),this.t('街区行家','Знаток района'),this.t('本地美食家','Местный гурман'),this.t('人气食客','Культовый горожанин'),this.t('城市传奇','Городская легенда')];
-        return names.map(function(name,i){return {name:name,limit:['0','5 000','30 000','60 000','90 000'][i],delivery:[10,10,10,15,20][i],restaurant:[3,5,10,15,20][i]};});
+        return this.tierRules.map(function(rule,i){
+          return {name:names[i],limit:rule.minimum.toLocaleString('ru-RU'),delivery:rule.delivery,restaurant:rule.restaurant};
+        });
       },
       initials:function () {var name=this.profile.xingming || this.profile.gerenzhanghao || this.t('秀华','Сюхуа');return name.trim().slice(0,1).toUpperCase();},
       orderGroups:function () {
@@ -108,8 +107,7 @@
       },
       t:function(zh,ru){return this.lang==='zh'?zh:ru;},
       localMessage:function(text){
-        var parts=text.split(' / ');
-        if(parts.length===2)return this.t(parts[0],parts[1]);
+        text=XHLocale.message(text);
         if(this.lang==='ru' && /[一-龥]/.test(text))return 'Не удалось выполнить действие. Проверьте вход в аккаунт.';
         if(this.lang==='zh' && /[а-яА-Я]/.test(text))return '操作未完成，请检查登录状态。';
         return text;
@@ -131,6 +129,9 @@
           if(!token || token==='null')throw new Error();
           var summary=await api('loyalty/summary',{cache:'no-store',redirect:'error'});
           if(token!==localStorage.getItem('Token') || !summary || typeof summary.enabled!=='boolean')throw new Error();
+          if(!Array.isArray(summary.tiers) || !summary.tiers.length || summary.tiers.some(rule=>
+              ![rule.minimum,rule.delivery,rule.restaurant].every(Number.isInteger)))throw new Error();
+          this.tierRules=summary.tiers;
           if(!summary.enabled)return;
           if(!Number.isInteger(summary.level) || !this.levels[summary.level] ||
              !Number.isSafeInteger(summary.points) || !Number.isFinite(summary.spend) ||
@@ -345,8 +346,7 @@
       removeFavorite:function (fav) {return favoriteStore.remove(fav.refid);},
       favoriteUrl:function (fav) {if (fav.tablename==='xiaochixinxi' && /^\d+$/.test(String(fav.refid))) return '../../index.jsp?dish='+encodeURIComponent(fav.refid)+'#menu';return '../../index.jsp#menu';},
       logout:async function () {
-        try {await api('yonghu/logout',{method:'POST'});} catch (e) { /* clear local session anyway */ }
-        ['Token','role','sessionTable','adminName','userid','userTable'].forEach(function (key) {localStorage.removeItem(key);});
+        await XiuhuaCustomerSession.logout(root);
         window.location.href='../login/login.jsp';
       }
     },

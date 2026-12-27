@@ -1,5 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<% response.setHeader("Cache-Control", "no-cache"); %>
+<%
+  response.setHeader("Cache-Control", "no-cache");
+  boolean menuEditor = "menu".equals(request.getParameter("section"));
+%>
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -8,8 +11,12 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/xiuhua-orders-v11.css?v=11.1">
   <title>运营总览 · 秀华餐厅</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/xiuhua-overview.css?v=21">
-<script src="front/assets/locale.js?v=1"></script>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/xiuhua-overview.css?v=24">
+  <% if (menuEditor) { %>
+  <link rel="stylesheet" href="front/assets/menu.css?v=24">
+  <link rel="stylesheet" href="resources/css/xiuhua-admin-menu.css?v=24">
+  <% } %>
+<script src="front/assets/locale.js?v=24"></script>
 </head>
 <body data-context="${pageContext.request.contextPath}/">
   <a class="skip" href="#mainContent" data-ru="К содержанию">跳至内容</a>
@@ -40,9 +47,9 @@
   <div class="workspace">
     <aside class="sidebar">
       <nav class="navigation" aria-label="管理导航" data-ru-aria="Управление">
-        <a aria-current="page" href="#mainContent" data-ru="Обзор">运营总览</a>
+        <a aria-current="page" href="./index.jsp" data-ru="Обзор">运营总览</a>
         <a href="${pageContext.request.contextPath}/index.jsp?section=orders" data-ru="Заказы">订单管理</a>
-        <a href="${pageContext.request.contextPath}/front/index.jsp?view=menu-admin-v4#menu" data-ru="Редактор меню">编辑菜品</a>
+        <a href="${pageContext.request.contextPath}/index.jsp?section=menu" data-ru="Редактор меню">编辑菜品</a>
         <a href="${pageContext.request.contextPath}/index.jsp?section=xiaochileixing" data-ru="Категории блюд">菜品分类</a>
         <a href="${pageContext.request.contextPath}/index.jsp?section=yonghu" data-ru="Гости">顾客管理</a>
         <a href="${pageContext.request.contextPath}/index.jsp?section=mendianxinxi" data-ru="Рестораны">门店管理</a>
@@ -54,13 +61,13 @@
       </nav>
     </aside>
     <main id="mainContent" class="overview">
-      <div id="overviewContent">
+      <div id="overviewContent"<%= menuEditor ? " hidden" : "" %>>
       <div class="page-title"><h1 data-ru="Обзор ресторана">运营总览</h1></div>
       <section class="metrics" aria-label="经营数据" data-ru-aria="Показатели ресторана">
         <a class="metric" href="${pageContext.request.contextPath}/index.jsp?section=orders"><h2 data-ru="Всего заказов">订单总数</h2><strong id="statOrders">—</strong></a>
         <a class="metric" href="${pageContext.request.contextPath}/index.jsp?section=orders&amp;orderStatus=%E6%9C%AA%E6%94%AF%E4%BB%98"><h2 data-ru="Ожидают принятия">待接单</h2><strong id="statPending">—</strong></a>
         <a class="metric" href="${pageContext.request.contextPath}/index.jsp?section=yonghu"><h2 data-ru="Гости">顾客账户</h2><strong id="statCustomers">—</strong></a>
-        <a class="metric" href="${pageContext.request.contextPath}/front/index.jsp?view=menu-admin-v4#menu"><h2 data-ru="Блюда в меню">菜品数量</h2><strong id="statDishes">—</strong></a>
+        <a class="metric" href="${pageContext.request.contextPath}/index.jsp?section=menu"><h2 data-ru="Блюда в меню">菜品数量</h2><strong id="statDishes">—</strong></a>
       </section>
       <section class="orders" aria-labelledby="recentTitle">
         <div class="orders-heading"><h2 id="recentTitle" data-ru="Последние заказы">最近订单</h2><a href="${pageContext.request.contextPath}/index.jsp?section=orders" data-ru="Все заказы →">全部订单 →</a></div>
@@ -72,7 +79,7 @@
         <p id="dashboardError" role="status" hidden></p>
       </section>
       </div>
-      <section id="moduleContent" hidden aria-labelledby="moduleTitle">
+      <section id="moduleContent"<%= menuEditor ? "" : " hidden" %> aria-labelledby="moduleTitle">
         <h1 id="moduleTitle"></h1>
         <p id="moduleStatus" role="status" hidden></p>
         <div class="xho-workspace" id="adminOrderWorkspace" hidden>
@@ -87,13 +94,30 @@
       </section>
         </div>
         <div id="adminDataWorkspace" hidden></div>
-        <iframe id="moduleFrame" title="管理工作区"></iframe>
+        <% if (menuEditor) { %>
+        <div id="adminMenuWorkspace" data-static-copy>
+          <button type="button" class="xho-btn xho-primary" id="menuAdminAdd" hidden>＋ 添加菜品 / Добавить блюдо</button>
+          <p id="menuAdminNotice" role="status" hidden></p>
+          <%@ include file="/WEB-INF/storefront/menu.jspf" %>
+          <%@ include file="/WEB-INF/storefront/dish.jspf" %>
+          <%@ include file="/WEB-INF/storefront/editor.jspf" %>
+        </div>
+        <% } %>
+        <iframe id="moduleFrame" title="管理工作区" hidden></iframe>
       </section>
     </main>
   </div>
-  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-dashboard-v13.2.js?v=20261227"></script>
-  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-data.js?v=3"></script>
-  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-workspace.js?v=20261227"></script>
-  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-orders-v13.2.js?v=20261227-2"></script>
+  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-dashboard-v13.2.js?v=24"></script>
+  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-data.js?v=24"></script>
+  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-workspace.js?v=24"></script>
+  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-orders-v13.2.js?v=24"></script>
+  <% if (menuEditor) { %>
+  <script src="front/assets/static-copy.js?v=24"></script>
+  <script src="front/assets/cart-images.js?v=24"></script>
+  <script src="front/assets/catalog.js?v=24"></script>
+  <script src="front/assets/menu-admin.js?v=24"></script>
+  <script src="front/assets/dish-card.js?v=24"></script>
+  <script src="front/assets/menu.js?v=24"></script>
+  <% } %>
 </body>
 </html>

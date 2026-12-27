@@ -1,23 +1,21 @@
 (function () {
   'use strict';
-  const root = new URL('../',location.href);
+  const root = new URL(document.body.dataset.context || '../', location.href);
   const items = new Map();
-  async function api(path, options) {
-    let opts = options || {};
-    opts.headers = Object.assign({'Accept': 'application/json'}, opts.headers || {});
-    let token = localStorage.getItem('Token');
-    if (token && token !== 'null') opts.headers.Token = token;
-    let response = await fetch(new URL(path, root), opts);
-    if (!response.ok) {
-      const error = new Error('HTTP ' + response.status);
-      error.code = response.status;
+  async function api(path, options = {}) {
+    const headers = new Headers(options.headers);
+    headers.set('Accept', 'application/json');
+    const token = window.XiuhuaAdminMenuMode ? sessionStorage.getItem('token') : localStorage.getItem('Token');
+    if (token && token !== 'null') headers.set('Token', token);
+    const response = await fetch(new URL(path, root), {...options, headers});
+    const result = await response.json().catch(() => null);
+    if (!response.ok || result?.code !== 0) {
+      const fallback = response.ok ? XHLocale.t('请求失败','Ошибка запроса') : 'HTTP ' + response.status;
+      const error = new Error(result?.msg || fallback);
+      error.code = result?.code || response.status;
+      error.status = response.status;
+      error.requestId = result?.requestId || response.headers.get('X-Request-Id');
       throw error;
-    }
-    let result = await response.json();
-    if (result.code !== 0) {
-      let err = new Error(result.msg || XHLocale.t('请求失败','Ошибка запроса'));
-      err.code = result.code;
-      throw err;
     }
     return result;
   }
@@ -36,7 +34,7 @@
   let photoIndex;
   function readPhotoIndex() {
     if (!photoIndex) {
-      photoIndex = fetch('./dish-images.jsp', {cache: 'no-store'})
+      photoIndex = fetch(new URL('front/dish-images.jsp', root), {cache: 'no-store'})
         .then(response => response.ok ? response.json() : [])
         .then(files => {
           const index = new Map();
@@ -60,7 +58,7 @@
     const files = await readPhotoIndex();
     for (const key of imageKeys(item)) {
       const file = files.get(key.normalize('NFC'));
-      if (file) return './assets/dishes/' + file;
+      if (file) return new URL('front/assets/dishes/' + file, root).href;
     }
     return null;
   }
@@ -85,5 +83,5 @@
       return [];
     }
   }
-  window.XiuhuaShowcase = {api, menu:loadMenu, image, imageKeys, items};
+  window.XiuhuaShowcase = {root, api, menu:loadMenu, image, imageKeys, items};
 })();

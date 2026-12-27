@@ -1,6 +1,7 @@
 package com.entity;
 
 import java.math.BigDecimal;
+import com.baomidou.mybatisplus.annotations.TableField;
 import com.baomidou.mybatisplus.annotations.TableId;
 import com.baomidou.mybatisplus.annotations.TableName;
 import java.io.Serializable;
@@ -44,6 +45,12 @@ public class DishEntity implements Serializable {
 	 */
 
 	private String xiaochileixing;
+
+	@TableField("category_id")
+	private Long categoryId;
+
+	public Long getCategoryId() { return categoryId; }
+	public void setCategoryId(Long value) { this.categoryId = value; }
 
 	/**
 	 * 简介

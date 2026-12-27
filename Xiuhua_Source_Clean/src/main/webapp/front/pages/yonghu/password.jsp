@@ -5,10 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3ed">
-  <script src="../../assets/locale.js?v=1"></script><title>Смена пароля</title><script>document.title=XHLocale.t('修改密码','Смена пароля')</script>
+  <script src="../../assets/customer-session.js?v=24"></script>
+  <script src="../../assets/locale.js?v=24"></script><title>Смена пароля</title><script>document.title=XHLocale.t('修改密码','Смена пароля')</script>
   <link rel="icon" type="image/png" href="../../assets/favicon.png">
   <link rel="stylesheet" href="../../assets/auth.css?v=6">
-  <script src="../../assets/auth.js?v=20" defer></script>
+  <script src="../../assets/auth.js?v=24" defer></script>
 
 <style>
 html[data-localizing] body{visibility:hidden}
@@ -37,6 +38,6 @@ button[data-switch-language]:hover{text-decoration:underline}
     </section>
     <aside class="auth-art"><div class="art-top"><span>XIUHUA / 03</span><span>圣彼得堡 / Санкт-Петербург</span></div><div class="art-copy"><span class="eyebrow">账户安全 / Безопасность</span><h2>用心守护，每一次相聚。 / Ваша безопасность важна для нас.</h2><div class="art-mark"></div></div></aside>
   </div>
-<script src="../../assets/static-copy.js?v=1"></script>
+<script src="../../assets/static-copy.js?v=24"></script>
 </body>
 </html>

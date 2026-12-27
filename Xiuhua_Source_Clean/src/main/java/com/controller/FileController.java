@@ -1,5 +1,7 @@
 package com.controller;
 
+import com.service.media.ImageCodec;
+
 import com.service.CustomerService;
 import com.utils.R;
 import java.io.IOException;
@@ -82,17 +84,17 @@ public class FileController {
         boolean customer = "yonghu".equals(request.getAttribute("tableName"));
         if (customer && file.getSize() > 5 * 1024 * 1024) return R.error(413, "图片过大 / Слишком большой файл");
         try {
-            SiteMediaController.ValidImage image = SiteMediaController.validateAndEncode(file, customer);
+            ImageCodec.Image image = ImageCodec.encode(file, customer);
             String key = UUID.randomUUID().toString().replace("-", "");
-            String name = key + "." + image.ext;
+            String name = key + "." + image.ext();
             if (customer) {
                 long user = (Long)request.getAttribute("userId");
-                if (!savePreview(user, name, image.bytes)) return R.error(429, "今日上传过多 / Лимит загрузок");
+                if (!savePreview(user, name, image.bytes())) return R.error(429, "今日上传过多 / Лимит загрузок");
                 return R.ok().put("avatarPath", PREFIX + key);
             }
             if (!"users".equals(request.getAttribute("tableName"))) return R.error(403,"无权限");
             Path dir = Files.createDirectories(publicDirectory(request));
-            Files.write(dir.resolve(name), image.bytes, StandardOpenOption.CREATE_NEW);
+            Files.write(dir.resolve(name), image.bytes(), StandardOpenOption.CREATE_NEW);
             return R.ok().put("file", name);
         } catch (IOException ex) {
             return R.error(400, "无法保存图片 / Не удалось сохранить изображение");

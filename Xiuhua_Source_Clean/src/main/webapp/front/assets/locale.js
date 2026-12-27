@@ -2,11 +2,15 @@
 (function(){
   'use strict';
   const key='xh-account-lang';
-  const admin=/\/(jsp\/|index\.jsp$)/.test(location.pathname.replace(/\/front\/.*/,'')) || new URLSearchParams(location.search).get('view')?.startsWith('menu-admin');
+  const admin=/\/(jsp\/|index\.jsp$)/.test(location.pathname.replace(/\/front\/.*/,''));
   const current=()=>localStorage.getItem(key) || (admin && localStorage.getItem('xiuhua-admin-locale')!=='ru'?'zh':'ru');
   const catalogRoot=new URL('../../',document.currentScript.src);
   let catalog;
   const locale={
+    accountTitles:{
+      zh:{profile:'个人资料',loyalty:'会员积分',addresses:'收货地址',orders:'我的订单',favorites:'我的收藏'},
+      ru:{profile:'Личная информация',loyalty:'Программа лояльности',addresses:'Адреса',orders:'Заказы',favorites:'Избранное'}
+    },
     lang:current(),
     t(zh,ru){return this.lang==='zh'?zh:ru},
     save(value){

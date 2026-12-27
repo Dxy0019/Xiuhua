@@ -5,7 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f6f3">
-  <script src="../front/assets/locale.js?v=1"></script><title>Вход в панель управления</title><script>document.title=XHLocale.t('管理系统登录','Вход в панель управления')</script>
+  <script src="../front/assets/customer-session.js?v=24"></script>
+  <script src="../front/assets/locale.js?v=24"></script><title>Вход в панель управления</title><script>document.title=XHLocale.t('管理系统登录','Вход в панель управления')</script>
   <link rel="icon" href="${pageContext.request.contextPath}/front/assets/favicon.png">
   <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/xiuhua-admin-login.css?v=21-7">
 
@@ -33,7 +34,7 @@ button[data-switch-language]:hover{text-decoration:underline}
     </main>
   </div>
   <script>window.XIUHUA_CONTEXT = '${pageContext.request.contextPath}/';</script>
-  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-login.js?v=20" defer></script>
-<script src="../front/assets/static-copy.js?v=1"></script>
+  <script src="${pageContext.request.contextPath}/resources/js/xiuhua-admin-login.js?v=24" defer></script>
+<script src="../front/assets/static-copy.js?v=24"></script>
 </body>
 </html>

@@ -20,9 +20,6 @@
     submit.setAttribute('aria-busy', String(value));
     submit.querySelector('.btn-text').textContent = value ? XHLocale.t('请稍候','Подождите…') : submit.getAttribute('data-label');
   }
-  function clearSession() {
-    ['Token', 'role', 'userTable', 'sessionTable', 'adminName', 'userid'].forEach(function (k) { localStorage.removeItem(k); });
-  }
   async function request(path, method, payload, token) {
     var headers = {'Accept':'application/json'};
     if (token) headers.Token = token;
@@ -93,18 +90,9 @@
         var result = await request('yonghu/login', 'POST', {username:account,password:password('password')});
         var token = result.token;
         if (!token) throw new Error(XHLocale.t('登录响应缺少凭证','Нет токена'));
-        // Clear any stale admin/customer identity before writing the new one.
-        clearSession();
-        localStorage.setItem('Token', token);
-        localStorage.setItem('role', '用户');
-        localStorage.setItem('userTable', 'yonghu');
-        localStorage.setItem('sessionTable', 'yonghu');
-        localStorage.setItem('adminName', account);
-        try {
-          var session = await request('yonghu/session', 'GET', null, token);
-          if (!session.data || !session.data.id) throw new Error(XHLocale.t('未找到用户资料','Профиль не найден'));
-          localStorage.setItem('userid', String(session.data.id));
-        } catch (e) { clearSession(); throw e; }
+        var session = await request('yonghu/session', 'GET', null, token);
+        if (!session.data || !session.data.id) throw new Error(XHLocale.t('未找到用户资料','Профиль не найден'));
+        XiuhuaCustomerSession.signIn(token, session.data.id, account);
         show(XHLocale.t('欢迎回来！正在进入餐厅…','Добро пожаловать!'), true);
         window.location.assign(home);
       } else if (mode === 'register') {
@@ -113,8 +101,9 @@
         sessionStorage.setItem('xiuhuaJustRegistered', data.gerenzhanghao);
         window.location.assign(loginPage);
       } else if (mode === 'password') {
-        await request('yonghu/changePassword', 'POST', {currentPassword:password('currentPassword'),newPassword:password('newPassword')}, localStorage.getItem('Token'));
-        clearSession();
+        var currentToken = localStorage.getItem('Token');
+        await request('yonghu/changePassword', 'POST', {currentPassword:password('currentPassword'),newPassword:password('newPassword')}, currentToken);
+        XiuhuaCustomerSession.clear(currentToken);
         show(XHLocale.t('密码修改成功，请重新登录','Пароль изменён. Войдите снова.'), true);
         window.setTimeout(function () { window.location.assign(loginPage); }, 1000);
       }

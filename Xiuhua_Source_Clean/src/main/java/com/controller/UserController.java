@@ -1,5 +1,6 @@
 package com.controller;
-import java.util.Arrays;
+import com.service.AccountAccessService;
+import com.service.AccountAccessService.Account;
 import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,9 @@ import com.utils.LoginThrottle;
 public class UserController{
 
     @Autowired
+    private AccountAccessService access;
+
+    @Autowired
     private UserService userService;
 
     @Autowired
@@ -42,18 +46,13 @@ public class UserController{
         String source = "admin:ip:" + request.getRemoteAddr();
         String key = "admin:account:" + account.toLowerCase(java.util.Locale.ROOT);
         if (LoginThrottle.blocked(source, 30) || LoginThrottle.blocked(key)) return R.error(429, "尝试次数过多，请稍后再试");
-        UserEntity user = userService.selectOne(new EntityWrapper<UserEntity>().eq("username", account));
-        if (user == null || !PasswordSecurity.matches(password, user.getPassword())) {
+        String token = access.authenticate(Account.ADMIN, account, password);
+        if (token == null) {
             LoginThrottle.fail(key);
             LoginThrottle.fail(source);
             return R.error("账号或密码不正确");
         }
         LoginThrottle.success(key);
-        if (!PasswordSecurity.isHashed(user.getPassword())) {
-            user.setPassword(PasswordSecurity.hash(password));
-            userService.updateById(user);
-        }
-        String token = tokenService.generateToken(user.getId(), user.getUsername(), "users", user.getRole());
         return R.ok().put("token", token);
     }
 
@@ -84,15 +83,9 @@ public class UserController{
     public R changePassword(@RequestBody Map<String, String> data, HttpServletRequest request) {
         if (!"users".equals(request.getAttribute("tableName"))) return R.error(403, "无权限");
         Long id = (Long) request.getAttribute("userId");
-        UserEntity user = userService.selectById(id);
-        if (user == null || !PasswordSecurity.matches(data.get("currentPassword"), user.getPassword()))
-            return R.error("原密码不正确");
-        if (!PasswordSecurity.validNewPassword(data.get("newPassword"))) return R.error("新密码需要8–72个字符");
-        user.setPassword(PasswordSecurity.hash(data.get("newPassword")));
-        userService.updateById(user);
-        tokenService.delete(new EntityWrapper<TokenEntity>().eq("userid", id).eq("tablename", "users"));
-        request.getSession().invalidate();
-        return R.ok("密码已修改，请重新登录");
+        R result = access.changePassword(Account.ADMIN, id, data.get("currentPassword"), data.get("newPassword"));
+        if (Integer.valueOf(0).equals(result.get("code"))) request.getSession().invalidate();
+        return result;
     }
 
     /**
@@ -151,33 +144,13 @@ public class UserController{
     /**
      * 修改
      */
-    @RequestMapping("/update")
-    public R update(@RequestBody UserEntity user){
-
-        UserEntity u = userService.selectOne(new EntityWrapper<UserEntity>().eq("username", user.getUsername()));
-        if(u!=null && (user.getId() == null || !u.getId().equals(user.getId())) && u.getUsername().equals(user.getUsername())) {
-            return R.error("用户名已存在。");
-        }
-        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
-            if (!PasswordSecurity.validNewPassword(user.getPassword())) return R.error("密码需要8–72个字符");
-            user.setPassword(PasswordSecurity.hash(user.getPassword()));
-        } else {
-            user.setPassword(null);
-        }
-        if (user.getId()==null) return R.error(400,"请选择账号");
-        userService.updateById(user);
-        tokenService.delete(new EntityWrapper<TokenEntity>().eq("userid",user.getId()).eq("tablename","users"));
-        return R.ok();
+    @PostMapping("/update")
+    public R update(@RequestBody UserEntity user) {
+        return access.updateAdministrator(user);
     }
 
-    /**
-     * 删除
-     */
-    @RequestMapping("/delete")
-    public R delete(@RequestBody Long[] ids){
-        if (ids==null || ids.length==0 || Arrays.asList(ids).contains(null)) return R.error(400,"请选择账号");
-        tokenService.delete(new EntityWrapper<TokenEntity>().eq("tablename","users").in("userid",Arrays.asList(ids)));
-        userService.deleteBatchIds(Arrays.asList(ids));
-        return R.ok();
+    @PostMapping("/delete")
+    public R delete(@RequestBody Long[] ids, HttpServletRequest request) {
+        return access.deleteAccounts(Account.ADMIN, ids, (Long) request.getAttribute("userId"));
     }
 }

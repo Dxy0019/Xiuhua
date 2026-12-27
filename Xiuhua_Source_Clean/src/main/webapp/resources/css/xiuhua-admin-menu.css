@@ -1,29 +1,22 @@
-.menu-admin-controls button:last-child{position:absolute;top:12px;right:12px;z-index:1}
-.admin-menu-mode .mobile-dock,.admin-menu-mode #showcaseCart,.admin-menu-mode #showcaseCartStatus{display:none!important}
-#menuAdminToolbar{display:none}
-.admin-menu-mode #siteHeader,.admin-menu-mode main > section:not(#menu),.admin-menu-mode .site-footer{display:none!important}
-.admin-menu-mode #menuAdminToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
-#menuAdminToolbar a{padding:9px 14px;border:1px solid #baaaa0;border-radius:6px;background:#fff;color:#5a3024}
-.admin-menu-mode #menuAdminToolbar #menuAdminAdd:not([hidden]){display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:600}
-#menuAdminToolbar #menuAdminAdd:hover{background:#742120}
-#menuAdminToolbar #menuAdminAdd span{font-size:17px;line-height:1}
+#adminMenuWorkspace{
+  --sans:"Xiuhua Cyrillic","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  --serif:Georgia,"Times New Roman","Noto Serif SC","Songti SC","SimSun",serif;
+}
+#adminMenuWorkspace #menu{width:100%;max-width:none;padding:0}
+#menu .menu-heading-copy,#favoriteDish,#showcaseCart,#showcaseCartStatus,.cart-control{display:none}
+#menu .menu-head{justify-content:flex-end;margin-bottom:12px}
+#menu #dishSearch{border-radius:10px;border-color:#b1c1d0;background:white;min-height:46px}
+#menu #menuList .dish-card{box-shadow:none;border-color:var(--line)}
+#menuList .dish-purchase{display:block}
+#adminMenuWorkspace img{display:block;max-width:100%}
 #menuAdminNotice{padding:10px;background:#fff2dc;color:#5a3024}
-.menu-admin-controls{display:flex;justify-content:space-between;gap:8px;padding:8px}
-.menu-admin-controls button,#menuAdminDialog button{padding:7px 12px;background:white}
-#menuAdminDialog{width:min(32rem,calc(100% - 2rem));max-height:90vh;padding:1.25rem}
+.menu-admin-controls{display:flex;padding:8px}
+.menu-admin-controls button,#menuAdminDialog button{padding:7px 12px;border-radius:30px;background:white;color:var(--red);border:1px solid var(--red)}
+.menu-admin-controls button:last-child{position:absolute;top:12px;right:12px;z-index:1}
+#menuAdminDialog{width:min(32rem,calc(100% - 2rem));max-height:90vh;padding:1.25rem;border-radius:18px;border:0;background:white;color:var(--ink)}
 #menuAdminDialog::backdrop{background:#0007}
-
-#menuAdminDialog form,#menuAdminDialog label{display:grid;gap:6px}
+#menuAdminDialog form,#menuAdminDialog label{display:grid;gap:6px;min-width:0}
 #menuAdminDialog form{gap:12px}
-#menuAdminDialog input,#menuAdminDialog textarea,#menuAdminDialog select{width:100%;padding:6px;border:1px solid #baaaa0;border-radius:4px}
-.admin-menu-mode body{--red:#953537;background:white}
-.admin-menu-mode #menu{background:white;width:100%;max-width:none;padding-inline:0}
-.admin-menu-mode #menu .menu-heading-copy{display:none}
-.admin-menu-mode #menu .menu-head{margin-bottom:12px}
-.admin-menu-mode #menu #dishSearch,.admin-menu-mode #menuAdminDialog :is(input,textarea,select){border-radius:10px;border:1px solid #b1c1d0;background:white;min-height:46px;color:#24292d}
-.admin-menu-mode #menu #menuList .dish-card{box-shadow:none;border:1px solid #d5dee8}
-.admin-menu-mode #menuAdminToolbar #menuAdminAdd,.admin-menu-mode #menuAdminDialog button[type=submit]{border-radius:30px;background:#953537;color:white;border:0;padding:11px 22px}
-.admin-menu-mode .menu-admin-controls button,.admin-menu-mode #menuAdminDialog button{border-radius:30px;color:#953537;border:1px solid #953537}
-.admin-menu-mode #menuAdminDialog{border-radius:18px;border:0;background:white;color:#24292d}
-.admin-menu-mode #menu .category-filters button[aria-pressed=true]{background:#953537;color:white}
-@media(min-width:761px) and (max-width:1050px){.admin-menu-mode #menu #menuList{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#menuAdminDialog :is(input,textarea,select){width:100%;padding:6px;min-height:46px}
+#menuAdminDialog button[type=submit]{background:var(--red);color:white;padding:11px 22px}
+@media(min-width:761px) and (max-width:1050px){#menu #menuList{grid-template-columns:repeat(3,minmax(0,1fr))}}

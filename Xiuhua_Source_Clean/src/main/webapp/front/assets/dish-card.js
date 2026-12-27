@@ -51,6 +51,7 @@
  function create(item,categoryLabels) {
    const card=$('dishCardTemplate').content.firstElementChild.cloneNode(true);
    card.dataset.id=String(item.id);
+   card.dataset.categoryId=String(item.categoryId);
    card.dataset.category=item.xiaochileixing||'其他';
    card.dataset.categoryRu=(Object.hasOwn(categoryLabels,card.dataset.category) && categoryLabels[card.dataset.category]) || item.russiancategory || card.dataset.category;
    card.dataset.price=String(item.price??'');
@@ -59,7 +60,7 @@
    card.querySelector('.dish-photo').setAttribute('aria-label',XHLocale.t('查看详情：','Подробнее: ')+card.querySelector('.dish-name').textContent);
    card.dataset.chinese=item.xiaochimingcheng;
    card.dataset.portion=String(item.portiontext||'').trim();
-   bindCartControl(card.querySelector('.cart-control'), item);
+   if (!window.XiuhuaAdminMenuMode) bindCartControl(card.querySelector('.cart-control'), item);
    renderPrice(card,card.querySelector('.dish-price'));
    card.querySelector('.dish-photo').addEventListener('click',()=>open(card));
    if (observer) observer.observe(card);
@@ -81,7 +82,7 @@
    const active = card.querySelector('.dish-favorite')?.getAttribute('aria-pressed') === 'true';
    $('favoriteDish').setAttribute('aria-pressed',String(active));
    $('favoriteDish').textContent = active ? '♥' : '♡';
-   openCart(item);
+   if (!window.XiuhuaAdminMenuMode) openCart(item);
    paintImage($('dialogImage'),null,title);
    dialog.showModal();
    resolveImage(card).then(url => {

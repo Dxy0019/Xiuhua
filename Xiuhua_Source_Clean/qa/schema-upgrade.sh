@@ -42,6 +42,32 @@ test "$(db qa_candidate -e 'SELECT portiontext FROM dishes WHERE showcaseorder=1
 db qa_candidate -e 'UPDATE dishes SET portiontext=NULL WHERE showcaseorder=1'
 db qa_candidate < "$migration" >/dev/null
 test "$(db qa_candidate -e 'SELECT portiontext IS NULL FROM dishes WHERE showcaseorder=1')" = 1
+# V22 must refuse an ambiguous or unknown category before changing the schema.
+migration=/docker-entrypoint-initdb.d/11-V22_domain_categories.sql
+duplicate=$(db qa_candidate -e 'INSERT INTO dish_categories(xiaochileixing)
+  SELECT xiaochileixing FROM dish_categories ORDER BY id LIMIT 1; SELECT LAST_INSERT_ID()')
+if db qa_candidate < "$migration" >guard.log 2>&1; then exit 1; fi
+grep -q 'duplicate_category' guard.log
+db qa_candidate -e "DELETE FROM dish_categories WHERE id=$duplicate"
+category=$(db qa_candidate -e 'SELECT HEX(xiaochileixing) FROM dishes WHERE showcaseorder=1')
+db qa_candidate -e "UPDATE dishes SET xiaochileixing='QA_UNKNOWN' WHERE showcaseorder=1"
+if db qa_candidate < "$migration" >guard.log 2>&1; then exit 1; fi
+grep -q 'unmatched_category' guard.log
+test "$(db qa_candidate -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='dishes' AND column_name='category_id'")" = 0
+db qa_candidate -e "UPDATE dishes SET xiaochileixing=UNHEX('$category') WHERE showcaseorder=1"
+db qa_candidate < "$migration" >/dev/null
+db qa_candidate < "$migration" >/dev/null
+test "$(db qa_candidate -e 'SELECT COUNT(*) FROM xiuhua_schema_history WHERE version_no=22')" = 1
+test "$(db qa_candidate -e 'SELECT COUNT(*) FROM dishes d JOIN dish_categories c ON d.category_id=c.id AND BINARY d.xiaochileixing=BINARY c.xiaochileixing')" = "$(db jspmh50w9 -e 'SELECT COUNT(*) FROM xiaochixinxi')"
+if db qa_candidate -e 'DELETE FROM dish_categories WHERE id=(SELECT category_id FROM dishes WHERE showcaseorder=1)' >guard.log 2>&1; then exit 1; fi
+grep -q 'fk_dishes_category' guard.log
+echo "PASS V22 category guards, preserved bindings, repeat and FK delete restriction"
+migration=/docker-entrypoint-initdb.d/12-V23_dish_media.sql
+db qa_candidate < "$migration" >/dev/null
+db qa_candidate < "$migration" >/dev/null
+test "$(db qa_candidate -e 'SELECT COUNT(*) FROM xiuhua_schema_history WHERE version_no=23')" = 1
+test "$(db qa_candidate -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='xiuhua_dish_media'")" = 1
+echo "PASS V23 media table and repeat"
 # Rollback is a switch to an untouched original or restored pre-cutover backup.
 db -e 'CREATE DATABASE qa_rollback DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci'
 db qa_rollback < v20.sql

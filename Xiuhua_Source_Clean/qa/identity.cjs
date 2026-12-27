@@ -62,4 +62,57 @@ module.exports = async function identity({base,a,b,owner,post,sql,login,password
   assert(fresh && fresh!==token)
   await post('yonghu/logout',fresh,{})
   assert.equal((await request('yonghu/session',fresh)).status,401)
+
+  const invalid=await fetch(base+'yonghu/update',{method:'POST',
+    headers:{Token:a,'Content-Type':'application/json'},body:'{"qa_unparsed":'})
+  assert.equal(invalid.status,400)
+  const envelope=await invalid.json()
+  assert.equal(envelope.errorType,'invalid_input')
+  assert(!JSON.stringify(envelope).includes('qa_unparsed'))
+  // A protected customer in a batch must prevent all deletes and all revocations.
+  const editing=await login('qaIdentity')
+  await post('yonghu/delete',owner,[identityId,701],409)
+  assert.equal((await request('yonghu/session',editing)).status,200)
+  assert.equal((await request('yonghu/session',a)).status,200)
+  await post('yonghu/update',owner,{id:identityId,gerenzhanghao:'qaA'},409)
+  await post('yonghu/update',owner,{id:identityId,gerenzhanghao:' '},400)
+  await post('yonghu/update',owner,{id:identityId,xingming:'QA edited'})
+  assert.equal((await request('yonghu/session',editing)).status,401)
+  const changing=await login('qaIdentity')
+  await post('yonghu/changePassword',changing,{currentPassword:password,newPassword:password},500)
+  await post('yonghu/changePassword',changing,{currentPassword:password,newPassword:'short'},500)
+  const change=async suffix=>{
+    const response=await fetch(base+'yonghu/changePassword',{method:'POST',
+      headers:{Token:changing,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(15000),
+      body:JSON.stringify({currentPassword:password,newPassword:password+suffix})})
+    return (await response.json()).code
+  }
+  const changed=await Promise.all([change('A'),change('B')])
+  assert.equal(changed.filter(code=>code===0).length,1)
+  assert.equal((await request('yonghu/session',changing)).status,401)
+  const updated=await post('yonghu/login','',new URLSearchParams({
+    username:'qaIdentity',password:password+(changed[0]===0?'A':'B')
+  }))
+  const customer=(await (await request('yonghu/session',updated.token)).json()).data
+  assert.equal(customer.xingming,'QA edited')
+  assert.equal(customer.xiangpian,uploaded.avatarPath)
+  await post('yonghu/logout',updated.token,{})
+
+  await post('users/save',owner,{username:'qaIdentityAdmin',password,role:'管理员'})
+  const admin=await login('qaIdentityAdmin',true)
+  const adminId=Number((await (await request('users/session',admin)).json()).data.id)
+  await post('users/delete',admin,[adminId],403)
+  await post('users/update',owner,{id:adminId,role:'other'},400)
+  await post('users/update',owner,{id:adminId,username:'qaowner'},500)
+  await post('users/update',owner,{id:adminId,password:'short'},500)
+  await post('users/update',owner,{id:adminId,username:'qaRenamedAdmin',password})
+  assert.equal((await request('users/session',admin)).status,401)
+  const renamed=await login('qaRenamedAdmin',true)
+  await post('users/changePassword',renamed,{currentPassword:password,newPassword:password+'Z'})
+  assert.equal((await request('users/session',renamed)).status,401)
+  const rotated=(await post('users/login','',new URLSearchParams({username:'qaRenamedAdmin',password:password+'Z'}))).token
+  await post('users/delete',owner,[adminId])
+  assert.equal((await request('users/session',rotated)).status,401)
+  assert.equal((await request('users/session',renamed)).status,401)
+  console.log('PASS atomic password change, revocation on profile edits, protected batch and staff removal')
 }

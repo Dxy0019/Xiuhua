@@ -196,9 +196,17 @@ module.exports = async function orders({ base, a, b, owner, post, sql }) {
   await post(submit,a,{...order,items:[line]},409)
   await post(submit,b,order,409)
   const orderid=trials[0].data.orderId
+  async function staffActions(id) {
+    const queue=await fetch(base+'orders/admin/payment-page?page=1&limit=100',{headers:{Token:owner}})
+    const item=(await queue.json()).data.list.find(o=>o.orderid===id)
+    assert.ok(item)
+    return item.availableActions
+  }
+  assert.deepEqual(await staffActions(orderid),['accept','cancel'])
   assert.equal(Number((await history(a)).find(o=>o.orderid===orderid).canCancel),1)
   await post(customerCancel,b,{orderid},409)
   for(const action of ['accept','prepare']) await post(transition,owner,{orderid,action})
+  assert.deepEqual(await staffActions(orderid),['complete','cancel'])
   await post(transition,owner,{orderid,action:'dispatch'},409)
   await post(transition,owner,{orderid,action:'complete'})
   await post(transition,owner,{orderid,action:'cancel'},409)
@@ -207,6 +215,7 @@ module.exports = async function orders({ base, a, b, owner, post, sql }) {
 
   const prepaid = await quoted(a,pickup())
   const awaiting = await post(submit,a,{...prepaid,paymentMode:'prepaid'})
+  assert.deepEqual(await staffActions(awaiting.data.orderId),['cancel'])
   await post(transition,owner,{orderid:awaiting.data.orderId,action:'accept'},409)
   await post(customerCancel,a,{orderid:awaiting.data.orderId})
 

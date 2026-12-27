@@ -144,7 +144,7 @@
       pay.style.display = 'block';
       status.append(pay);
       const action = cell(row,'');
-      if (!mixed && state === '未支付' && /^XH[0-9A-F]{32}[0-9]{2}$/i.test(orderId)) {
+            if (!mixed && group.lines.every(line => line.availableActions?.includes('accept'))) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'xiuhua-dashboard-accept';
@@ -188,7 +188,7 @@
   document.getElementById('dashboardUser').textContent = sessionStorage.getItem('username') || '—';
   document.getElementById('dashboardLogout').addEventListener('click', async () => {
     try { await request('users/logout',{method:'POST'}); }
-    finally { sessionStorage.clear(); location.assign(prefix + 'jsp/login.jsp'); }
+    finally { ['token','accountTableName','username','role'].forEach(key=>sessionStorage.removeItem(key)); location.assign(prefix + 'jsp/login.jsp'); }
   });
   for (const button of document.querySelectorAll('[data-locale]')) {
     button.addEventListener('click',() => {

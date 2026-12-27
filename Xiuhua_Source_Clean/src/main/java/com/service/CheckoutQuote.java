@@ -38,6 +38,7 @@ public final class CheckoutQuote {
         Set<Long> goods=new HashSet<>(), carts=new HashSet<>();
         for (Line line:items) {
             if (line==null || !"xiaochixinxi".equals(line.getTablename()) || line.getGoodid()==null
+                    || line.getGoodid()<=0 || (line.getCartId()!=null && line.getCartId()<=0)
                     || line.getBuynumber()==null || line.getBuynumber()<1 || line.getBuynumber()>99
                     || !goods.add(line.getGoodid()) || (line.getCartId()!=null && !carts.add(line.getCartId())))
                 throw new IllegalArgumentException("购物车商品无效 / Проверьте товары в корзине");

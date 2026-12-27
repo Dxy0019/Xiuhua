@@ -2,7 +2,7 @@ package com.service;
 
 import com.service.impl.OrderConflict;
 import java.math.BigDecimal;
-import java.util.Arrays;
+import com.service.order.OrderRules;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -54,30 +54,24 @@ public class OrderWorkflow {
         String query="SELECT o.id,o.orderid,o.order_prefix AS orderPrefix,o.goodid,o.goodname,o.picture,"+
                 "o.price,o.total,o.buynumber,o.status,o.address,DATE_FORMAT(o.addtime,'%Y-%m-%d %H:%i:%s') AS addtime,"+
                 "h.delivery_fee AS deliveryFee,h.mode AS fulfillmentMode,h.payment_mode AS paymentMode,h.payment_status AS paymentStatus,"+
-                "CASE WHEN h.payment_mode IN ('offline','prepaid') AND h.status='未支付' AND "+
-                "(h.payment_status='refunded' OR (h.payment_status='unpaid' AND "+
-                "NOT EXISTS (SELECT 1 FROM xiuhua_payment_attempts p WHERE p.order_prefix=h.order_prefix "+
-                "AND p.status<>'canceled'))) THEN 1 ELSE 0 END AS canCancel "+
+            "h.status AS headerState,EXISTS (SELECT 1 FROM xiuhua_payment_attempts p WHERE p.order_prefix=h.order_prefix "+
+            "AND p.status<>'canceled') AS hasAttempt "+
                 "FROM ("+grouped+" ORDER BY newest DESC,group_key DESC LIMIT ? OFFSET ?) batch "+
                 "JOIN orders o ON batch.group_key="+groupKey+" AND o.userid=? "+
                 "LEFT JOIN xiuhua_orders h ON h.order_prefix=o.order_prefix AND h.user_id=o.userid "+
                 "ORDER BY batch.newest DESC,batch.group_key DESC,o.orderid";
         Map<String,Object> data=new HashMap<>();
-        data.put("list",db.queryForList(query,args.toArray()));
+        List<Map<String,Object>> rows=db.queryForList(query,args.toArray());
+        for (Map<String,Object> row:rows) {
+            Object state=row.remove("headerState");
+            OrderRules rules=OrderRules.of(state,row.get("fulfillmentMode"),row.get("paymentMode"),
+                    row.get("paymentStatus"),"1".equals(String.valueOf(row.remove("hasAttempt"))));
+            row.put("statusCode",rules.phase().name());
+            row.put("canCancel",state!=null && state.equals(row.get("status")) && rules.canCancel(false)?1:0);
+        }
+        data.put("list",rows);
         data.put("total",count);
         return data;
-    }
-
-    private String next(String current, String action, boolean pickup, boolean staff) {
-        if ("cancel".equals(action) && ("未支付".equals(current) ||
-                (staff && Arrays.asList("已接单","制作中").contains(current)))) return "已取消";
-        if (staff) {
-            if ("accept".equals(action) && "未支付".equals(current)) return "已接单";
-            if ("prepare".equals(action) && "已接单".equals(current)) return "制作中";
-            if ("dispatch".equals(action) && "制作中".equals(current) && !pickup) return "配送中";
-            if ("complete".equals(action) && (pickup ? "制作中" : "配送中").equals(current)) return "已完成";
-        }
-        throw new OrderConflict("当前状态不允许该操作 / Действие недоступно");
     }
 
     public Map<String,Object> transition(String orderId, String action, Long actor, boolean staff) {
@@ -93,17 +87,15 @@ public class OrderWorkflow {
             throw new OrderConflict("历史订单需人工核对 / Проверьте прежний заказ вручную");
         String current=(String)order.get("status");
         boolean pickup="pickup".equals(order.get("mode"));
-        String target=next(current,action,pickup,staff);
         boolean cancel="cancel".equals(action);
         String paid=(String)order.get("payment_status");
-        if (cancel) {
-            if (!"refunded".equals(paid) && (!"unpaid".equals(paid) ||
-                    !db.queryForList("SELECT status FROM xiuhua_payment_attempts WHERE order_prefix=? "+
-                                     "AND status<>'canceled' FOR UPDATE",prefix).isEmpty()))
-                throw new OrderConflict("请先核对付款或退款 / Сначала проверьте платёж или возврат");
-        } else if (!"paid".equals(paid) && !("offline".equals(order.get("payment_mode")) && "unpaid".equals(paid))) {
-            throw new OrderConflict("请先确认付款 / Сначала подтвердите оплату");
-        }
+        boolean attempt=cancel && "unpaid".equals(paid) && !db.queryForList(
+                "SELECT status FROM xiuhua_payment_attempts WHERE order_prefix=? "+
+                "AND status<>'canceled' FOR UPDATE",prefix).isEmpty();
+        OrderRules rules=OrderRules.of(current,order.get("mode"),order.get("payment_mode"),paid,attempt);
+        OrderRules.Phase next=rules.next(action,staff);
+        if (next==null) throw new OrderConflict("当前状态或付款条件不允许该操作 / Действие недоступно");
+        String target=next.stored;
 
         List<Map<String,Object>> lines=db.queryForList(
             "SELECT orderid,userid,status,total,goodid,buynumber,stock_reserved FROM orders "+

@@ -24,6 +24,15 @@ public class R extends HashMap<String, Object> {
 	public static R error(int code, String msg) {
 		R r = new R();
 		r.put("code", code);
+		r.put("errorType", switch (code) {
+			case 400 -> "invalid_input";
+			case 401 -> "unauthenticated";
+			case 403 -> "forbidden";
+			case 404 -> "not_found";
+			case 409 -> "conflict";
+			case 429 -> "rate_limited";
+			default -> code >= 500 ? "internal" : "business";
+		});
 		r.put("msg", msg);
 		return r;
 	}

@@ -1,5 +1,12 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" isELIgnored="true" %>
-<% response.setHeader("Cache-Control", "no-cache"); %>
+<%
+  response.setHeader("Cache-Control", "no-cache");
+  String view = request.getParameter("view");
+  if (view != null && view.startsWith("menu-admin")) {
+    response.sendRedirect(request.getContextPath() + "/index.jsp?section=menu");
+    return;
+  }
+%>
 <!DOCTYPE html>
 
 <html lang="ru">
@@ -10,14 +17,13 @@
 <meta content="Ресторан Сюхуа — меню китайской кухни, контакты и бронирование столиков. Санкт-Петербург, Аптекарская набережная, 12." name="description"/>
 <title>Ресторан Сюхуа · Меню и контакты</title>
 <link href="./assets/favicon.png?v=14.3.7" rel="icon" type="image/png"/>
-<script src="./assets/locale.js?v=1"></script>
-<script src="./assets/storefront.js?v=22"></script>
+<script src="./assets/locale.js?v=24"></script>
+<script src="./assets/storefront.js?v=24"></script>
 <link rel="stylesheet" href="./assets/cyrillic-font.css?v=22">
 <link rel="stylesheet" href="./assets/storefront.css?v=22">
 <link rel="stylesheet" href="./assets/navigation.css?v=22">
-<link rel="stylesheet" href="./assets/menu.css?v=22">
+<link rel="stylesheet" href="./assets/menu.css?v=24">
 <link rel="stylesheet" href="./assets/cart-drawer.css?v=22">
-<link rel="stylesheet" href="../resources/css/xiuhua-admin-menu.css?v=22">
 </head>
 <body data-static-copy>
 <%@ include file="/WEB-INF/storefront/header.jspf" %>
@@ -28,20 +34,20 @@
 </main>
 <%@ include file="/WEB-INF/storefront/footer.jspf" %>
 <%@ include file="/WEB-INF/storefront/dish.jspf" %>
-<%@ include file="/WEB-INF/storefront/editor.jspf" %>
 <%@ include file="/WEB-INF/storefront/cart.jspf" %>
 
-<script src="./assets/static-copy.js?v=22"></script>
-<script src="./assets/navigation.js?v=22"></script>
-<script src="./assets/gallery.js?v=22"></script>
-<script src="./assets/cart-images.js?v=22"></script>
-<script src="./assets/catalog.js?v=22"></script>
-<script src="./assets/cart-controls.js?v=23"></script>
-<script src="./assets/favorites.js?v=22"></script>
-<script src="./assets/menu-admin.js?v=22"></script>
-<script src="./assets/dish-card.js?v=22"></script>
-<script src="./assets/menu.js?v=22"></script>
+<script src="./assets/static-copy.js?v=24"></script>
+<script src="./assets/customer-session.js?v=24"></script>
+<script src="./assets/navigation.js?v=24"></script>
+<script src="./assets/gallery.js?v=24"></script>
+<script src="./assets/cart-images.js?v=24"></script>
+<script src="./assets/catalog.js?v=24"></script>
+<script src="./assets/cart-state.js?v=24"></script>
+<script src="./assets/cart-controls.js?v=24"></script>
+<script src="./assets/favorites.js?v=24"></script>
+<script src="./assets/dish-card.js?v=24"></script>
+<script src="./assets/menu.js?v=24"></script>
 <script src="./js/vue.js"></script>
-<script src="./assets/cart-drawer.js?v=23"></script>
+<script src="./assets/cart-drawer.js?v=24"></script>
 </body>
 </html>

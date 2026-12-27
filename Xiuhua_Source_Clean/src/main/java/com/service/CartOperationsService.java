@@ -44,10 +44,20 @@ public class CartOperationsService {
         return R.error(409, "数量已变化，请核对后重试 / Количество изменилось. Проверьте корзину");
     }
 
+    private boolean lockCustomer(long user) {
+        return !db.queryForList("SELECT id FROM customers WHERE id=? FOR UPDATE", Long.class, user).isEmpty();
+    }
+
+    // Include the cart in the mutation transaction. Clients never have to guess
+    // whether the write failed or only a subsequent refresh failed.
+    private R snapshot(long user) {
+        return R.ok().put("data", findPage(user, null, null, 1, 500));
+    }
+
     public R updateItem(long user, Long row, Long dish, int quantity, Long expected) {
         if (quantity < 1 || quantity > 99) throw new IllegalArgumentException();
         // Serialize two simultaneous first additions even when the cart has no rows yet.
-        if (db.queryForList("SELECT id FROM customers WHERE id=? FOR UPDATE", Long.class, user).isEmpty()) return missing();
+        if (!lockCustomer(user)) return missing();
         if (row != null) {
             List<Long> ids = db.queryForList("SELECT goodid" + OWN + " AND id=?", Long.class, user, row);
             if (ids.isEmpty() || (dish != null && !dish.equals(ids.get(0)))) return missing();
@@ -69,7 +79,7 @@ public class CartOperationsService {
         if (row != null && current.isEmpty()) return missing();
         if (!current.isEmpty()) {
             previous = ((Number) current.get(0).get("buynumber")).intValue();
-            if (expected != null && expected.longValue() != previous) return changed();
+            if (expected != null && (row == null || expected.longValue() != previous)) return changed();
             if (row == null) quantity += previous;
             row = ((Number) current.get(0).get("id")).longValue();
         }
@@ -89,11 +99,12 @@ public class CartOperationsService {
                 "WHERE id=? AND userid=? AND goodid=? AND tablename='xiaochixinxi'",
                 name,photo,quantity,price,price,row,user,dish);
         }
-        return R.ok();
+        return snapshot(user);
     }
 
     public R deleteItems(long user, Map<Long,Long> expected) {
         if (expected.isEmpty() || expected.size() > 500) throw new IllegalArgumentException();
+        if (!lockCustomer(user)) return missing();
         String where = OWN + " AND id IN (" + String.join(",", Collections.nCopies(expected.size(), "?")) + ")";
         List<Object> args = new ArrayList<>();
         args.add(user);
@@ -105,6 +116,6 @@ public class CartOperationsService {
             if (quantity != null && quantity.longValue() != ((Number) row.get("buynumber")).longValue()) return changed();
         }
         if (db.update("DELETE" + where, args.toArray()) != owned.size()) throw new IllegalStateException("Cart changed");
-        return R.ok();
+        return snapshot(user);
     }
 }

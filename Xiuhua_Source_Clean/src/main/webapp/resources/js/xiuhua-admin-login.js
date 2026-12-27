@@ -33,7 +33,7 @@
       if (data.code !== 0 || !data.token) throw new Error(data.msg || XHLocale.t('登录失败','Ошибка входа'));
       // The old homepage could revive a stale token from localStorage. Remove it first.
       if (!(localStorage.getItem('userTable') === 'yonghu' && (localStorage.getItem('Token') || '').indexOf('otp-test-') === 0)) {
-        ['Token','role','userTable','sessionTable','adminName','userid'].forEach(function (key) { localStorage.removeItem(key); });
+        XiuhuaCustomerSession.clear();
       }
       sessionStorage.removeItem('token');
       sessionStorage.setItem('token', data.token);

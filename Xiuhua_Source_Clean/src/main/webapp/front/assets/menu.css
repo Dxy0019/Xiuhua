@@ -72,7 +72,6 @@
 .dish-favorite:hover{box-shadow:0 3px 12px #24101024}
 .dish-favorite:active{transform:scale(.9)}
 .dish-favorite:focus-visible{outline:2px solid #A43C3E;outline-offset:3px}
-.admin-menu-mode .dish-favorite{display:none}
 @media(prefers-reduced-motion:reduce){.dish-favorite{transition:none}}
 @media(max-width:760px){
   #menu.menu-section{padding-top:24px}

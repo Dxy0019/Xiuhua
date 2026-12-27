@@ -6,10 +6,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3ed">
-  <script src="../../assets/locale.js?v=1"></script><title>Вход по телефону</title><script>document.title=XHLocale.t('手机号登录','Вход по телефону')</script>
+  <script src="../../assets/customer-session.js?v=24"></script>
+  <script src="../../assets/locale.js?v=24"></script><title>Вход по телефону</title><script>document.title=XHLocale.t('手机号登录','Вход по телефону')</script>
   <link rel="icon" type="image/png" href="../../assets/favicon.png">
   <link rel="stylesheet" href="../../assets/auth.css?v=14.0">
-  <script src="../../assets/phone-otp-v14.js?v=20" defer></script>
+  <script src="../../assets/phone-otp-v14.js?v=24" defer></script>
 
 <style>
 html[data-localizing] body{visibility:hidden}
@@ -49,6 +50,6 @@ button[data-switch-language]:hover{text-decoration:underline}
       <div class="art-copy"><span class="eyebrow">美味时光 / Вкусные моменты</span><h2>每一次相聚，都值得回味。 / Место, куда хочется возвращаться.</h2><div class="art-mark"></div></div>
     </aside>
   </div>
-<script src="../../assets/static-copy.js?v=1"></script>
+<script src="../../assets/static-copy.js?v=24"></script>
 </body>
 </html>

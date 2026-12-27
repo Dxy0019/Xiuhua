@@ -45,12 +45,6 @@ tbody tr:hover{background:#fafafa}
 .xiuhua-empty{text-align:center;color:var(--muted);padding:48px 0}
 #moduleFrame{display:block;width:100%;min-height:360px;border:0}
 #moduleStatus{color:var(--muted)}
-body:has(#moduleContent:not([hidden]) .menu-frame:not([hidden])){display:flex;flex-direction:column;height:100dvh}
-body:has(#moduleContent:not([hidden]) .menu-frame:not([hidden])) :is(.workspace,.overview,#moduleContent){min-height:0;flex:1}
-body:has(#moduleContent:not([hidden]) .menu-frame:not([hidden])) .workspace{padding-bottom:0;grid-template-rows:minmax(0,1fr)}
-body:has(#moduleContent:not([hidden]) .menu-frame:not([hidden])) .sidebar{overflow:auto}
-#moduleContent:has(.menu-frame:not([hidden])){height:100%;display:flex;flex-direction:column}
-#moduleFrame.menu-frame{flex:1;min-height:0}
 .workspace-order-tools{display:flex;justify-content:flex-end;margin-bottom:16px}
 #adminOrderWorkspace .xho-panel{border:0;padding:14px 0}
 #adminOrderWorkspace .xho-toolbar label,.xho-helper,.xho-pager{font-size:14px;color:var(--muted)}
@@ -74,7 +68,6 @@ td .xho-btn:hover:not(:disabled){background:none;color:var(--red);text-decoratio
 @media(max-width:860px){
  body{--offset:0px}
  .workspace{grid-template-columns:100%;gap:24px}
- body:has(#moduleContent:not([hidden]) .menu-frame:not([hidden])) .workspace{grid-template-rows:auto minmax(0,1fr)}
  .navigation{display:flex;gap:20px;padding:4px 0 10px;overflow:auto;white-space:nowrap;border-bottom:1px solid var(--line)}
  .system{display:contents}
  .system span{display:none}

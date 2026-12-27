@@ -61,7 +61,14 @@ public class CartController {
         boolean update = String.valueOf(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE)).endsWith("/update");
         Long row = update ? positive(input.get("id")) : null;
         Long dish = update && !input.containsKey("goodid") ? null : positive(input.get("goodid"));
-        Long expected = update && input.containsKey("expectedQuantity") ? positive(input.get("expectedQuantity")) : null;
+        // New clients send zero on creation. A retried first tap must not increment
+        // a row that was created while the first response was in flight.
+        Long expected = null;
+        if (input.containsKey("expectedQuantity")) {
+            if (update) expected = positive(input.get("expectedQuantity"));
+            else if ("0".equals(String.valueOf(input.get("expectedQuantity")))) expected = 0L;
+            else return invalid();
+        }
         return cart.updateItem(customer(request), row, dish, (int) quantity, expected);
     }
 

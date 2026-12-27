@@ -38,14 +38,29 @@ module.exports=async function(base,level=2,customer){
     if(level>=3) {
       // Throwaway profile and synthetic user from this same run. Never log the session.
       assert.match(base,/^http:\/\/127\.0\.0\.1:\d+\/xiuhua\/$/)
-      const selection=[{goodid:customer.goodid,tablename:'xiaochixinxi',buynumber:1,price:1}]
+      const selection=[{goodid:customer.goodid,tablename:'xiaochixinxi',buynumber:7,price:1}]
       await js("localStorage.setItem('Token',"+JSON.stringify(customer.a)+");"+
         "localStorage.setItem('orderGoods',"+JSON.stringify(JSON.stringify(selection))+");true")
       await js("localStorage.setItem('userid','701');localStorage.setItem('sessionTable','yonghu');true")
       await send('Page.navigate',{url:base+'front/index.jsp?qa=cart'})
       const control='[data-goodid="'+customer.goodid+'"]'
       await until("location.search==='?qa=cart' && document.querySelector('"+control+" .cart-round:enabled')")
+      // Lose the first successful response in this disposable browser only.
+      await js(`(() => {
+        const original = window.fetch
+        window.fetch = async (...args) => {
+          const response = await original(...args)
+          if (response.ok && response.url.endsWith('/cart/save')) {
+            window.fetch = original
+            await response.text()
+            window.cartReplyDropped = true
+            throw new TypeError('Simulated lost cart response')
+          }
+          return response
+        }
+      })()`)
       await click(control+' .cart-round')
+      await until("window.cartReplyDropped===true")
       await until("document.querySelector('"+control+" .cart-count')?.textContent==='1'")
       await click('.nav-cart')
       const ready="document.querySelector('#cartDrawer[open] #cartDrawerApp[aria-busy=false]')"
@@ -58,6 +73,18 @@ module.exports=async function(base,level=2,customer){
       await until(ready+" && document.querySelector('.drawer-empty')")
       console.log('PASS signed-in cart +/−, totals, no success notice and last removal')
       await send('Page.navigate',{url:base+'front/pages/order/confirm.jsp'})
+      await until("location.pathname.endsWith('/confirm.jsp') && document.querySelector('.row.total') && "+
+        "document.body.textContent.includes('Корзина пуста')")
+      assert.equal(await js("document.querySelectorAll('.dish').length"),0)
+      assert.equal(await js("localStorage.getItem('orderGoods')"),null)
+      console.log('PASS lost cart response reconciled once and stale local checkout ignored')
+      await send('Page.navigate',{url:base+'front/index.jsp?qa=checkout'})
+      await until("location.search==='?qa=checkout' && document.querySelector('"+control+" .cart-round:enabled')")
+      await click(control+' .cart-round')
+      await until("document.querySelector('"+control+" .cart-count')?.textContent==='1'")
+      await click('.nav-cart')
+      await until(ready+" && document.querySelector('.drawer-checkout:enabled')")
+      await click('.drawer-checkout')
       const total="document.querySelector('.row.total strong').textContent.trim()"
       await until(total+".startsWith('580,25')")
       await js("document.querySelector('.switch button:last-child').click();true")

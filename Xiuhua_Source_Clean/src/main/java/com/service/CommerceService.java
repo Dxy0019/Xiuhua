@@ -13,8 +13,13 @@ import java.util.*;
 /** All writes participate in the service transaction configured in spring-mybatis.xml. */
 @Service
 public class CommerceService {
-    private static final int[] TIERS = {0,5000,30000,60000,90000};
-    private static final int[] ONLINE = {10,10,10,15,20};
+    private record Tier(int minimum, int delivery, int restaurant) {
+        Map<String,Integer> view() {
+            return Map.of("minimum",minimum,"delivery",delivery,"restaurant",restaurant);
+        }
+    }
+    private static final List<Tier> TIERS=List.of(new Tier(0,10,3),new Tier(5000,10,5),
+            new Tier(30000,10,10),new Tier(60000,15,15),new Tier(90000,20,20));
     private final JdbcTemplate db;
     @Autowired public CommerceService(DataSource source) { db = new JdbcTemplate(source); }
 
@@ -47,7 +52,7 @@ public class CommerceService {
 
     static int level(BigDecimal spend) {
         int i=0;
-        while(i+1<TIERS.length && spend.compareTo(BigDecimal.valueOf(TIERS[i+1]))>=0) i++;
+        while(i+1<TIERS.size() && spend.compareTo(BigDecimal.valueOf(TIERS.get(i+1).minimum()))>=0) i++;
         return i;
     }
 
@@ -59,6 +64,7 @@ public class CommerceService {
     public Map<String,Object> findSummary(long user) {
         Map<String,Object> result = new LinkedHashMap<>();
         result.put("enabled",pointsEnabled());
+        result.put("tiers",TIERS.stream().map(Tier::view).toList());
         BigDecimal spend = BigDecimal.ZERO;
         long points = 0;
         if (pointsEnabled()) {
@@ -68,7 +74,7 @@ public class CommerceService {
             points = ((Number)row.get("balance")).longValue();
         }
         int tier=level(spend);
-        BigDecimal next=tier==TIERS.length-1 ? null : BigDecimal.valueOf(TIERS[tier+1]);
+        BigDecimal next=tier==TIERS.size()-1 ? null : BigDecimal.valueOf(TIERS.get(tier+1).minimum());
         result.put("level",tier);
         result.put("next",next);
         result.put("remaining",next==null ? BigDecimal.ZERO : next.subtract(spend));
@@ -102,7 +108,7 @@ public class CommerceService {
         Map<String,Object> order=lockedOrder(prefix);
         if (!"已完成".equals(order.get("status")) || !"paid".equals(order.get("payment_status"))) return;
         long user=((Number)order.get("user_id")).longValue();
-        int rate=ONLINE[lockTier(user)];
+        int rate=TIERS.get(lockTier(user)).delivery();
         String event=db.queryForObject("SELECT event_id FROM xiuhua_financial_events WHERE order_prefix=? "+
             "AND event_id LIKE 'pay:%' FOR UPDATE",String.class,prefix);
         if (!db.queryForList("SELECT event_id FROM xiuhua_points WHERE event_id=? FOR UPDATE",event).isEmpty()) return;

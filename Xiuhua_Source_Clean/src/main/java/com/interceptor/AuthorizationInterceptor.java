@@ -55,6 +55,8 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
 
     @Override public boolean preHandle(HttpServletRequest request,HttpServletResponse response,Object handler) throws IOException {
         if(!(handler instanceof HandlerMethod)) return true;
+        response.setHeader("X-Request-Id",java.util.UUID.randomUUID().toString());
+        request.setAttribute("xiuhua.started",System.nanoTime());
         response.setHeader("X-Content-Type-Options","nosniff");
         if(!sameOrigin(request)) return reject(response,403);
         HandlerMethod endpoint=(HandlerMethod)handler;
@@ -91,7 +93,18 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         session.setAttribute("role",token.getRole());
         session.setAttribute("username",token.getUsername());
         if(admin && "POST".equals(request.getMethod()))
-            LOG.info("admin request actor="+token.getUserid()+" action="+endpoint.getMethod().getDeclaringClass().getSimpleName()+"."+endpoint.getMethod().getName());
+            LOG.info("admin request id="+response.getHeader("X-Request-Id")+" action="+endpoint.getMethod().getDeclaringClass().getSimpleName()+"."+endpoint.getMethod().getName());
         return true;
+    }
+
+    @Override public void afterCompletion(HttpServletRequest request,HttpServletResponse response,
+                                           Object handler,Exception failure) {
+        Object start=request.getAttribute("xiuhua.started");
+        if (!(start instanceof Long) || !(handler instanceof HandlerMethod)) return;
+        long ms=(System.nanoTime()-(Long)start)/1000000L;
+        if (ms<1000 && failure==null && response.getStatus()<500) return;
+        HandlerMethod endpoint=(HandlerMethod)handler;
+        LOG.warning("request id="+response.getHeader("X-Request-Id")+" endpoint="+endpoint.getBeanType().getSimpleName()
+            +"."+endpoint.getMethod().getName()+" status="+response.getStatus()+" durationMs="+ms);
     }
 }

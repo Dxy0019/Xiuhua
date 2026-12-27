@@ -11,7 +11,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Xiuhua</title>
 <link rel="stylesheet" href="../../assets/account.css?v=20261227c">
-<script src="../../assets/locale.js?v=1"></script>
+<script src="../../assets/customer-session.js?v=24"></script>
+  <script src="../../assets/locale.js?v=24"></script>
 </head>
 <body>
 <div id="xh-account" v-cloak @click="languages=false" @keydown.esc="languages=false">
@@ -139,6 +140,6 @@
 <script src="../../assets/cart-images.js?v=1"></script>
 <script src="../../assets/phone.js?v=1"></script>
 <script src="../../assets/favorites.js?v=1"></script>
-<script src="../../assets/account.js?v=20261227c"></script>
+<script src="../../assets/account.js?v=24"></script>
 </body>
 </html>

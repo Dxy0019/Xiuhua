@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title data-ru="Изменить пароль · Сюхуа">修改密码 · 秀华餐厅</title>
-  <script src="../../../front/assets/locale.js?v=1"></script>
+  <script src="../../../front/assets/locale.js?v=25"></script>
   <link rel="stylesheet" href="../../../resources/css/xiuhua-admin-form.css?v=20261227">
   <script src="../../../resources/js/xiuhua-admin-form.js?v=20261227" defer></script>
 </head>

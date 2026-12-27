@@ -1,8 +1,8 @@
 ---
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "CHANGELOG.md"
-software_version: "local-20261227-v21 · 本地未发布 · Maven 1.0-SNAPSHOT"
-document_version: "2.3.2"
+software_version: "local-20261227-v23 · 本地未发布 · Maven 1.0-SNAPSHOT"
+document_version: "2.4.1"
 last_updated: "2026-12-27"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
@@ -10,6 +10,10 @@ analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A
 ---
 
 # 版本及修改记录
+
+## 2026-12-27 · local-20261227-v23 · 文档 2.4.0
+
+本地六阶段整改，统一购物车与订单判断、后台菜单编辑、会话及积分规则，增加分类外键、菜品图片历史、故障测试和覆盖率门槛。18096 验收通过。源码 [684a9ed](https://github.com/Dxy0019/Xiuhua/commit/684a9edd2bc6a4bfa9a09d53daf8fe32aed60344) 已推送至 `codex/menu-weights`，未发布。迁移脚本随源码归档，数据库和图片备份保留本机。见[六阶段整改、验证与复评](SIX_PHASE_2026-12-27.md)。
 
 ## 2026-12-27 · 文档 2.3.2 与 V21 完整版归档
 

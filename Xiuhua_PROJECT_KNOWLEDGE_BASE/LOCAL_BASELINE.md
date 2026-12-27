@@ -1,5 +1,9 @@
 # 完整业务系统本地基线
 
+## 2026-12-27 · 当前基线 local-20261227-v23
+
+14:27:17（UTC+3）起，18096 使用 xiuhua_source_clean_v23 的 web 和 database。对应 GitHub 源码 [684a9ed](https://github.com/Dxy0019/Xiuhua/commit/684a9edd2bc6a4bfa9a09d53daf8fe32aed60344)。V21 已停机保留，旧实例不得同时占用 18096。见[本机启动](../Xiuhua_Source_Clean/docs/LOCAL_XIUHUA.md)及[六阶段整改、验证与复评](SIX_PHASE_2026-12-27.md)。其后章节是历史基线。
+
 ## 2026-12-27 · 18096 运行基线已更新
 
 本机从 01:34 起运行 `xiuhua_source_clean_v21-web-1` 与 `xiuhua_source_clean_v21-database-1`。数据库为 `xiuhua`，旧版停止保留。按[新版启动说明](../Xiuhua_Source_Clean/docs/LOCAL_XIUHUA.md)操作。备份、验证和回退见[本地切换记录](LOCAL_UPGRADE_V21_2026-12-27.md)。后面的旧项目名、端口与挂载说明只供追溯。

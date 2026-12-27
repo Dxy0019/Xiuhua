@@ -1,8 +1,8 @@
 ---
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "DATABASE.md"
-software_version: "local-20261227-v21 · 本地未发布 · Maven 1.0-SNAPSHOT"
-document_version: "2.3.1"
+software_version: "local-20261227-v23 · 本地未发布 · Maven 1.0-SNAPSHOT"
+document_version: "2.4.1"
 last_updated: "2026-12-27"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
@@ -10,6 +10,10 @@ analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A
 ---
 
 # 数据库结构、字段字典与迁移
+
+## 2026-12-27 · V22 分类关联与 V23 菜品图记录
+
+18096 当前使用 V23。V22 添加 dishes.category_id 与 dish_categories 的外键并验证旧名。V23 增加 xiuhua_dish_media，活动关联唯一，退役对象保留。历史记录为 21、22、23。两份新迁移脚本随源码 [684a9ed](https://github.com/Dxy0019/Xiuhua/commit/684a9edd2bc6a4bfa9a09d53daf8fe32aed60344) 推送。数据库导出、业务图片和回退副本未上传。只迁移校验后的 V21 副本，恢复应同时处理数据库和媒体。详见[六阶段整改、验证与复评](SIX_PHASE_2026-12-27.md)。
 
 ## 2026-12-27 · 本机 18096 现用库为 xiuhua
 

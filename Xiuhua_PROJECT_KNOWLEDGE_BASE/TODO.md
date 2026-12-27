@@ -1,8 +1,8 @@
 ---
 project: "秀华餐厅 Xiuhua Restaurant"
 document: "TODO.md"
-software_version: "local-20261227-v21 · 本地未发布 · Maven 1.0-SNAPSHOT"
-document_version: "2.3.1"
+software_version: "local-20261227-v23 · 本地未发布 · Maven 1.0-SNAPSHOT"
+document_version: "2.4.1"
 last_updated: "2026-12-27"
 source_archive: "xiuhua.zip"
 source_sha256: "4c1990b546457469194806e9b9d324c27b29c8592fd829f64f5d7c672333c420"
@@ -10,6 +10,10 @@ analysis_basis: "S1/S2 实际源码和配置；H1–H5 历史记录及部署；A
 ---
 
 # 待开发功能及优先级
+
+## 2026-12-27 · V23 后续
+
+本地六阶段及副本迁移已完成，源码已归档至 [684a9ed](https://github.com/Dxy0019/Xiuhua/commit/684a9edd2bc6a4bfa9a09d53daf8fe32aed60344)。后续按优先级处理旧客户端数量校验、通用接口错误语义与领域类型、媒体异常退出后的对账与保留期、剩余管理页内嵌和中俄词条、独立浏览器和长时负载验证。部署前单独评估 V23 发布条件及依赖证据，不得绕过现有版本校验。见[六阶段整改、验证与复评](SIX_PHASE_2026-12-27.md)。
 
 ## 2026-12-27 · 18096 本地迁移已验收
 

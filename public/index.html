@@ -10,7 +10,7 @@
 <link href="./assets/favicon.png?v=1439.7ce70784621c214ac8d2" rel="icon" type="image/png"/>
 <meta content="noindex,nofollow" name="robots"/>
 <meta content="14.3.9-showcase-preview" name="application-version"/>
-<link rel="preload" as="image" media="(max-width:760px)" href="./assets/site-images/taste-of-china.jpg?v=d9ed4760" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/site-images/taste-of-china.jpg?v=d9ed4760" fetchpriority="high">
 <link rel="preload" as="image" media="(min-width:761px)" href="./assets/site-images/intro-left.jpg?v=fa53f7b3aff5" fetchpriority="high">
 <style id="site-css">
 @font-face{font-family:"Xiuhua Cyrillic";src:local("Century Gothic"),local("CenturyGothic");font-weight:400;unicode-range:U+0400-052F,U+2DE0-2DFF,U+A640-A69F}
@@ -327,6 +327,9 @@ html:has(#dishDialog[open]) { overflow:hidden }
 .special-window { height:clamp(172px,14vw,214px); overflow:hidden; overflow:clip; border-radius:var(--menu-radius); background:#48191b; touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none }
 .special-strip { position:relative; height:100% }
 .special-slide { position:absolute; inset:0; width:100%; height:100%; padding:0 40% 0 9%; cursor:grab }
+.special-slide.special-poster { padding:0; overflow:hidden; background:#24271b }
+.special-poster img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none }
+.special-poster img[aria-hidden] { object-fit:cover; transform:scale(1.12); filter:blur(19px) brightness(.53) }
 .dish-banner { --shade:#521a1d; --fade-start:37%; --fade-end:68%; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; border:0; color:white; background:var(--shade); text-align:left }
 .dish-banner[data-special="锅包肉"] { --shade:#59270e }
 .dish-banner[data-special="风味茄子"] { --shade:#263920 }
@@ -975,6 +978,17 @@ html:has(#dishDialog[open]) { overflow:hidden }
  // The showcase uses the existing bilingual cards for titles, prices and details.
  function addSpecials() {
    const rail=document.querySelector('.mobile-photo-rail');
+   const poster=document.createElement('div');
+   poster.className='special-slide special-poster';
+   poster.tabIndex=0;
+   const cover=rail.querySelector('img').cloneNode(false);
+   cover.draggable=false;
+   cover.loading='eager';
+   const backdrop=cover.cloneNode(false);
+   backdrop.alt='';
+   backdrop.setAttribute('aria-hidden','true');
+   poster.append(backdrop,cover);
+   specials.append(poster);
    const banners=[
      ['大盘鸡','intro-left.jpg?v=fa53f7b3aff5'],
      ['锅包肉','intro-right.jpg?v=4dcda71123f4'],
@@ -1156,7 +1170,8 @@ function mountSpecials(root) {
     strip.style.transform = translate(0);
     indicate(page);
     if (refocus) slides[page].focus({preventScroll:true});
-    if (step) status.textContent = (page+1)+' / '+count+' · '+slides[page].querySelector('strong').textContent;
+    if (step) status.textContent = (page+1)+' / '+count+' · '+
+      (slides[page].querySelector('strong')?.textContent || slides[page].querySelector('img[alt]:not([aria-hidden])').alt);
   }
   align(0);
 

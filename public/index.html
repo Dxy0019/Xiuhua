@@ -10,7 +10,7 @@
 <link href="./assets/favicon.png?v=1439.7ce70784621c214ac8d2" rel="icon" type="image/png"/>
 <meta content="noindex,nofollow" name="robots"/>
 <meta content="14.3.9-showcase-preview" name="application-version"/>
-<link rel="preload" as="image" href="./assets/site-images/taste-of-china.jpg?v=d9ed4760" fetchpriority="high">
+<link rel="preload" as="image" media="(max-width:760px)" href="./assets/site-images/taste-of-china.jpg?v=d9ed4760" fetchpriority="high">
 <link rel="preload" as="image" media="(min-width:761px)" href="./assets/site-images/intro-left.jpg?v=fa53f7b3aff5" fetchpriority="high">
 <style id="site-css">
 @font-face{font-family:"Xiuhua Cyrillic";src:local("Century Gothic"),local("CenturyGothic");font-weight:400;unicode-range:U+0400-052F,U+2DE0-2DFF,U+A640-A69F}
@@ -327,12 +327,11 @@ html:has(#dishDialog[open]) { overflow:hidden }
 .special-window { height:clamp(172px,14vw,214px); overflow:hidden; overflow:clip; border-radius:var(--menu-radius); background:#48191b; touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none }
 .special-strip { position:relative; height:100% }
 .special-slide { position:absolute; inset:0; width:100%; height:100%; padding:0 40% 0 9%; cursor:grab }
-.special-slide.special-poster { padding:0; overflow:hidden; background:#24271b }
-.special-poster img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none }
-.special-poster img[aria-hidden] { object-fit:cover; transform:scale(1.12); filter:blur(19px) brightness(.53) }
 .dish-banner { --shade:#521a1d; --fade-start:37%; --fade-end:68%; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; border:0; color:white; background:var(--shade); text-align:left }
 .dish-banner[data-special="锅包肉"] { --shade:#59270e }
 .dish-banner[data-special="风味茄子"] { --shade:#263920 }
+.dish-banner[data-special="猪肉煎饺（18个）"] { --shade:#603316 }
+.dish-banner[data-special="猪肉水饺（18个）"] { --shade:#183e39 }
 .dish-banner img { position:absolute; inset:0 0 0 auto; width:calc(100% - var(--fade-start)); height:100%; object-fit:cover; pointer-events:none; z-index:-3 }
 .dish-banner::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:-2; background:linear-gradient(100deg,#18070480,transparent 58%),linear-gradient(90deg,var(--shade) var(--fade-start),transparent var(--fade-end)) }
 .special-slide:active,.special-window:active { cursor:grabbing }
@@ -978,25 +977,18 @@ html:has(#dishDialog[open]) { overflow:hidden }
  // The showcase uses the existing bilingual cards for titles, prices and details.
  function addSpecials() {
    const rail=document.querySelector('.mobile-photo-rail');
-   const poster=document.createElement('div');
-   poster.className='special-slide special-poster';
-   poster.tabIndex=0;
-   const cover=rail.querySelector('img').cloneNode(false);
-   cover.draggable=false;
-   cover.loading='eager';
-   const backdrop=cover.cloneNode(false);
-   backdrop.alt='';
-   backdrop.setAttribute('aria-hidden','true');
-   poster.append(backdrop,cover);
-   specials.append(poster);
    const banners=[
      ['大盘鸡','intro-left.jpg?v=fa53f7b3aff5'],
      ['锅包肉','intro-right.jpg?v=4dcda71123f4'],
-     ['风味茄子','feature.jpg?v=ae0f08151ccb']
+     ['风味茄子','feature.jpg?v=ae0f08151ccb'],
+     ['猪肉煎饺（18个）',null,'Жареные пельмени со свининой'],
+     ['猪肉水饺（18个）',null,'Отварные пельмени со свининой']
    ];
-   for (const [dish,filename] of banners) {
+   for (const [dish,filename,title] of banners) {
      const card=cards.find(item=>item.querySelector('.dish-description').textContent.trim()===dish);
      if (!card) continue;
+     const source=filename ? './assets/site-images/'+filename : photos[card.dataset.id]?.large;
+     if (!source) continue;
      for (const desktop of [false,true]) {
        const slide=document.createElement('button');
        slide.type='button';
@@ -1006,7 +998,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
        photo.alt='';
        photo.draggable=false;
        photo.loading=desktop&&!mobileLayout.matches?'eager':'lazy';
-       photo.src='./assets/site-images/'+filename;
+       photo.src=source;
        photo.onerror=event=>{
          const fallback=photos[card.dataset.id]?.card;
          if (fallback) {
@@ -1018,7 +1010,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
        label.className='special-label';
        label.textContent='Фирменное блюдо';
        const name=document.createElement('strong');
-       name.textContent=card.querySelector('.dish-name').textContent.split(' (')[0];
+       name.textContent=title || card.querySelector('.dish-name').textContent.split(' (')[0];
        if (name.textContent.length>17) name.className='special-long';
        const chinese=document.createElement('small');
        chinese.lang='zh-CN';
@@ -1170,8 +1162,7 @@ function mountSpecials(root) {
     strip.style.transform = translate(0);
     indicate(page);
     if (refocus) slides[page].focus({preventScroll:true});
-    if (step) status.textContent = (page+1)+' / '+count+' · '+
-      (slides[page].querySelector('strong')?.textContent || slides[page].querySelector('img[alt]:not([aria-hidden])').alt);
+    if (step) status.textContent = (page+1)+' / '+count+' · '+slides[page].querySelector('strong').textContent;
   }
   align(0);
 

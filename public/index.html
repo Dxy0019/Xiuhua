@@ -322,6 +322,20 @@ html:has(#dishDialog[open]) { overflow:hidden }
   #dishDialog .dialog-price{font-size:22px;margin:0;color:var(--red)}
 }
 </style>
+<style id="photo-states">
+/* Loading is visually distinct from both an unassigned dish and a failed request. */
+.image-slot[data-photo-state] { position:relative }
+.image-slot[data-photo-state] .image-empty,
+.image-slot[data-photo-state] .dish-placeholder { visibility:hidden }
+.image-slot[data-photo-state="loading"] { background:#f3ede6 }
+.image-slot[data-photo-state="error"] { display:grid; place-items:center; background:#f4eee8 }
+.photo-retry { position:relative; font:500 clamp(11px,3vw,14px)/1.35 var(--sans,sans-serif); color:#793826; padding:10px 6px; border:0; background:transparent; cursor:pointer; text-align:center }
+.photo-retry::before { content:"↻"; display:block; font:22px/1.1 sans-serif; margin-bottom:4px }
+@media(prefers-reduced-motion:no-preference) {
+  .image-slot[data-photo-state="loading"]::after { content:""; position:absolute; inset:0; background:linear-gradient(110deg,transparent 32%,#fff9 50%,transparent 68%) 100% 0/250% 100%; animation:photo-wait 1.65s ease infinite; pointer-events:none }
+  @keyframes photo-wait { to { background-position:0 0 } }
+}
+</style>
 <style id="specials-css">
 .menu-specials { position:relative; margin-bottom:30px; container-type:inline-size }
 .special-window { height:clamp(172px,14vw,214px); overflow:hidden; overflow:clip; border-radius:var(--menu-radius); background:#48191b; touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none }
@@ -818,6 +832,268 @@ html:has(#dishDialog[open]) { overflow:hidden }
 </div>
 </div>
 </dialog>
+<script id="photo-queue">
+// Shared by the storefront and the inline public menu. No dependency on the menu API.
+(function () {
+  'use strict';
+  const jobs = new Map(), list = document.getElementById('menuList');
+  const mobile = matchMedia('(max-width:760px)');
+  const stats = {started:0, failed:0, timedOut:0, cancelled:0, recovered:0, previews:0, ready:0};
+  const retryDelays = [2000, 5000, 15000, 30000, 60000];
+  let frame = 0, wake = 0, preferTinyUntil = 0;
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(scan);
+  }
+  function label() {
+    return document.documentElement.lang.startsWith('zh') ? '重新加载' : 'Повторить загрузку';
+  }
+  function setState(j, state) {
+    const {slot} = j;
+    slot.dataset.photoState = state;
+    slot.classList.toggle('has-image', !!j.loaded);
+    slot.setAttribute('aria-busy', String(state === 'loading'));
+    if (state !== 'error') {
+      slot.querySelector('.photo-retry')?.remove();
+      if (j.name) slot.setAttribute('aria-label', j.name);
+    } else if (!slot.querySelector('.photo-retry')) {
+      // The card itself is a button. A dialog instead needs its own button.
+      const card = slot.matches('button');
+      const retry = document.createElement(card ? 'span' : 'button');
+      if (!card) retry.type = 'button';
+      retry.className = 'photo-retry';
+      retry.textContent = label();
+      if (card) slot.setAttribute('aria-label', label() + ' · ' + j.alt);
+      slot.append(retry);
+    }
+  }
+  function reset(j) {
+    j.failures = 0;
+    j.due = 0;
+    j.fallback = false;
+  }
+  function remove(slot) {
+    const old = jobs.get(slot);
+    if (!old) return;
+    old.abort?.();
+    jobs.delete(slot);
+    if (old.name) slot.setAttribute('aria-label', old.name);
+    slot.querySelectorAll('img,.photo-retry').forEach(el => el.remove());
+    slot.classList.remove('has-image');
+    slot.removeAttribute('aria-busy');
+    delete slot.dataset.photoState;
+    schedule();
+  }
+  function watch(slot, urls, alt, seed) {
+    remove(slot);
+    if (!urls?.card) return;
+    const j = {slot, urls, alt, name:slot.getAttribute('aria-label'), detail:slot.id === 'dialogImage'};
+    reset(j);
+    jobs.set(slot, j);
+    if (seed?.naturalWidth && seed.complete && Object.values(urls).includes(seed.getAttribute('src'))) {
+      const copy = j.detail ? seed.cloneNode() : seed;
+      mount(j, copy, seed.getAttribute('src'));
+    }
+    setState(j, j.loaded ? 'preview' : 'loading');
+    schedule();
+  }
+  function mount(j, img, url) {
+    img.onerror = () => {
+      if (jobs.get(j.slot) !== j || !j.slot.contains(img)) return;
+      img.remove();
+      j.loaded = '';
+      j.hadFailure = true;
+      stats.failed++;
+      reset(j);
+      j.due = Date.now() + 500;
+      setState(j, 'error');
+      schedule();
+    };
+    img.classList.add('loaded');
+    j.slot.querySelectorAll('img.loaded').forEach(old => old.remove());
+    j.slot.prepend(img);
+    j.loaded = url;
+  }
+  function start(j, visible) {
+    const {urls, want} = j;
+    const cheap = navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
+    const slow = Date.now() < preferTinyUntil;
+    const backup = urls.tiny || urls.small;
+    let url = want;
+    if (!j.loaded && backup && backup !== want && (j.fallback || ((cheap || slow) && !j.failures))) url = backup;
+    else if (!j.loaded && j.failures >= 2 && urls.small && urls.small !== want && j.failures % 2 === 0) url = urls.small;
+    const img = new Image();
+    img.alt = j.alt;
+    img.decoding = 'async';
+    img.fetchPriority = visible && !j.loaded ? 'high' : 'low';
+    stats.started++;
+    const timer = setTimeout(() => finish('timeout'), j.loaded ? 13000 : 6000);
+    j.abort = () => finish('cancel');
+    img.onload = () => finish(img.naturalWidth ? 'ok' : 'error');
+    img.onerror = () => finish('error');
+    img.src = url;
+    function finish(result) {
+      if (!j.abort) return;
+      clearTimeout(timer);
+      img.onload = img.onerror = null;
+      j.abort = null;
+      if (result !== 'ok') img.removeAttribute('src');
+      if (result === 'cancel') { stats.cancelled++; return; }
+      if (result === 'ok') {
+        mount(j, img, url);
+        if (j.hadFailure) {
+          stats.recovered++;
+          j.hadFailure = false;
+          // A previously failing transfer succeeded. Wake visible peers once
+          // per outage without waiting for a browser online event.
+          for (const other of jobs.values()) {
+            if (other !== j && other.visible && other.failures >= 3 && !other.expedited) {
+              other.expedited = true;
+              other.due = Math.min(other.due, Date.now() + 200 + Math.random() * 800);
+            }
+          }
+        }
+        j.expedited = false;
+        reset(j);
+        if (url === want) { stats.ready++; setState(j, 'ready'); }
+        else {
+          stats.previews++;
+          setState(j, 'preview');
+          j.due = Date.now() + (cheap || j.detail ? 350 : 2000);
+        }
+      } else {
+        stats.failed++;
+        if (result === 'timeout') {
+          stats.timedOut++;
+          preferTinyUntil = Date.now() + 10000;
+        }
+        j.hadFailure = true;
+        j.failures++;
+        j.fallback = !j.loaded && j.failures === 1 && !!backup && backup !== url;
+        const index = Math.max(0, j.failures - (backup !== want && !j.loaded ? 2 : 1));
+        const wait = j.fallback ? 100 : retryDelays[Math.min(index, retryDelays.length - 1)];
+        j.due = Date.now() + wait + Math.random() * Math.min(800, wait * .15);
+        if (!j.loaded && !j.fallback) setState(j, 'error');
+      }
+      schedule();
+    }
+  }
+  function scan() {
+    frame = 0;
+    clearTimeout(wake);
+    if (document.hidden) return;
+    const now = Date.now(), limit = mobile.matches ? 3 : 6;
+    const candidates = [], running = [];
+    let next = Infinity;
+    const dialog = document.getElementById('dishDialog')?.open;
+    for (const j of jobs.values()) {
+      const r = j.slot.getBoundingClientRect();
+      const distance = Math.max(0, -r.bottom, r.top - innerHeight);
+      const visible = distance === 0 && r.width > 0;
+      const near = r.width > 0 && (j.detail || !dialog) && distance < 320;
+      if (!near) {
+        if (j.near) { j.abort?.(); reset(j); }
+        j.near = j.visible = false;
+        continue;
+      }
+      const compact = mobile.matches && list?.dataset.layout !== 'single' && r.width < innerWidth * .65;
+      const want = j.detail ? j.urls.large || j.urls.card : compact ? j.urls.small || j.urls.card : j.urls.card;
+      if (want !== j.want) { j.abort?.(); reset(j); j.want = want; }
+      j.near = true;
+      j.visible = visible;
+      if (j.loaded === want || (compact && !j.detail && j.loaded === j.urls.card)) {
+        if (j.slot.dataset.photoState !== 'ready') setState(j, 'ready');
+        continue;
+      }
+      j.rank = (visible ? 0 : 1000 + distance) + (j.loaded ? 500 : 0) + (j.fallback ? -1 : Math.min(20, j.failures));
+      if (j.abort) running.push(j);
+      else if (!visible && (j.failures || j.loaded)) continue;
+      else if (j.due > now) next = Math.min(next, j.due);
+      else candidates.push(j);
+    }
+    candidates.sort((a,b) => a.rank - b.rank);
+    running.sort((a,b) => a.rank - b.rank);
+    // A visible empty card can reclaim a connection from prefetch or a quality upgrade.
+    for (const j of candidates) {
+      if (running.length >= limit) {
+        const last = running[running.length - 1];
+        if (!j.visible || j.loaded || (last.visible && !last.loaded)) break;
+        running.pop().abort();
+      }
+      start(j, j.visible);
+      running.unshift(j);
+    }
+    if (next !== Infinity) wake = setTimeout(schedule, Math.max(1, next - Date.now()));
+  }
+  function resume() {
+    if (document.hidden) return;
+    preferTinyUntil = 0;
+    for (const j of jobs.values()) {
+      if (j.abort && j.hadFailure) j.abort();
+      if (!j.abort) reset(j);
+    }
+    schedule();
+  }
+  document.addEventListener('click', event => {
+    const slot = event.target.closest('[data-photo-state="error"]');
+    const j = jobs.get(slot);
+    if (!j) return;
+    event.preventDefault();
+    event.stopPropagation();
+    j.abort?.();
+    reset(j);
+    setState(j, 'loading');
+    schedule();
+  }, true);
+  window.addEventListener('scroll', schedule, {passive:true, capture:true});
+  window.addEventListener('resize', schedule);
+  window.addEventListener('online', resume);
+  window.addEventListener('pageshow', resume);
+  document.addEventListener('visibilitychange', resume);
+  if (list) {
+    new MutationObserver(schedule).observe(list, {subtree:true, attributes:true, attributeFilter:['hidden','data-layout']});
+    if (window.ResizeObserver) new ResizeObserver(schedule).observe(list);
+  }
+  // The carousel clones slides. Capture resource errors on the document so
+  // clones and the initial poster benefit without extra per-slide listeners.
+  const banners = new Map();
+  function recoverBanner(img) {
+    const job = banners.get(img);
+    if (!job) return;
+    clearTimeout(job.timer);
+    if (!img.isConnected || img.src !== job.last) { banners.delete(img); return; }
+    if (document.hidden || !img.getBoundingClientRect().width) return;
+    const fallback = img.dataset.backup;
+    const url = fallback && job.attempt % 2 === 0 ? fallback : job.primary;
+    job.attempt++;
+    img.src = url;
+    job.last = img.src;
+  }
+  document.addEventListener('error', event => {
+    const img = event.target;
+    if (!img.matches?.('.dish-banner img, .mobile-photo-rail > img')) return;
+    const job = banners.get(img) || {primary:img.src, attempt:0};
+    job.last = img.src;
+    banners.set(img, job);
+    clearTimeout(job.timer);
+    job.timer = setTimeout(() => recoverBanner(img),
+      job.attempt ? retryDelays[Math.min(job.attempt - 1, 4)] : 250);
+  }, true);
+  document.addEventListener('load', event => {
+    const img = event.target;
+    if (!banners.has(img)) return;
+    clearTimeout(banners.get(img).timer);
+    banners.delete(img);
+  }, true);
+  const resumeBanners = () => banners.forEach((job,img) => recoverBanner(img));
+  window.addEventListener('online', resumeBanners);
+  mobile.addEventListener('change', resumeBanners);
+  document.addEventListener('visibilitychange', resumeBanners);
+  document.querySelectorAll('.mobile-photo-rail > img').forEach(img => {
+    if (img.complete && !img.naturalWidth) img.src = img.src;
+  });
+  window.XiuhuaPhotoQueue = {watch, remove, stats, schedule};
+})();
+</script>
 <script id="inline-showcase-js">
 /* V14.2 SHOWCASE — static menu, no customer sessions or transaction API calls. */
 (function(){
@@ -855,102 +1131,13 @@ html:has(#dishDialog[open]) { overflow:hidden }
    node.hidden=!price;
  }
  cards.forEach(card=>renderPrice(card,card.querySelector('.dish-price')));
- const photos={"1":{"small":"./assets/site-images/dish-0d6296504b63e584-320.webp","card":"./assets/site-images/dish-0d6296504b63e584-640.webp","large":"./assets/site-images/dish-0d6296504b63e584-960.webp","original":"./assets/site-images/dish-0d6296504b63e584-960.webp","width":960},"2":{"small":"./assets/site-images/dish-31c413b90725bc3d-320.webp","card":"./assets/site-images/dish-31c413b90725bc3d-640.webp","large":"./assets/site-images/dish-31c413b90725bc3d-960.webp","original":"./assets/site-images/dish-31c413b90725bc3d-960.webp","width":960},"3":{"small":"./assets/site-images/dish-510947a322da0b9e-320.webp","card":"./assets/site-images/dish-510947a322da0b9e-640.webp","large":"./assets/site-images/dish-510947a322da0b9e-960.webp","original":"./assets/site-images/dish-510947a322da0b9e-960.webp","width":960},"4":{"small":"./assets/site-images/dish-d6f5ed95e99c22d6-320.webp","card":"./assets/site-images/dish-d6f5ed95e99c22d6-640.webp","large":"./assets/site-images/dish-d6f5ed95e99c22d6-960.webp","original":"./assets/site-images/dish-d6f5ed95e99c22d6-960.webp","width":960},"5":{"small":"./assets/site-images/dish-d0b7eda6c26dcbc7-320.webp","card":"./assets/site-images/dish-d0b7eda6c26dcbc7-640.webp","large":"./assets/site-images/dish-d0b7eda6c26dcbc7-960.webp","original":"./assets/site-images/dish-d0b7eda6c26dcbc7-960.webp","width":960},"6":{"small":"./assets/site-images/dish-25399ac814926b28-320.webp","card":"./assets/site-images/dish-25399ac814926b28-640.webp","large":"./assets/site-images/dish-25399ac814926b28-960.webp","original":"./assets/site-images/dish-25399ac814926b28-960.webp","width":960},"7":{"small":"./assets/site-images/dish-297d9fd5b10166dd-320.webp","card":"./assets/site-images/dish-297d9fd5b10166dd-640.webp","large":"./assets/site-images/dish-297d9fd5b10166dd-960.webp","original":"./assets/site-images/dish-297d9fd5b10166dd-960.webp","width":960},"8":{"small":"./assets/site-images/dish-f0d9b5d97fb52cd4-320.webp","card":"./assets/site-images/dish-f0d9b5d97fb52cd4-640.webp","large":"./assets/site-images/dish-f0d9b5d97fb52cd4-960.webp","original":"./assets/site-images/dish-f0d9b5d97fb52cd4-960.webp","width":960},"9":{"small":"./assets/site-images/dish-217e8a4fc08b917d-320.webp","card":"./assets/site-images/dish-217e8a4fc08b917d-640.webp","large":"./assets/site-images/dish-217e8a4fc08b917d-960.webp","original":"./assets/site-images/dish-217e8a4fc08b917d-960.webp","width":960},"10":{"small":"./assets/site-images/dish-0f15268ff93426d6-320.webp","card":"./assets/site-images/dish-0f15268ff93426d6-640.webp","large":"./assets/site-images/dish-0f15268ff93426d6-960.webp","original":"./assets/site-images/dish-0f15268ff93426d6-960.webp","width":960},"11":{"small":"./assets/site-images/dish-c187d84eb315ea30-320.webp","card":"./assets/site-images/dish-c187d84eb315ea30-640.webp","large":"./assets/site-images/dish-c187d84eb315ea30-960.webp","original":"./assets/site-images/dish-c187d84eb315ea30-960.webp","width":960},"12":{"small":"./assets/site-images/dish-b5aa17df31d7a3b1-320.webp","card":"./assets/site-images/dish-b5aa17df31d7a3b1-640.webp","large":"./assets/site-images/dish-b5aa17df31d7a3b1-960.webp","original":"./assets/site-images/dish-b5aa17df31d7a3b1-960.webp","width":960},"13":{"small":"./assets/site-images/dish-c8b6b6d139a8ed33-320.webp","card":"./assets/site-images/dish-c8b6b6d139a8ed33-640.webp","large":"./assets/site-images/dish-c8b6b6d139a8ed33-960.webp","original":"./assets/site-images/dish-c8b6b6d139a8ed33-960.webp","width":960},"14":{"small":"./assets/site-images/dish-4bd689869f410487-320.webp","card":"./assets/site-images/dish-4bd689869f410487-640.webp","large":"./assets/site-images/dish-4bd689869f410487-960.webp","original":"./assets/site-images/dish-4bd689869f410487-960.webp","width":960},"15":{"small":"./assets/site-images/dish-d884c5fbc5fc80e4-320.webp","card":"./assets/site-images/dish-d884c5fbc5fc80e4-640.webp","large":"./assets/site-images/dish-d884c5fbc5fc80e4-960.webp","original":"./assets/site-images/dish-d884c5fbc5fc80e4-960.webp","width":960},"16":{"small":"./assets/site-images/dish-c6d6df87476e9d75-320.webp","card":"./assets/site-images/dish-c6d6df87476e9d75-640.webp","large":"./assets/site-images/dish-c6d6df87476e9d75-960.webp","original":"./assets/site-images/dish-c6d6df87476e9d75-960.webp","width":960},"17":{"small":"./assets/site-images/dish-70219c070984b532-320.webp","card":"./assets/site-images/dish-70219c070984b532-640.webp","large":"./assets/site-images/dish-70219c070984b532-960.webp","original":"./assets/site-images/dish-70219c070984b532-960.webp","width":960},"18":{"small":"./assets/site-images/dish-53b76e9e9563e18e-320.webp","card":"./assets/site-images/dish-53b76e9e9563e18e-640.webp","large":"./assets/site-images/dish-53b76e9e9563e18e-960.webp","original":"./assets/site-images/dish-53b76e9e9563e18e-960.webp","width":960},"19":{"small":"./assets/site-images/dish-8ce302375e8e2868-320.webp","card":"./assets/site-images/dish-8ce302375e8e2868-640.webp","large":"./assets/site-images/dish-8ce302375e8e2868-960.webp","original":"./assets/site-images/dish-8ce302375e8e2868-960.webp","width":960},"20":{"small":"./assets/site-images/dish-a7cee6ee180ea074-320.webp","card":"./assets/site-images/dish-a7cee6ee180ea074-640.webp","large":"./assets/site-images/dish-a7cee6ee180ea074-960.webp","original":"./assets/site-images/dish-a7cee6ee180ea074-960.webp","width":960},"22":{"small":"./assets/site-images/dish-a78685f55e808d0e-320.webp","card":"./assets/site-images/dish-a78685f55e808d0e-640.webp","large":"./assets/site-images/dish-a78685f55e808d0e-960.webp","original":"./assets/site-images/dish-a78685f55e808d0e-960.webp","width":960},"23":{"small":"./assets/site-images/dish-8592642a2a134af1-320.webp","card":"./assets/site-images/dish-8592642a2a134af1-640.webp","large":"./assets/site-images/dish-8592642a2a134af1-960.webp","original":"./assets/site-images/dish-8592642a2a134af1-960.webp","width":960},"24":{"small":"./assets/site-images/dish-2111a010b87abe8a-320.webp","card":"./assets/site-images/dish-2111a010b87abe8a-640.webp","large":"./assets/site-images/dish-2111a010b87abe8a-960.webp","original":"./assets/site-images/dish-2111a010b87abe8a-960.webp","width":960},"25":{"small":"./assets/site-images/dish-d6df718a04fac83f-320.webp","card":"./assets/site-images/dish-d6df718a04fac83f-640.webp","large":"./assets/site-images/dish-d6df718a04fac83f-960.webp","original":"./assets/site-images/dish-d6df718a04fac83f-960.webp","width":960},"27":{"small":"./assets/site-images/dish-a095b5dbb860cbca-320.webp","card":"./assets/site-images/dish-a095b5dbb860cbca-640.webp","large":"./assets/site-images/dish-a095b5dbb860cbca-960.webp","original":"./assets/site-images/dish-a095b5dbb860cbca-960.webp","width":960},"29":{"small":"./assets/site-images/dish-dbd35d5ea4250c66-320.webp","card":"./assets/site-images/dish-dbd35d5ea4250c66-640.webp","large":"./assets/site-images/dish-dbd35d5ea4250c66-960.webp","original":"./assets/site-images/dish-dbd35d5ea4250c66-960.webp","width":960},"30":{"small":"./assets/site-images/dish-435ec20686cf1aaf-320.webp","card":"./assets/site-images/dish-435ec20686cf1aaf-640.webp","large":"./assets/site-images/dish-435ec20686cf1aaf-960.webp","original":"./assets/site-images/dish-435ec20686cf1aaf-960.webp","width":960},"31":{"small":"./assets/site-images/dish-74969ab33727e0d3-320.webp","card":"./assets/site-images/dish-74969ab33727e0d3-640.webp","large":"./assets/site-images/dish-74969ab33727e0d3-960.webp","original":"./assets/site-images/dish-74969ab33727e0d3-960.webp","width":960},"34":{"small":"./assets/site-images/dish-f6f5289caca5c922-320.webp","card":"./assets/site-images/dish-f6f5289caca5c922-640.webp","large":"./assets/site-images/dish-f6f5289caca5c922-960.webp","original":"./assets/site-images/dish-f6f5289caca5c922-960.webp","width":960},"35":{"small":"./assets/site-images/dish-aeba9206e92c189a-320.webp","card":"./assets/site-images/dish-aeba9206e92c189a-640.webp","large":"./assets/site-images/dish-aeba9206e92c189a-960.webp","original":"./assets/site-images/dish-aeba9206e92c189a-960.webp","width":960},"36":{"small":"./assets/site-images/dish-443128dfd4ee686e-320.webp","card":"./assets/site-images/dish-443128dfd4ee686e-640.webp","large":"./assets/site-images/dish-443128dfd4ee686e-960.webp","original":"./assets/site-images/dish-443128dfd4ee686e-960.webp","width":960},"37":{"small":"./assets/site-images/dish-b5a879d577f51585-320.webp","card":"./assets/site-images/dish-b5a879d577f51585-640.webp","large":"./assets/site-images/dish-b5a879d577f51585-960.webp","original":"./assets/site-images/dish-b5a879d577f51585-960.webp","width":960},"38":{"small":"./assets/site-images/dish-5d1afcc378f019ff-320.webp","card":"./assets/site-images/dish-5d1afcc378f019ff-640.webp","large":"./assets/site-images/dish-5d1afcc378f019ff-960.webp","original":"./assets/site-images/dish-5d1afcc378f019ff-960.webp","width":960},"39":{"small":"./assets/site-images/dish-cad50c0f3b524449-320.webp","card":"./assets/site-images/dish-cad50c0f3b524449-640.webp","large":"./assets/site-images/dish-cad50c0f3b524449-960.webp","original":"./assets/site-images/dish-cad50c0f3b524449-960.webp","width":960},"40":{"small":"./assets/site-images/dish-9e44b1d271e9b2be-320.webp","card":"./assets/site-images/dish-9e44b1d271e9b2be-640.webp","large":"./assets/site-images/dish-9e44b1d271e9b2be-960.webp","original":"./assets/site-images/dish-9e44b1d271e9b2be-960.webp","width":960},"41":{"small":"./assets/site-images/dish-5ac96058d4b97322-320.webp","card":"./assets/site-images/dish-5ac96058d4b97322-640.webp","large":"./assets/site-images/dish-5ac96058d4b97322-960.webp","original":"./assets/site-images/dish-5ac96058d4b97322-960.webp","width":960},"42":{"small":"./assets/site-images/dish-a730de1e0242d90a-320.webp","card":"./assets/site-images/dish-a730de1e0242d90a-640.webp","large":"./assets/site-images/dish-a730de1e0242d90a-960.webp","original":"./assets/site-images/dish-a730de1e0242d90a-960.webp","width":960},"43":{"small":"./assets/site-images/dish-59ffbe06f74d57ac-320.webp","card":"./assets/site-images/dish-59ffbe06f74d57ac-640.webp","large":"./assets/site-images/dish-59ffbe06f74d57ac-960.webp","original":"./assets/site-images/dish-59ffbe06f74d57ac-960.webp","width":960},"44":{"small":"./assets/site-images/dish-a8721dc2003a13d2-320.webp","card":"./assets/site-images/dish-a8721dc2003a13d2-640.webp","large":"./assets/site-images/dish-a8721dc2003a13d2-960.webp","original":"./assets/site-images/dish-a8721dc2003a13d2-960.webp","width":960},"45":{"small":"./assets/site-images/dish-ec4c88f01a0afb3e-320.webp","card":"./assets/site-images/dish-ec4c88f01a0afb3e-640.webp","large":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","original":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","width":960},"46":{"small":"./assets/site-images/dish-ec4c88f01a0afb3e-320.webp","card":"./assets/site-images/dish-ec4c88f01a0afb3e-640.webp","large":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","original":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","width":960},"47":{"small":"./assets/site-images/dish-ec4c88f01a0afb3e-320.webp","card":"./assets/site-images/dish-ec4c88f01a0afb3e-640.webp","large":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","original":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","width":960},"48":{"small":"./assets/site-images/dish-8a401302c77c1a44-320.webp","card":"./assets/site-images/dish-8a401302c77c1a44-640.webp","large":"./assets/site-images/dish-8a401302c77c1a44-960.webp","original":"./assets/site-images/dish-8a401302c77c1a44-960.webp","width":960},"49":{"small":"./assets/site-images/dish-2e71a0937a979dc4-320.webp","card":"./assets/site-images/dish-2e71a0937a979dc4-640.webp","large":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","original":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","width":960},"50":{"small":"./assets/site-images/dish-2e71a0937a979dc4-320.webp","card":"./assets/site-images/dish-2e71a0937a979dc4-640.webp","large":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","original":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","width":960},"51":{"small":"./assets/site-images/dish-2e71a0937a979dc4-320.webp","card":"./assets/site-images/dish-2e71a0937a979dc4-640.webp","large":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","original":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","width":960},"52":{"small":"./assets/site-images/dish-187bee29531436da-320.webp","card":"./assets/site-images/dish-187bee29531436da-640.webp","large":"./assets/site-images/dish-187bee29531436da-960.webp","original":"./assets/site-images/dish-187bee29531436da-960.webp","width":960},"53":{"small":"./assets/site-images/dish-108ba4c1b77ad7fd-320.webp","card":"./assets/site-images/dish-108ba4c1b77ad7fd-640.webp","large":"./assets/site-images/dish-108ba4c1b77ad7fd-960.webp","original":"./assets/site-images/dish-108ba4c1b77ad7fd-960.webp","width":960},"54":{"small":"./assets/site-images/dish-5871045230565b1c-320.webp","card":"./assets/site-images/dish-5871045230565b1c-640.webp","large":"./assets/site-images/dish-5871045230565b1c-960.webp","original":"./assets/site-images/dish-5871045230565b1c-960.webp","width":960},"55":{"small":"./assets/site-images/dish-6ad5e3e810efc664-320.webp","card":"./assets/site-images/dish-6ad5e3e810efc664-640.webp","large":"./assets/site-images/dish-6ad5e3e810efc664-960.webp","original":"./assets/site-images/dish-6ad5e3e810efc664-960.webp","width":960},"56":{"small":"./assets/site-images/dish-6ad5e3e810efc664-320.webp","card":"./assets/site-images/dish-6ad5e3e810efc664-640.webp","large":"./assets/site-images/dish-6ad5e3e810efc664-960.webp","original":"./assets/site-images/dish-6ad5e3e810efc664-960.webp","width":960},"57":{"small":"./assets/site-images/dish-36f1d0b7afd1dd39-320.webp","card":"./assets/site-images/dish-36f1d0b7afd1dd39-640.webp","large":"./assets/site-images/dish-36f1d0b7afd1dd39-960.webp","original":"./assets/site-images/dish-36f1d0b7afd1dd39-960.webp","width":960},"58":{"small":"./assets/site-images/dish-36f1d0b7afd1dd39-320.webp","card":"./assets/site-images/dish-36f1d0b7afd1dd39-640.webp","large":"./assets/site-images/dish-36f1d0b7afd1dd39-960.webp","original":"./assets/site-images/dish-36f1d0b7afd1dd39-960.webp","width":960},"60":{"small":"./assets/site-images/dish-d3e2a6068ae00d2f-320.webp","card":"./assets/site-images/dish-d3e2a6068ae00d2f-640.webp","large":"./assets/site-images/dish-d3e2a6068ae00d2f-960.webp","original":"./assets/site-images/dish-d3e2a6068ae00d2f-960.webp","width":960},"61":{"small":"./assets/site-images/dish-15f6d20a67beb2de-320.webp","card":"./assets/site-images/dish-15f6d20a67beb2de-640.webp","large":"./assets/site-images/dish-15f6d20a67beb2de-960.webp","original":"./assets/site-images/dish-15f6d20a67beb2de-960.webp","width":960}};
- // Keep the last working thumbnail during upgrades and transient errors.
- function fetchPhoto(slot,url,alt,done){
-   const img=new Image();
-   img.alt=alt; img.decoding='async';
-   let settled=false;
-   const timer=setTimeout(()=>finish(false),15000);
-   function finish(ok){
-     if(settled)return;
-     settled=true;clearTimeout(timer);img.onload=img.onerror=null;
-     if(!ok)img.removeAttribute('src');
-     done(ok?img:null);
-   }
-   img.onload=()=>finish(img.naturalWidth>0);
-   img.onerror=()=>finish(false);
-   img.src=url;
-   return ()=>finish(false);
+ const photos={"1":{"small":"./assets/site-images/dish-0d6296504b63e584-320.webp","card":"./assets/site-images/dish-0d6296504b63e584-640.webp","large":"./assets/site-images/dish-0d6296504b63e584-960.webp","width":960,"tiny":"./assets/site-images/dish-0d6296504b63e584-160.webp"},"2":{"small":"./assets/site-images/dish-31c413b90725bc3d-320.webp","card":"./assets/site-images/dish-31c413b90725bc3d-640.webp","large":"./assets/site-images/dish-31c413b90725bc3d-960.webp","width":960,"tiny":"./assets/site-images/dish-31c413b90725bc3d-160.webp"},"3":{"small":"./assets/site-images/dish-510947a322da0b9e-320.webp","card":"./assets/site-images/dish-510947a322da0b9e-640.webp","large":"./assets/site-images/dish-510947a322da0b9e-960.webp","width":960,"tiny":"./assets/site-images/dish-510947a322da0b9e-160.webp"},"4":{"small":"./assets/site-images/dish-d6f5ed95e99c22d6-320.webp","card":"./assets/site-images/dish-d6f5ed95e99c22d6-640.webp","large":"./assets/site-images/dish-d6f5ed95e99c22d6-960.webp","width":960,"tiny":"./assets/site-images/dish-d6f5ed95e99c22d6-160.webp"},"5":{"small":"./assets/site-images/dish-d0b7eda6c26dcbc7-320.webp","card":"./assets/site-images/dish-d0b7eda6c26dcbc7-640.webp","large":"./assets/site-images/dish-d0b7eda6c26dcbc7-960.webp","width":960,"tiny":"./assets/site-images/dish-d0b7eda6c26dcbc7-160.webp"},"6":{"small":"./assets/site-images/dish-25399ac814926b28-320.webp","card":"./assets/site-images/dish-25399ac814926b28-640.webp","large":"./assets/site-images/dish-25399ac814926b28-960.webp","width":960,"tiny":"./assets/site-images/dish-25399ac814926b28-160.webp"},"7":{"small":"./assets/site-images/dish-297d9fd5b10166dd-320.webp","card":"./assets/site-images/dish-297d9fd5b10166dd-640.webp","large":"./assets/site-images/dish-297d9fd5b10166dd-960.webp","width":960,"tiny":"./assets/site-images/dish-297d9fd5b10166dd-160.webp"},"8":{"small":"./assets/site-images/dish-f0d9b5d97fb52cd4-320.webp","card":"./assets/site-images/dish-f0d9b5d97fb52cd4-640.webp","large":"./assets/site-images/dish-f0d9b5d97fb52cd4-960.webp","width":960,"tiny":"./assets/site-images/dish-f0d9b5d97fb52cd4-160.webp"},"9":{"small":"./assets/site-images/dish-217e8a4fc08b917d-320.webp","card":"./assets/site-images/dish-217e8a4fc08b917d-640.webp","large":"./assets/site-images/dish-217e8a4fc08b917d-960.webp","width":960,"tiny":"./assets/site-images/dish-217e8a4fc08b917d-160.webp"},"10":{"small":"./assets/site-images/dish-0f15268ff93426d6-320.webp","card":"./assets/site-images/dish-0f15268ff93426d6-640.webp","large":"./assets/site-images/dish-0f15268ff93426d6-960.webp","width":960,"tiny":"./assets/site-images/dish-0f15268ff93426d6-160.webp"},"11":{"small":"./assets/site-images/dish-c187d84eb315ea30-320.webp","card":"./assets/site-images/dish-c187d84eb315ea30-640.webp","large":"./assets/site-images/dish-c187d84eb315ea30-960.webp","width":960,"tiny":"./assets/site-images/dish-c187d84eb315ea30-160.webp"},"12":{"small":"./assets/site-images/dish-b5aa17df31d7a3b1-320.webp","card":"./assets/site-images/dish-b5aa17df31d7a3b1-640.webp","large":"./assets/site-images/dish-b5aa17df31d7a3b1-960.webp","width":960,"tiny":"./assets/site-images/dish-b5aa17df31d7a3b1-160.webp"},"13":{"small":"./assets/site-images/dish-c8b6b6d139a8ed33-320.webp","card":"./assets/site-images/dish-c8b6b6d139a8ed33-640.webp","large":"./assets/site-images/dish-c8b6b6d139a8ed33-960.webp","width":960,"tiny":"./assets/site-images/dish-c8b6b6d139a8ed33-160.webp"},"14":{"small":"./assets/site-images/dish-4bd689869f410487-320.webp","card":"./assets/site-images/dish-4bd689869f410487-640.webp","large":"./assets/site-images/dish-4bd689869f410487-960.webp","width":960,"tiny":"./assets/site-images/dish-4bd689869f410487-160.webp"},"15":{"small":"./assets/site-images/dish-d884c5fbc5fc80e4-320.webp","card":"./assets/site-images/dish-d884c5fbc5fc80e4-640.webp","large":"./assets/site-images/dish-d884c5fbc5fc80e4-960.webp","width":960,"tiny":"./assets/site-images/dish-d884c5fbc5fc80e4-160.webp"},"16":{"small":"./assets/site-images/dish-c6d6df87476e9d75-320.webp","card":"./assets/site-images/dish-c6d6df87476e9d75-640.webp","large":"./assets/site-images/dish-c6d6df87476e9d75-960.webp","width":960,"tiny":"./assets/site-images/dish-c6d6df87476e9d75-160.webp"},"17":{"small":"./assets/site-images/dish-70219c070984b532-320.webp","card":"./assets/site-images/dish-70219c070984b532-640.webp","large":"./assets/site-images/dish-70219c070984b532-960.webp","width":960,"tiny":"./assets/site-images/dish-70219c070984b532-160.webp"},"18":{"small":"./assets/site-images/dish-53b76e9e9563e18e-320.webp","card":"./assets/site-images/dish-53b76e9e9563e18e-640.webp","large":"./assets/site-images/dish-53b76e9e9563e18e-960.webp","width":960,"tiny":"./assets/site-images/dish-53b76e9e9563e18e-160.webp"},"19":{"small":"./assets/site-images/dish-8ce302375e8e2868-320.webp","card":"./assets/site-images/dish-8ce302375e8e2868-640.webp","large":"./assets/site-images/dish-8ce302375e8e2868-960.webp","width":960,"tiny":"./assets/site-images/dish-8ce302375e8e2868-160.webp"},"20":{"small":"./assets/site-images/dish-a7cee6ee180ea074-320.webp","card":"./assets/site-images/dish-a7cee6ee180ea074-640.webp","large":"./assets/site-images/dish-a7cee6ee180ea074-960.webp","width":960,"tiny":"./assets/site-images/dish-a7cee6ee180ea074-160.webp"},"22":{"small":"./assets/site-images/dish-a78685f55e808d0e-320.webp","card":"./assets/site-images/dish-a78685f55e808d0e-640.webp","large":"./assets/site-images/dish-a78685f55e808d0e-960.webp","width":960,"tiny":"./assets/site-images/dish-a78685f55e808d0e-160.webp"},"23":{"small":"./assets/site-images/dish-8592642a2a134af1-320.webp","card":"./assets/site-images/dish-8592642a2a134af1-640.webp","large":"./assets/site-images/dish-8592642a2a134af1-960.webp","width":960,"tiny":"./assets/site-images/dish-8592642a2a134af1-160.webp"},"24":{"small":"./assets/site-images/dish-2111a010b87abe8a-320.webp","card":"./assets/site-images/dish-2111a010b87abe8a-640.webp","large":"./assets/site-images/dish-2111a010b87abe8a-960.webp","width":960,"tiny":"./assets/site-images/dish-2111a010b87abe8a-160.webp"},"25":{"small":"./assets/site-images/dish-d6df718a04fac83f-320.webp","card":"./assets/site-images/dish-d6df718a04fac83f-640.webp","large":"./assets/site-images/dish-d6df718a04fac83f-960.webp","width":960,"tiny":"./assets/site-images/dish-d6df718a04fac83f-160.webp"},"27":{"small":"./assets/site-images/dish-a095b5dbb860cbca-320.webp","card":"./assets/site-images/dish-a095b5dbb860cbca-640.webp","large":"./assets/site-images/dish-a095b5dbb860cbca-960.webp","width":960,"tiny":"./assets/site-images/dish-a095b5dbb860cbca-160.webp"},"29":{"small":"./assets/site-images/dish-dbd35d5ea4250c66-320.webp","card":"./assets/site-images/dish-dbd35d5ea4250c66-640.webp","large":"./assets/site-images/dish-dbd35d5ea4250c66-960.webp","width":960,"tiny":"./assets/site-images/dish-dbd35d5ea4250c66-160.webp"},"30":{"small":"./assets/site-images/dish-435ec20686cf1aaf-320.webp","card":"./assets/site-images/dish-435ec20686cf1aaf-640.webp","large":"./assets/site-images/dish-435ec20686cf1aaf-960.webp","width":960,"tiny":"./assets/site-images/dish-435ec20686cf1aaf-160.webp"},"31":{"small":"./assets/site-images/dish-74969ab33727e0d3-320.webp","card":"./assets/site-images/dish-74969ab33727e0d3-640.webp","large":"./assets/site-images/dish-74969ab33727e0d3-960.webp","width":960,"tiny":"./assets/site-images/dish-74969ab33727e0d3-160.webp"},"34":{"small":"./assets/site-images/dish-f6f5289caca5c922-320.webp","card":"./assets/site-images/dish-f6f5289caca5c922-640.webp","large":"./assets/site-images/dish-f6f5289caca5c922-960.webp","width":960,"tiny":"./assets/site-images/dish-f6f5289caca5c922-160.webp"},"35":{"small":"./assets/site-images/dish-aeba9206e92c189a-320.webp","card":"./assets/site-images/dish-aeba9206e92c189a-640.webp","large":"./assets/site-images/dish-aeba9206e92c189a-960.webp","width":960,"tiny":"./assets/site-images/dish-aeba9206e92c189a-160.webp"},"36":{"small":"./assets/site-images/dish-443128dfd4ee686e-320.webp","card":"./assets/site-images/dish-443128dfd4ee686e-640.webp","large":"./assets/site-images/dish-443128dfd4ee686e-960.webp","width":960,"tiny":"./assets/site-images/dish-443128dfd4ee686e-160.webp"},"37":{"small":"./assets/site-images/dish-b5a879d577f51585-320.webp","card":"./assets/site-images/dish-b5a879d577f51585-640.webp","large":"./assets/site-images/dish-b5a879d577f51585-960.webp","width":960,"tiny":"./assets/site-images/dish-b5a879d577f51585-160.webp"},"38":{"small":"./assets/site-images/dish-5d1afcc378f019ff-320.webp","card":"./assets/site-images/dish-5d1afcc378f019ff-640.webp","large":"./assets/site-images/dish-5d1afcc378f019ff-960.webp","width":960,"tiny":"./assets/site-images/dish-5d1afcc378f019ff-160.webp"},"39":{"small":"./assets/site-images/dish-cad50c0f3b524449-320.webp","card":"./assets/site-images/dish-cad50c0f3b524449-640.webp","large":"./assets/site-images/dish-cad50c0f3b524449-960.webp","width":960,"tiny":"./assets/site-images/dish-cad50c0f3b524449-160.webp"},"40":{"small":"./assets/site-images/dish-9e44b1d271e9b2be-320.webp","card":"./assets/site-images/dish-9e44b1d271e9b2be-640.webp","large":"./assets/site-images/dish-9e44b1d271e9b2be-960.webp","width":960,"tiny":"./assets/site-images/dish-9e44b1d271e9b2be-160.webp"},"41":{"small":"./assets/site-images/dish-5ac96058d4b97322-320.webp","card":"./assets/site-images/dish-5ac96058d4b97322-640.webp","large":"./assets/site-images/dish-5ac96058d4b97322-960.webp","width":960,"tiny":"./assets/site-images/dish-5ac96058d4b97322-160.webp"},"42":{"small":"./assets/site-images/dish-a730de1e0242d90a-320.webp","card":"./assets/site-images/dish-a730de1e0242d90a-640.webp","large":"./assets/site-images/dish-a730de1e0242d90a-960.webp","width":960,"tiny":"./assets/site-images/dish-a730de1e0242d90a-160.webp"},"43":{"small":"./assets/site-images/dish-59ffbe06f74d57ac-320.webp","card":"./assets/site-images/dish-59ffbe06f74d57ac-640.webp","large":"./assets/site-images/dish-59ffbe06f74d57ac-960.webp","width":960,"tiny":"./assets/site-images/dish-59ffbe06f74d57ac-160.webp"},"44":{"small":"./assets/site-images/dish-a8721dc2003a13d2-320.webp","card":"./assets/site-images/dish-a8721dc2003a13d2-640.webp","large":"./assets/site-images/dish-a8721dc2003a13d2-960.webp","width":960,"tiny":"./assets/site-images/dish-a8721dc2003a13d2-160.webp"},"45":{"small":"./assets/site-images/dish-ec4c88f01a0afb3e-320.webp","card":"./assets/site-images/dish-ec4c88f01a0afb3e-640.webp","large":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","width":960,"tiny":"./assets/site-images/dish-ec4c88f01a0afb3e-160.webp"},"46":{"small":"./assets/site-images/dish-ec4c88f01a0afb3e-320.webp","card":"./assets/site-images/dish-ec4c88f01a0afb3e-640.webp","large":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","width":960,"tiny":"./assets/site-images/dish-ec4c88f01a0afb3e-160.webp"},"47":{"small":"./assets/site-images/dish-ec4c88f01a0afb3e-320.webp","card":"./assets/site-images/dish-ec4c88f01a0afb3e-640.webp","large":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","width":960,"tiny":"./assets/site-images/dish-ec4c88f01a0afb3e-160.webp"},"48":{"small":"./assets/site-images/dish-8a401302c77c1a44-320.webp","card":"./assets/site-images/dish-8a401302c77c1a44-640.webp","large":"./assets/site-images/dish-8a401302c77c1a44-960.webp","width":960,"tiny":"./assets/site-images/dish-8a401302c77c1a44-160.webp"},"49":{"small":"./assets/site-images/dish-2e71a0937a979dc4-320.webp","card":"./assets/site-images/dish-2e71a0937a979dc4-640.webp","large":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","width":960,"tiny":"./assets/site-images/dish-2e71a0937a979dc4-160.webp"},"50":{"small":"./assets/site-images/dish-2e71a0937a979dc4-320.webp","card":"./assets/site-images/dish-2e71a0937a979dc4-640.webp","large":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","width":960,"tiny":"./assets/site-images/dish-2e71a0937a979dc4-160.webp"},"51":{"small":"./assets/site-images/dish-2e71a0937a979dc4-320.webp","card":"./assets/site-images/dish-2e71a0937a979dc4-640.webp","large":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","width":960,"tiny":"./assets/site-images/dish-2e71a0937a979dc4-160.webp"},"52":{"small":"./assets/site-images/dish-187bee29531436da-320.webp","card":"./assets/site-images/dish-187bee29531436da-640.webp","large":"./assets/site-images/dish-187bee29531436da-960.webp","width":960,"tiny":"./assets/site-images/dish-187bee29531436da-160.webp"},"53":{"small":"./assets/site-images/dish-108ba4c1b77ad7fd-320.webp","card":"./assets/site-images/dish-108ba4c1b77ad7fd-640.webp","large":"./assets/site-images/dish-108ba4c1b77ad7fd-960.webp","width":960,"tiny":"./assets/site-images/dish-108ba4c1b77ad7fd-160.webp"},"54":{"small":"./assets/site-images/dish-5871045230565b1c-320.webp","card":"./assets/site-images/dish-5871045230565b1c-640.webp","large":"./assets/site-images/dish-5871045230565b1c-960.webp","width":960,"tiny":"./assets/site-images/dish-5871045230565b1c-160.webp"},"55":{"small":"./assets/site-images/dish-6ad5e3e810efc664-320.webp","card":"./assets/site-images/dish-6ad5e3e810efc664-640.webp","large":"./assets/site-images/dish-6ad5e3e810efc664-960.webp","width":960,"tiny":"./assets/site-images/dish-6ad5e3e810efc664-160.webp"},"56":{"small":"./assets/site-images/dish-6ad5e3e810efc664-320.webp","card":"./assets/site-images/dish-6ad5e3e810efc664-640.webp","large":"./assets/site-images/dish-6ad5e3e810efc664-960.webp","width":960,"tiny":"./assets/site-images/dish-6ad5e3e810efc664-160.webp"},"57":{"small":"./assets/site-images/dish-36f1d0b7afd1dd39-320.webp","card":"./assets/site-images/dish-36f1d0b7afd1dd39-640.webp","large":"./assets/site-images/dish-36f1d0b7afd1dd39-960.webp","width":960,"tiny":"./assets/site-images/dish-36f1d0b7afd1dd39-160.webp"},"58":{"small":"./assets/site-images/dish-36f1d0b7afd1dd39-320.webp","card":"./assets/site-images/dish-36f1d0b7afd1dd39-640.webp","large":"./assets/site-images/dish-36f1d0b7afd1dd39-960.webp","width":960,"tiny":"./assets/site-images/dish-36f1d0b7afd1dd39-160.webp"},"60":{"small":"./assets/site-images/dish-d3e2a6068ae00d2f-320.webp","card":"./assets/site-images/dish-d3e2a6068ae00d2f-640.webp","large":"./assets/site-images/dish-d3e2a6068ae00d2f-960.webp","width":960,"tiny":"./assets/site-images/dish-d3e2a6068ae00d2f-160.webp"},"61":{"small":"./assets/site-images/dish-15f6d20a67beb2de-320.webp","card":"./assets/site-images/dish-15f6d20a67beb2de-640.webp","large":"./assets/site-images/dish-15f6d20a67beb2de-960.webp","width":960,"tiny":"./assets/site-images/dish-15f6d20a67beb2de-160.webp"}};
+ const photoQueue=window.XiuhuaPhotoQueue;
+ for (const card of cards) {
+   const item=photos[card.dataset.id];
+   if (item) photoQueue.watch(card.querySelector('.dish-photo'),item,card.querySelector('.dish-name').textContent);
  }
- function mountPhoto(slot,img){
-   slot.querySelectorAll('img').forEach(el=>el.remove());
-   slot.prepend(img);slot.classList.add('has-image');
- }
- let dialogJob;
- function showPhoto(slot,item,alt){
-   if(dialogJob)dialogJob();
-   slot.querySelectorAll('img').forEach(el=>el.remove());
-   slot.classList.remove('has-image');
-   if(!item)return;
-   const urls=[...new Set([item.large,item.card,item.small,item.original])];
-   let stopped=false,cancel;
-   dialogJob=()=>{stopped=true;if(cancel)cancel();};
-   function next(){
-     if(stopped||!urls.length)return;
-     cancel=fetchPhoto(slot,urls.shift(),alt,img=>{
-       if(stopped)return;
-       if(img)mountPhoto(slot,img);else next();
-     });
-   }
-   next();
- }
- $('dishDialog').addEventListener('close',()=>{if(dialogJob)dialogJob();});
- const jobs=cards.map(card=>({card,item:photos[card.dataset.id],slot:card.querySelector('.dish-photo'),
-   alt:card.querySelector('.dish-name').textContent,tries:0})).filter(j=>j.item);
- let active=0,frame=0;
- function schedule(){
-   if(!frame)frame=requestAnimationFrame(scanPhotos);
- }
- function scanPhotos(){
-   frame=0;
-   if(document.hidden||navigator.onLine===false)return;
-   const compact=mobileLayout.matches&&menuList.dataset.layout!=='single';
-   const queue=[];
-   for(const j of jobs){
-     if(j.busy||j.wait)continue;
-     const r=j.slot.getBoundingClientRect();
-     if(j.card.hidden||!r.width||r.bottom< -250||r.top>innerHeight+350){
-       if(!j.loaded)j.tries=0;
-       continue;
-     }
-     const want=compact?j.item.small:j.item.card;
-     if(want!==j.want){j.want=want;j.tries=0;}
-     if(j.loaded===want||j.loaded===j.item.card||j.loaded===j.item.original||j.tries>=4)continue;
-     j.distance=Math.max(0,-r.bottom,r.top-innerHeight);
-     queue.push(j);
-   }
-   queue.sort((a,b)=>a.distance-b.distance||a.tries-b.tries);
-   for(const j of queue){
-     if(active>=(mobileLayout.matches?3:6))break;
-     const n=j.tries++;
-     const url=n===3?j.item.original:n===2?j.item.small:j.want;
-     if(url===j.loaded){j.tries=4;continue;}
-     j.busy=true;active++;
-     fetchPhoto(j.slot,url,j.alt,img=>{
-       active--;j.busy=false;
-       if(img){
-         mountPhoto(j.slot,img);j.loaded=url;
-         if(url!==j.want)j.tries=4;
-       }else if(j.tries<4){
-         j.wait=setTimeout(()=>{j.wait=0;schedule();},[700,1600,3200][n]);
-       }
-       schedule();
-     });
-   }
- }
- function resumePhotos(){
-   for(const j of jobs)if(!j.busy&&!j.loaded){clearTimeout(j.wait);j.wait=0;j.tries=0;}
-   schedule();
- }
- window.addEventListener('scroll',schedule,{passive:true});
- window.addEventListener('resize',schedule);
- window.addEventListener('online',resumePhotos);
- window.addEventListener('pageshow',resumePhotos);
- document.addEventListener('visibilitychange',resumePhotos);
- new MutationObserver(schedule).observe(menuList,{attributes:true,subtree:true,attributeFilter:['hidden','data-layout']});
- if('ResizeObserver' in window)new ResizeObserver(schedule).observe(menuList);
- schedule();
+ $('dishDialog').addEventListener('close',()=>photoQueue.remove($('dialogImage')));
  let current='';
  const categoryFilters=$('categoryFilters');
  const filters=new Map();
@@ -997,15 +1184,10 @@ html:has(#dishDialog[open]) { overflow:hidden }
        const photo=document.createElement('img');
        photo.alt='';
        photo.draggable=false;
-       photo.loading=desktop&&!mobileLayout.matches?'eager':'lazy';
+       photo.loading='lazy';
+       photo.fetchPriority=desktop && dish==='大盘鸡' ? 'high' : 'low';
+       photo.dataset.backup=photos[card.dataset.id]?.small || '';
        photo.src=source;
-       photo.onerror=event=>{
-         const fallback=photos[card.dataset.id]?.card;
-         if (fallback) {
-           event.target.onerror=null;
-           event.target.src=fallback;
-         }
-       };
        const label=document.createElement('span');
        label.className='special-label';
        label.textContent='Фирменное блюдо';
@@ -1053,7 +1235,6 @@ html:has(#dishDialog[open]) { overflow:hidden }
        if (slide.matches('button')) {
          clone.tabIndex = -1;
          clone.addEventListener('click',()=>slide.click());
-         clone.querySelector('img').onerror = slide.querySelector('img').onerror;
        } else {
          clone.alt = '';
        }
@@ -1463,7 +1644,7 @@ function mountSpecials(root) {
    $('dialogTitle').textContent=title;
    $('dialogChinese').textContent=card.querySelector('.dish-description').textContent;
    renderPrice(card,$('dialogPrice'));
-   showPhoto($('dialogImage'),photos[card.dataset.id],title);
+   photoQueue.watch($('dialogImage'),photos[card.dataset.id],title,card.querySelector('.dish-photo img'));
    if(typeof dialog.showModal==='function') dialog.showModal();
    else dialog.setAttribute('open','');
  }

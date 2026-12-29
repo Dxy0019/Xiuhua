@@ -10,8 +10,7 @@
 <link href="./assets/favicon.png?v=1439.7ce70784621c214ac8d2" rel="icon" type="image/png"/>
 <meta content="noindex,nofollow" name="robots"/>
 <meta content="14.3.9-showcase-preview" name="application-version"/>
-<link rel="preload" as="image" media="(max-width:760px)" href="./assets/site-images/taste-of-china.jpg?v=d9ed4760" fetchpriority="high">
-<link rel="preload" as="image" media="(min-width:761px)" href="./assets/site-images/intro-left.jpg?v=fa53f7b3aff5" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/site-images/hotpot.webp?v=698a95f22bb3" fetchpriority="high">
 <style id="site-css">
 @font-face{font-family:"Xiuhua Cyrillic";src:local("Century Gothic"),local("CenturyGothic");font-weight:400;unicode-range:U+0400-052F,U+2DE0-2DFF,U+A640-A69F}
 @font-face{font-family:"Xiuhua Cyrillic";src:local("Century Gothic Bold"),local("CenturyGothic-Bold");font-weight:600 900;unicode-range:U+0400-052F,U+2DE0-2DFF,U+A640-A69F}
@@ -421,6 +420,108 @@ html:has(#dishDialog[open]) { overflow:hidden }
 }
 </style>
 
+<style id="hotpot-css">
+/* The artwork has no embedded lettering. The selected language supplies all copy. */
+.hp-banner, .hp-hero { background:#820905; color:#fff1ce; isolation:isolate }
+.hp-banner::before { background:linear-gradient(90deg,#52000038,transparent 58%) }
+.hp-banner img, .hp-hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 49%; z-index:-3; pointer-events:none }
+.hp-label { display:flex; align-items:center; gap:10px; font-size:clamp(12px,1.48cqw,15px); letter-spacing:.12em; color:#ffdc91; font-weight:600 }
+.hp-label::before { content:""; width:26px; height:1px; background:currentColor }
+.hp-banner strong { font:700 clamp(30px,4.4cqw,46px)/1.14 var(--serif); margin:9px 0 17px; letter-spacing:.05em }
+.hp-banner:lang(ru) strong { letter-spacing:-.02em; font-size:clamp(28px,4cqw,42px) }
+.hp-price,.hp-action { display:flex; align-items:center }
+.hp-price { gap:clamp(12px,2.1cqw,22px); font-size:clamp(17px,2cqw,21px); font-weight:600; white-space:nowrap; line-height:1.35 }
+.hp-action { gap:10px; padding:9px 17px; font-size:14px; border-radius:32px; color:#791911; background:#fff0d4; cursor:pointer }
+.hp-action::after { content:"→"; font:18px/1 Arial,sans-serif }
+.hp-banner:hover .hp-action { background:white }
+@media(max-width:760px) {
+  .mobile-special.hp-banner { padding:0 51% 0 5% }
+  .mobile-special.hp-banner img { object-position:55% center }
+  .mobile-special.hp-banner strong { font-size:7.6cqw; margin:2.5cqw 0 2.4cqw; letter-spacing:.015em }
+  .mobile-special.hp-banner:lang(ru) strong { font-size:6.5cqw; line-height:1.04; letter-spacing:0; max-width:42cqw }
+  .hp-label { font-size:3.3cqw; letter-spacing:.09em; gap:1.7cqw }
+  .hp-label::before { width:3.6cqw }
+  .hp-label:lang(ru) { font-size:3.15cqw; letter-spacing:.01em }
+  .hp-price { font-size:4.45cqw; flex-direction:column; gap:5cqw; align-items:flex-start }
+  .hp-price:lang(ru) { font-size:4cqw }
+  .hp-action { padding:1.7cqw 3.25cqw; gap:1.8cqw; font-size:3.8cqw }
+  .hp-action:lang(ru) { font-size:3.55cqw }
+  .hp-action::after { font-size:4.2cqw }
+}
+
+html:has(#hotpotDialog[open]) { overflow:hidden }
+#hotpotDialog {
+  --hp-space:clamp(22px,3vw,34px); --hp-bg:#fffdf9; --hp-wine:#8e251f;
+  border:0; border-radius:20px; width:min(910px,94vw); max-width:none;
+  padding:0; overflow:hidden; background:var(--hp-bg); color:var(--ink);
+  height:min(90dvh,920px); max-height:none; box-shadow:0 24px 70px #24090040
+}
+#hotpotDialog::backdrop { background:#1f110d85 }
+.hp-scroll { height:100%; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#c5a896 transparent; padding-bottom:calc(22px + env(safe-area-inset-bottom)) }
+.hp-close { position:absolute; top:10px; right:14px; z-index:3; border:1px solid #e8cfb3; color:#772118; background:#fff9ed; border-radius:50%; font:25px/1 Arial; width:38px; height:38px; padding:0 }
+.hp-close:focus-visible { outline:2px solid #c57d48; outline-offset:1px }
+.hp-hero { position:relative; padding:0 var(--hp-space); height:174px; display:flex; flex-direction:column; justify-content:center }
+.hp-hero h2 { font:700 clamp(28px,4vw,40px)/1.15 var(--serif); margin:0; max-width:51% }
+.hp-hero p { margin:12px 0 0; max-width:48%; font-size:16px; line-height:1.35; color:#ffdfa1 }
+.hp-broths,.hp-group { padding:20px var(--hp-space) 8px }
+#hotpotDialog h3 { margin:0; font-size:20px; line-height:1.3; font-weight:600 }
+.hp-broths { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px }
+.hp-broths h3 { grid-column:1/-1 }
+.hp-soup { display:flex; gap:6px; justify-content:space-between; align-items:center; border-radius:14px; padding:16px; background:#fbf4e7; border:1px solid #efdfc3 }
+.hp-soup+.hp-soup { background:#fff1ea; border-color:#f0d2c4 }
+.hp-soup b { font-size:17px; font-weight:600 }
+.hp-row strong, .hp-soup strong { white-space:nowrap; font:700 17px/1.35 var(--sans); color:var(--hp-wine); font-variant-numeric:tabular-nums }
+.hp-soup strong { font-size:20px }
+.hp-tabs { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:8px; min-height:58px; padding:10px var(--hp-space); background:var(--hp-bg); overflow:auto; scrollbar-width:none; overscroll-behavior-x:contain }
+.hp-tabs.hp-pinned { width:calc(100% - 60px); box-shadow:0 1px 0 #f1e4d7,60px 0 var(--hp-bg) }
+.hp-tabs::-webkit-scrollbar { display:none }
+.hp-tabs button { font-size:15px; line-height:1.3; padding:9px 18px; border:0; white-space:nowrap; background:#f4efe9; border-radius:22px; outline-offset:-2px }
+.hp-tabs button[aria-pressed=true] { color:white; background:var(--hp-wine) }
+.hp-group { padding-top:12px }
+.hp-group h3 { color:var(--hp-wine) }
+.hp-group ul { list-style:none; margin:5px 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px }
+.hp-row { display:flex; align-items:baseline; gap:10px; padding:15px 0; border-bottom:1px solid #ecdfd1 }
+.hp-name { margin-right:auto; overflow-wrap:anywhere; font-weight:500; line-height:1.35 }
+.hp-portion { color:#776558; font-size:14px; white-space:nowrap }
+.hp-row strong { text-align:right; min-width:62px }
+@media(max-width:760px) {
+  #hotpotDialog { --hp-space:clamp(15px,4.8vw,22px); inset:auto 0 0; margin:0 auto; border-radius:20px 20px 0 0; width:100%; height:92dvh }
+  .hp-close { right:10px }
+  .hp-hero { height:clamp(135px,34vw,168px) }
+  .hp-hero img { object-position:32% center }
+  .hp-hero h2 { font-size:clamp(24px,6.8vw,32px); max-width:52% }
+  .hp-hero p { font-size:clamp(13px,3.55vw,16px); margin-top:8px; max-width:49% }
+  #hotpotDialog h3 { font-size:18px }
+  .hp-broths { gap:10px; padding-bottom:4px }
+  .hp-soup { flex-direction:column; align-items:flex-start; padding:12px; line-height:1.25 }
+  .hp-soup b { font-size:clamp(14px,4vw,17px) }
+  .hp-soup strong { font-size:18px }
+  .hp-tabs { gap:6px; padding-inline:calc(var(--hp-space) - 2px) }
+  .hp-tabs button { padding:9px clamp(8px,2.8vw,16px); font-size:clamp(13px,3.55vw,15px) }
+  .hp-group { padding-top:9px }
+  .hp-group ul { grid-template-columns:1fr }
+  .hp-row { font-size:16px; gap:7px; padding:14px 0 }
+  .hp-row strong { font-size:16px; min-width:57px }
+  .hp-portion { font-size:13px }
+}
+@media(max-width:365px) {
+  .hp-tabs { gap:4px; padding-inline:10px }
+  .hp-tabs button { padding-inline:7px }
+  .hp-soup { padding:11px 9px }
+  .hp-row { font-size:15px }
+}
+.mobile-gallery { position:relative }
+.hp-languages { position:absolute; z-index:1; top:12px; right:14px; display:flex; background:#420806dc; color:#fff6e2; padding:3px; border:1px solid #ffdfa18c; border-radius:24px }
+.hp-languages[hidden] { display:none }
+.hp-languages button { font:600 12px/1 var(--sans); background:transparent; color:inherit; border:0; border-radius:20px; padding:0; width:40px; height:30px }
+.hp-languages button[aria-pressed=true] { color:#721512; background:#fff1cf }
+.hp-languages button:focus-visible { outline:2px solid white; outline-offset:1px }
+@media(max-width:760px) {
+  .hp-languages { top:7px; right:7px; padding:2px }
+  .hp-languages button { width:36px; height:28px; font-size:11px }
+}
+</style>
+
 <style id="contacts-css">
 .contact-section { margin-block:72px 64px; padding-top:32px; border-top:1px solid var(--line) }
 .contact-section h2 { margin:0 0 24px; font:600 30px/1.2 var(--sans) }
@@ -510,7 +611,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
 <div id="top">
 <div class="mobile-gallery">
   <div class="mobile-photo-rail" role="region" aria-label="Фирменные блюда / 招牌菜" tabindex="0">
-    <img src="./assets/site-images/taste-of-china.jpg?v=d9ed4760" alt="Вкус Китая — баклажаны по-домашнему, Дапаньцзи и свинина Го Бао / 地道中国味 · 风味茄子、大盘鸡、锅包肉" width="1659" height="948" loading="lazy" fetchpriority="high">
+    <img src="./assets/site-images/taste-of-china.jpg?v=d9ed4760" alt="Вкус Китая — баклажаны по-домашнему, Дапаньцзи и свинина Го Бао / 地道中国味 · 风味茄子、大盘鸡、锅包肉" width="1659" height="948" loading="lazy" fetchpriority="low">
   </div>
   <div class="mobile-photo-dots" aria-hidden="true"></div>
 </div>
@@ -1070,7 +1171,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
   }
   document.addEventListener('error', event => {
     const img = event.target;
-    if (!img.matches?.('.dish-banner img, .mobile-photo-rail > img')) return;
+    if (!img.matches?.('.dish-banner img, .mobile-photo-rail > img, .hp-hero img')) return;
     const job = banners.get(img) || {primary:img.src, attempt:0};
     job.last = img.src;
     banners.set(img, job);
@@ -1160,10 +1261,205 @@ html:has(#dishDialog[open]) { overflow:hidden }
  }
  menuList.replaceChildren(...[...categories.values()].flatMap(group=>[group.heading,...group.cards]));
 
+ // The public site is bilingual. Only the hotpot has a language selector.
+ function initHotpot(rail, specials) {
+  const art = './assets/site-images/hotpot.webp?v=698a95f22bb3';
+  let lang = /^zh(?:-|$)/i.test(navigator.language) ? 'zh' : 'ru';
+  const t = (zh,ru) => lang==='zh' ? zh : ru;
+  const title = () => t('一人小火锅','Хого на одного');
+  const broths = () => [[t('清汤锅底','Костный бульон'),480],[t('麻辣锅底','Острый бульон'),680]];
+  const rub = amount => amount+' ₽';
+  function add(host,tag,style,label) {
+    const node = document.createElement(tag);
+    if (style) node.className = style;
+    if (tag==='button') node.type = 'button';
+    if (label) node.textContent = label;
+    host.append(node);
+    return node;
+  }
+  function illustrate(host) {
+    const img = add(host,'img');
+    img.draggable = false;
+    img.alt = '';
+    img.fetchPriority = 'high';
+    img.src = art;
+  }
+
+  function renderBanner(button) {
+    button.lang = lang;
+    button.querySelector('.hp-label').textContent = t('清汤 · 麻辣','Костный / острый');
+    button.querySelector('strong').textContent = title();
+    const start = rub(Math.min(...broths().map(([,price])=>price)));
+    button.querySelector('.hp-from').textContent = t('锅底 '+start+' 起','Бульон от '+start);
+    button.querySelector('.hp-action').textContent = t('查看菜单','Смотреть меню');
+  }
+  function createBanner(variant) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dish-banner hp-banner '+variant;
+    button.setAttribute('aria-haspopup','dialog');
+    illustrate(button);
+    add(button,'span','hp-label');
+    add(button,'strong');
+    const line = add(button,'span','hp-price');
+    add(line,'span','hp-from');
+    add(line,'span','hp-action');
+    renderBanner(button);
+    button.addEventListener('click',show);
+    return button;
+  }
+  function chooseLanguage(next) {
+    if (lang===next) return;
+    lang = next;
+    // Include the mobile loop's cloned slide and keep each slide's image and focus.
+    document.querySelectorAll('.hp-banner').forEach(renderBanner);
+    document.querySelectorAll('[data-hp-lang]').forEach(button=>{
+      button.setAttribute('aria-pressed',String(button.dataset.hpLang===lang));
+    });
+    dialog?.remove();
+    dialog = null;
+  }
+  function languageControl(container) {
+    const options = add(container,'div','hp-languages');
+    for (const [code,name] of [['ru','Русский'],['zh','中文']]) {
+      const button = add(options,'button','',code.toUpperCase());
+      button.dataset.hpLang = button.lang = code;
+      button.title = name;
+      button.setAttribute('aria-label',name);
+      button.setAttribute('aria-pressed',String(code===lang));
+      button.onclick = ()=>chooseLanguage(code);
+    }
+    return options;
+  }
+
+  let dialog;
+  function show() {
+    if (!dialog) dialog = createDialog();
+    if (dialog.open) return;
+    dialog.showModal();
+    dialog.querySelector('.hp-scroll').scrollTop = 0;
+  }
+  function createDialog() {
+    const grams = n => n+t(' 克',' г');
+    const pieces = n => n+t(n===1?' 份':' 个',' шт.');
+    const groups = [
+      {name:t('牛羊肉','Мясо'), dishes:[
+        [t('牛肉卷','Говядина'), 450, grams(200)],
+        [t('羊肉卷','Баранина'), 550, grams(200)],
+        [t('黑毛肚','Говяжий желудок'), 390, grams(200)],
+        [t('牛肉丸','Говяжьи фрикадельки'), 390, pieces(10)]
+      ]},
+      {name:t('豆制品与蘸料','Соевые продукты и соус'), dishes:[
+        [t('豆腐','Свежий тофу'), 260, pieces(1)],
+        [t('豆皮','Листовой тофу'), 290, grams(200)],
+        [t('腐竹','Спаржа соевая'), 260, grams(200)],
+        [t('蘸料','Соус'), 200, pieces(1)]
+      ]},
+      {name:t('蔬菜类','Овощи и грибы'), dishes:[
+        [t('土豆片','Ломтики картофеля'), 260, grams(500)],
+        [t('豆芽','Ростки сои'), 300, grams(200)],
+        [t('生菜','Салат айсберг'), 280, grams(200)],
+        [t('平菇 / 口蘑','Грибы'), 480, grams(400)],
+        [t('金针菇','Грибы эноки'), 360, grams(500)],
+        [t('娃娃菜','Пекинская капуста'), 260, grams(500)]
+      ]},
+      {name:t('其它','Другие добавки'), dishes:[
+        [t('虾','Креветки'), 580, pieces(10)],
+        [t('蟹肉棒','Крабовые палочки'), 450, pieces(10)],
+        [t('鸭血','Утиная кровь'), 390, pieces(1)],
+        [t('鹌鹑蛋','Перепелиные яйца'), 360, pieces(20)],
+        [t('烤肠','Колбаса'), 480, pieces(10)],
+        [t('方便面','Лапша'), 180, pieces(1)]
+      ]}
+    ];
+    const panel = add(document.body,'dialog');
+    panel.id = 'hotpotDialog';
+    panel.lang = lang;
+    panel.setAttribute('aria-labelledby','hp-title');
+    const close = add(panel,'button','hp-close','×');
+    close.setAttribute('aria-label',t('关闭菜单','Закрыть меню'));
+    close.autofocus = true;
+    close.onclick = () => panel.close();
+    panel.addEventListener('click',event=>{ if (event.target===panel) panel.close(); });
+    const body = add(panel,'div','hp-scroll');
+    const hero = add(body,'div','hp-hero');
+    illustrate(hero);
+    add(hero,'h2','',title()).id = 'hp-title';
+    add(hero,'p','',t('涮菜及蘸料另计','Добавки и соус оплачиваются отдельно'));
+    const soup = add(body,'section','hp-broths');
+    add(soup,'h3','',t('锅底','Бульоны'));
+    for (const [label,price] of broths()) {
+      const option = add(soup,'div','hp-soup');
+      add(option,'b','',label);
+      add(option,'strong','',rub(price));
+    }
+
+    const tabs = add(body,'nav','hp-tabs');
+    tabs.setAttribute('aria-label',t('涮菜分类','Категории добавок'));
+    const labels = t(['牛羊肉','豆制品与蘸料','蔬菜','其他'],['Мясо','Тофу и соус','Овощи','Другое']);
+    const sections = groups.map(({name,dishes},index)=>{
+      const section = add(body,'section','hp-group');
+      section.id = 'hp-group-'+index;
+      const button = add(tabs,'button','',labels[index]);
+      button.setAttribute('aria-controls',section.id);
+      add(section,'h3','',name);
+      const list = add(section,'ul');
+      for (const [dish,price,portion] of dishes) {
+        const row = add(list,'li','hp-row');
+        add(row,'span','hp-name',dish);
+        if (portion) add(row,'span','hp-portion',portion);
+        add(row,'strong','',rub(price));
+      }
+      button.onclick = ()=>{
+        body.scrollTop += section.getBoundingClientRect().top - body.getBoundingClientRect().top - tabs.offsetHeight;
+        target = body.scrollTop;
+        highlight(index);
+      };
+      return section;
+    });
+    let target, current = -1;
+    function highlight(index) {
+      if (current===index) return;
+      current = index;
+      for (const [i,button] of Array.from(tabs.children).entries()) {
+        button.setAttribute('aria-pressed',String(i===index));
+      }
+      const selected = tabs.children[index];
+      tabs.scrollLeft = selected.offsetLeft - (tabs.clientWidth-selected.offsetWidth)/2;
+    }
+    function sync() {
+      const top = body.getBoundingClientRect().top;
+      tabs.classList.toggle('hp-pinned',tabs.getBoundingClientRect().top<=top+1);
+      if (body.scrollTop===target) return;
+      target = undefined;
+      let active = 0;
+      if (body.scrollTop+body.clientHeight>=body.scrollHeight-1) active=sections.length-1;
+      else sections.forEach((section,i)=>{
+        if (section.getBoundingClientRect().top<=top+tabs.offsetHeight+12) active=i;
+      });
+      highlight(active);
+    }
+    highlight(0);
+    body.addEventListener('scroll',sync,{passive:true});
+    panel.addEventListener('close',()=>{
+      target = undefined;
+      body.scrollTop = tabs.scrollLeft = 0;
+      tabs.classList.remove('hp-pinned');
+      highlight(0);
+    });
+    return panel;
+  }
+
+  rail.prepend(createBanner('mobile-special'));
+  specials.prepend(createBanner('special-slide'));
+  return languageControl;
+ }
+
  const specials=document.querySelector('.menu-specials');
  // The showcase uses the existing bilingual cards for titles, prices and details.
  function addSpecials() {
    const rail=document.querySelector('.mobile-photo-rail');
+   const languageControl=initHotpot(rail,specials);
    const banners=[
      ['大盘鸡','intro-left.jpg?v=fa53f7b3aff5'],
      ['锅包肉','intro-right.jpg?v=4dcda71123f4'],
@@ -1185,7 +1481,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
        photo.alt='';
        photo.draggable=false;
        photo.loading='lazy';
-       photo.fetchPriority=desktop && dish==='大盘鸡' ? 'high' : 'low';
+       photo.fetchPriority='low';
        photo.dataset.backup=photos[card.dataset.id]?.small || '';
        photo.src=source;
        const label=document.createElement('span');
@@ -1213,11 +1509,12 @@ html:has(#dishDialog[open]) { overflow:hidden }
        (desktop ? specials : rail).append(slide);
      }
    }
-   mountMobile(rail);
-   if (specials.childElementCount) mountSpecials(specials);
+   mountMobile(rail,languageControl);
+   mountSpecials(specials,languageControl);
  }
- function mountMobile(rail) {
+ function mountMobile(rail, languageControl) {
    const gallery = rail.closest('.mobile-gallery');
+   const languages = languageControl(gallery);
    const dots = gallery.querySelector('.mobile-photo-dots');
    const slides = [...rail.children];
    const count = slides.length;
@@ -1243,6 +1540,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
      }
      const showIndicator = () => {
        const active = (page - 1 + count) % count;
+       languages.hidden = !slides[active].classList.contains('hp-banner');
        indicators.forEach((dot, index) => dot.classList.toggle('is-active', index === active));
      };
      const positionPage = () => {
@@ -1296,7 +1594,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
 
 // Keep the actual dish buttons (including their photo updates and click handlers).
 // Only the strip moves during a gesture. Reposition slides offscreen after settling.
-function mountSpecials(root) {
+function mountSpecials(root, languageControl) {
   const slides = [...root.children];
   const count = slides.length;
   root.setAttribute('role','region');
@@ -1308,6 +1606,7 @@ function mountSpecials(root) {
   strip.append(...slides);
   viewport.append(strip);
   root.append(viewport);
+  const languages = languageControl(root);
   if (count < 2) return;
 
   const dots = document.createElement('div');
@@ -1325,6 +1624,7 @@ function mountSpecials(root) {
   let drag, suppressClick = false;
 
   function indicate(index) {
+    languages.hidden = !slides[index].classList.contains('hp-banner');
     indicators.forEach((dot,i)=>dot.classList.toggle('is-active',i===index));
   }
   function reveal() {

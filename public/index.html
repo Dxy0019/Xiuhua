@@ -191,7 +191,7 @@ body { -webkit-font-smoothing:antialiased }
 #main .dish-photo:focus-visible { outline-offset:-3px }
 @media(min-width:1051px) {
   #main #menu { display:grid; grid-template-columns:clamp(225px,19.5vw,264px) minmax(0,1fr); gap:clamp(24px,3vw,48px); align-items:start }
-  #main #menu .menu-tools { position:sticky; top:calc(var(--header-height) + 22px); grid-template-rows:auto auto minmax(0,1fr); max-height:calc(100dvh - var(--header-height) - 44px); gap:18px }
+  #main #menu .menu-tools { display:flex; flex-direction:column; align-self:stretch; gap:18px }
   #main .category-rail { min-height:0; align-items:stretch }
   #main #categoryFilters { flex-direction:column; gap:4px; padding:0; overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#ded6cf transparent }
   #main #categoryFilters button { display:grid; grid-template-columns:22px minmax(0,1fr); align-content:center; justify-items:start; text-align:left; background:transparent; min-height:50px; gap:2px 12px; padding:8px 12px; border-radius:12px; white-space:normal; overflow-wrap:anywhere; font-size:15px }
@@ -213,7 +213,7 @@ body { -webkit-font-smoothing:antialiased }
   #menu { padding-top:20px; --rail-height:60px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:6px 24px }
   #menu .menu-tools { display:contents }
   #menu .menu-head { justify-content:flex-start; margin:0; gap:14px }
-  .category-rail { position:sticky; z-index:9; top:var(--header-height); height:var(--rail-height); margin-bottom:6px; background:var(--paper) }
+  .category-rail { height:var(--rail-height); margin-bottom:6px }
   .category-rail,.menu-content { grid-column:1/-1 }
   .menu-category-heading,.dish-photo,.dish-card { scroll-margin-top:var(--rail-height) }
 }
@@ -625,6 +625,34 @@ dialog.crab-dialog{border:0;padding:0;max-width:none;max-height:none;overflow:hi
  .crab-section ul{grid-template-columns:1fr;gap:11px}
  .crab-section li{font-size:17px;gap:2px}
  .crab-phone{font-size:14px}
+}
+</style>
+<style id="category-navigation">
+/* Category navigation is constrained to the menu, not the contacts below it. */
+#main #categoryRail { position:sticky; top:0; align-self:start; background:var(--paper) }
+#main #categoryFilters { position:relative }
+#main #categoryFilters::before {
+  content:""; position:absolute; inset:0 auto auto 0; z-index:1; pointer-events:none;
+  background:var(--red); border-radius:4px;
+  width:var(--marker-w,0px); height:var(--marker-h,0px);
+  transform:translate3d(var(--marker-x,0px),var(--marker-y,0px),0);
+}
+@media (prefers-reduced-motion:no-preference) {
+  #main #categoryFilters::before { transition:transform .28s cubic-bezier(.22,.75,.22,1),width .24s,height .24s }
+  #main #categoryFilters button { transition:color .18s,background-color .18s }
+}
+@media (min-width:1051px) {
+  #main #categoryRail { z-index:36; width:100%; max-height:calc(100dvh - 12px); padding:8px 0 }
+  #main #categoryRail::before { content:""; position:absolute; inset:0 -12px 0 -50vw; z-index:-1; background:var(--paper); pointer-events:none }
+  #main #categoryFilters { max-height:calc(100dvh - 28px) }
+  #siteHeader.categories-over-brand .brand { visibility:hidden }
+}
+@media (max-width:1050px) {
+  #siteHeader { transform:translateY(var(--category-shift,0px)) }
+  #main #categoryRail { z-index:12; border-bottom:1px solid var(--line) }
+  #main #categoryFilters button { background:transparent; border-radius:8px }
+  #main #categoryFilters button[aria-pressed=true] { color:var(--red) }
+  #main #categoryRail[data-back=true] #categoryFilters { mask-image:linear-gradient(to right,transparent,#000 14px) }
 }
 </style>
 <style id="paw-refresh-css" media="(max-width:760px)">
@@ -2000,11 +2028,7 @@ function mountSpecials(root) {
    button.append(categoryIcon(key),name,subtitle);
    button.setAttribute('aria-pressed',String(key===current));
    button.addEventListener('click',()=>{
-     const heading=categories.get(key)?.heading;
-     const target=heading && !heading.hidden ? heading : $('menu');
-     search.blur();
-     target.scrollIntoView({block:'start',behavior:'instant'});
-     selectCategory(key);
+     navigateCategory(key);
    });
    categoryFilters.append(button);
  }
@@ -2017,6 +2041,7 @@ function mountSpecials(root) {
    categoryPrev.disabled=pos<=2;
    categoryNext.disabled=pos>=max-2;
    categoryRail.dataset.more=String(!categoryNext.disabled);
+   categoryRail.dataset.back = String(!categoryPrev.disabled);
  }
  function scrollCategories(direction){
    const distance=Math.max(100,Math.round(categoryFilters.clientWidth*.75));
@@ -2031,35 +2056,110 @@ function mountSpecials(root) {
  window.addEventListener('resize',updateCategoryRail);
  if('ResizeObserver' in window)new ResizeObserver(updateCategoryRail).observe(categoryFilters);
  updateCategoryRail();
- function selectCategory(key){
-   if(current===key) return;
-   filters.get(current).setAttribute('aria-pressed','false');
-   current=key;
-   const button=filters.get(key);
-   button.setAttribute('aria-pressed','true');
-   const box=button.getBoundingClientRect();
-   const rail=categoryFilters.getBoundingClientRect();
-   if(box.left<rail.left || box.right>rail.right){
-     categoryFilters.scrollLeft+=box.left-rail.left-(rail.width-box.width)/2;
+ const wideMenu = matchMedia('(min-width:1051px)');
+ const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+ const siteHeader = $('siteHeader');
+ const motion = () => reduced.matches ? 'instant' : 'smooth';
+ // Offsets live in the rail's scrollable coordinate system, so a manual swipe
+ // carries the marker with its button even while a transition is running.
+ function positionMarker(reveal) {
+   const button = filters.get(current);
+   if (!button || button.hidden) return;
+   const {offsetLeft:x, offsetTop:y, offsetWidth:w, offsetHeight:h} = button;
+   const vertical = wideMenu.matches;
+   const marker = vertical ? [0,y+9,3,h-18] : [x+10,y+h+1,w-20,3];
+   ['x','y','w','h'].forEach((axis,i)=>{
+     categoryFilters.style.setProperty('--marker-'+axis,marker[i]+'px');
+   });
+   if (!reveal) return;
+   const {scrollLeft,scrollTop,clientWidth,clientHeight} = categoryFilters;
+   if (vertical) {
+     if (y < scrollTop || y+h > scrollTop+clientHeight)
+       categoryFilters.scrollTo({top:y-(clientHeight-h)/2,behavior:motion()});
+   } else if (x < scrollLeft+12 || x+w > scrollLeft+clientWidth-16) {
+     categoryFilters.scrollTo({left:x-(clientWidth-w)/2,behavior:motion()});
    }
-   if(box.top<rail.top) categoryFilters.scrollTop+=box.top-rail.top;
-   else if(box.bottom>rail.bottom) categoryFilters.scrollTop+=box.bottom-rail.bottom;
  }
- // Leave the sidebar enough room to stay below the header at the last category.
- const tools=document.querySelector('.menu-tools');
+ function selectCategory(key) {
+   if (key === current) return;
+   filters.get(current).setAttribute('aria-pressed','false');
+   current = key;
+   filters.get(key).setAttribute('aria-pressed','true');
+   positionMarker(true);
+ }
+ function headingOffset() {
+   return (wideMenu.matches ? siteHeader.offsetHeight : categoryRail.offsetHeight) + 12;
+ }
+ // Hold the clicked destination while crossing intermediate sections. Wheel,
+ // touch or keyboard input immediately hands tracking back to the reader.
+ let navigating = false, settleTimer;
+ function resumeTracking() {
+   if (!navigating) return;
+   clearTimeout(settleTimer);
+   navigating = false;
+   trackSection();
+ }
+ function navigateCategory(key) {
+   search.blur();
+   selectCategory(key);
+   const target = categories.get(key)?.heading;
+   navigating = !reduced.matches;
+   clearTimeout(settleTimer);
+   if (navigating) settleTimer = setTimeout(resumeTracking, 300);
+   if (!target || target.hidden) $('menu').scrollIntoView({block:'start',behavior:motion()});
+   else window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-headingOffset(),behavior:motion()});
+   trackSection();
+ }
+ function syncHeader() {
+   const rail = categoryRail.getBoundingClientRect();
+   const height = siteHeader.offsetHeight;
+   const wide = wideMenu.matches;
+   siteHeader.classList.toggle('categories-over-brand',wide && rail.top<height && rail.bottom>0);
+   // As the horizontal rail reaches the top it pushes the masthead out;
+   // restore it as the menu leaves the viewport.
+   const shift = wide ? 0 : Math.min(0, Math.max(rail.top-height,-height * Math.min(1,rail.bottom/rail.height)));
+   const value = Math.round(shift)+'px';
+   if (siteHeader.style.getPropertyValue('--category-shift')!==value)
+     siteHeader.style.setProperty('--category-shift',value);
+ }
+ function followCategories() {
+   syncHeader();
+   if (navigating) {
+     clearTimeout(settleTimer);
+     settleTimer = setTimeout(resumeTracking, 160);
+     return;
+   }
+   const line = headingOffset()+2;
+   const atEnd = scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-1;
+   let key = '';
+   for (const [id,group] of categories) {
+     if (group.heading.hidden) continue;
+     if (!atEnd && group.heading.getBoundingClientRect().top>line) break;
+     key = id;
+   }
+   selectCategory(key);
+ }
+ function watchCategories() {
+   for (const type of ['wheel','touchstart','keydown','pointerdown'])
+     window.addEventListener(type,resumeTracking,{passive:true});
+   const resize = new ResizeObserver(()=>{
+     positionMarker(true);
+     trackSection();
+   });
+   resize.observe(categoryFilters);
+   for (const button of filters.values()) resize.observe(button);
+ }
  const content=document.querySelector('.menu-content');
  const headings=[...categories.values()].map(group=>group.heading);
  function fitSidebar(){
-   if (!tools.offsetHeight) return;
    const last=headings.filter(heading=>!heading.hidden).at(-1);
-   const height=last ? $('menuHint').getBoundingClientRect().bottom-last.getBoundingClientRect().top : 0;
-   content.style.setProperty('--end-space',(last ? Math.max(0,tools.offsetHeight-height-24) : 0)+'px');
+   const tail=last ? $('menuHint').getBoundingClientRect().bottom-last.getBoundingClientRect().top : 0;
+   const extra=wideMenu.matches && last ? categoryRail.offsetHeight+headingOffset()-tail : 0;
+   content.style.setProperty('--end-space',Math.max(0,Math.ceil(extra))+'px');
  }
- if('ResizeObserver' in window){
-   const observer=new ResizeObserver(fitSidebar);
-   observer.observe(tools);
-   observer.observe(menuList);
- }
+ const sidebarObserver=new ResizeObserver(fitSidebar);
+ sidebarObserver.observe(categoryRail);
+ sidebarObserver.observe(menuList);
  let sectionFrame=0;
  function trackSection(){
    if(sectionFrame) return;
@@ -2076,15 +2176,7 @@ function mountSpecials(root) {
          dockLinks[section].setAttribute('aria-current','location');
        }
      }
-     const line=top+parseFloat(getComputedStyle(headings[0]).scrollMarginTop);
-     const atEnd=scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-1;
-     let key='';
-     for(const [id,group] of categories){
-       if(group.heading.hidden) continue;
-       if(!atEnd && group.heading.getBoundingClientRect().top>line) break;
-       key=id;
-     }
-     selectCategory(key);
+     followCategories();
    });
  }
  const terms=cards.map(card=>[
@@ -2124,6 +2216,7 @@ function mountSpecials(root) {
    $('menu').scrollIntoView({block:'start',behavior:'instant'});
    search.focus({preventScroll:true});
  });
+ watchCategories();
  window.addEventListener('scroll',trackSection,{passive:true});
  window.addEventListener('resize',trackSection);
  if('ResizeObserver' in window) new ResizeObserver(trackSection).observe(menuList);

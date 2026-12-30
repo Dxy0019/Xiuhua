@@ -627,6 +627,29 @@ dialog.crab-dialog{border:0;padding:0;max-width:none;max-height:none;overflow:hi
  .crab-phone{font-size:14px}
 }
 </style>
+<style id="scroll-reveal">
+/* Keep the sticky navigation, hit areas and carousel tracks in place. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  .xh-pending:not(:focus-within) { opacity:0 }
+  .xh-enter:not(:focus-within) {
+    animation:xh-rise 580ms cubic-bezier(.21,.72,.28,1) var(--xh-delay) backwards;
+  }
+  .xh-enter:is(.dish-card,.menu-category-heading,.mobile-gallery,.menu-specials):not(:focus-within) {
+    animation-name:xh-fade;
+  }
+  .xh-enter.dish-card:not(:focus-within) .dish-body,
+  .xh-enter.menu-category-heading > * {
+    animation:xh-rise 580ms cubic-bezier(.21,.72,.28,1) var(--xh-delay) backwards;
+  }
+  .xh-enter:not(:focus-within) :is(.mobile-photo-rail,.special-window),
+  .xh-develop:not(:focus-within) img.loaded {
+    animation:xh-focus 580ms cubic-bezier(.21,.72,.28,1) var(--xh-delay,0ms) backwards;
+  }
+  @keyframes xh-fade { from { opacity:0 } }
+  @keyframes xh-rise { from { opacity:0; transform:translateY(16px) } }
+  @keyframes xh-focus { from { filter:blur(8px) } to { filter:blur(0) } }
+}
+</style>
 <style id="category-navigation">
 /* Category navigation is constrained to the menu, not the contacts below it. */
 #main #categoryRail { position:sticky; top:0; align-self:start; background:var(--paper) }
@@ -1354,7 +1377,9 @@ html.paw-ready { overscroll-behavior-y: contain }
      const chinese=document.createElement('small');
      chinese.lang='zh-CN';
      chinese.textContent=key;
-     heading.append(card.dataset.categoryRu,chinese);
+     const title=document.createElement('span');
+     title.textContent=card.dataset.categoryRu;
+     heading.append(title,chinese);
      categories.set(key,{heading,cards:[]});
    }
    categories.get(key).cards.push(card);
@@ -2139,6 +2164,60 @@ function mountSpecials(root) {
    }
    selectCategory(key);
  }
+ // Reveal each block once. Keep the anchors and photo slots stationary so
+ // category tracking and the image queue always measure the final layout.
+ function watchReveals() {
+   if (reduced.matches || !('IntersectionObserver' in window)) return;
+   const blocks = document.querySelectorAll(
+     '#top .mobile-gallery, #menu .menu-head, #menu .menu-specials, ' +
+     '#menuList > .menu-category-heading, #menuList > .dish-card, #menuHint, ' +
+     '#contactTitle, .contact-grid > div, .closing > *, .footer-inner > div'
+   );
+   const observer = new IntersectionObserver(entries => {
+     // Only stagger the blocks arriving together, never the entire menu.
+     let delay = 0;
+     for (const {target, isIntersecting, boundingClientRect: box} of entries) {
+       if (!isIntersecting || !box.width || !box.height) continue;
+       observer.unobserve(target);
+       target.classList.remove('xh-pending');
+       if (target.matches(':focus-within') || box.bottom <= 0) continue;
+       target.style.setProperty('--xh-delay', delay + 'ms');
+       target.classList.add('xh-enter');
+       target.querySelector('.dish-photo')?.classList.add('xh-develop');
+       delay += 80;
+     }
+   });
+   // On refresh, keep the restored viewport readable immediately. In particular,
+   // a pull-to-refresh can be followed by opening the cart on the very next frame.
+   const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+   const pending = reloaded ? Array.from(blocks).filter(block => {
+     const box = block.getBoundingClientRect();
+     return !box.height || box.bottom <= 0 || box.top >= innerHeight;
+   }) : blocks;
+   for (const block of pending) {
+     block.classList.add('xh-pending');
+     observer.observe(block);
+   }
+   function finish(event) {
+     const node = event.target;
+     if (event.animationName === 'xh-focus') {
+       node.closest('.xh-develop')?.classList.remove('xh-develop');
+     } else if (node.classList.contains('xh-enter') && event.animationName.startsWith('xh-')) {
+       node.classList.remove('xh-enter');
+       node.style.removeProperty('--xh-delay');
+     }
+   }
+   document.addEventListener('animationend',finish);
+   document.addEventListener('animationcancel',finish);
+   reduced.addEventListener('change',()=>{
+     observer.disconnect();
+     for (const block of blocks) {
+       block.classList.remove('xh-pending','xh-enter');
+       block.style.removeProperty('--xh-delay');
+       block.querySelector('.xh-develop')?.classList.remove('xh-develop');
+     }
+   },{once:true});
+ }
  function watchCategories() {
    for (const type of ['wheel','touchstart','keydown','pointerdown'])
      window.addEventListener(type,resumeTracking,{passive:true});
@@ -2227,6 +2306,7 @@ function mountSpecials(root) {
  mobileLayout.addEventListener('change',layoutChanged);
  layoutChanged();
  addSpecials();
+ watchReveals();
  applyFilters();
 
  const dialog=$('dishDialog');

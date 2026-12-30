@@ -340,14 +340,13 @@ html:has(#dishDialog[open]) { overflow:hidden }
 .special-slide strong { font:600 clamp(28px,4cqw,41px)/1.1 var(--sans); margin:9px 0 17px; letter-spacing:-.02em; text-wrap:balance }
 .special-slide .special-long { font-size:clamp(22px,2.95cqw,30px); margin:7px 0 13px }
 .special-price { display:flex; align-items:center; gap:20px; font:600 clamp(20px,2.3cqw,24px)/1 var(--sans) }
-.special-price span { display:flex; align-items:center; gap:10px; font-size:14px; padding:8px 15px; border-radius:24px; color:#421a16; background:#fff6e8; cursor:pointer }
-.special-price span::after { content:"↗"; font:18px/1 Arial,sans-serif }
+.special-price span { font-size:14px }
 .special-arrow { position:absolute; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:38px; height:38px; padding:0; border-radius:50%; border:1px solid #fff6; background:#18090054; color:white }
 .special-prev { left:1.75% }
 .special-next { right:1.75% }
 .special-arrow::before { content:""; width:9px; height:9px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateX(-2px) rotate(-45deg) }
 .special-prev::before { transform:translateX(2px) rotate(135deg) }
-.special-arrow:hover,.special-slide:hover .special-price span { background:white; color:var(--red) }
+.special-arrow:hover { background:white; color:var(--red) }
 .dish-banner:focus-visible { outline:2px solid white; outline-offset:-5px; border-radius:var(--menu-radius) }
 .special-arrow:focus-visible { outline-color:white }
 .special-dots { position:absolute; inset:100% 0 auto; height:30px; display:flex; align-items:center; justify-content:center; gap:9px; opacity:0; pointer-events:none }
@@ -357,7 +356,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
 @media(prefers-reduced-motion:no-preference) {
   .special-dots { transition:opacity .2s ease }
   .special-dots span { transition:transform .18s ease }
-  .special-price span,.special-arrow { transition:background-color .2s,color .2s }
+  .special-arrow { transition:background-color .2s,color .2s }
 }
 .special-label small { font:500 13px/1.2 var(--sans); letter-spacing:.05em; color:#ffe9ca }
 .special-label small::before { content:"·"; margin-right:10px }
@@ -385,8 +384,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
   .mobile-special .special-long{font-size:5.4cqw}
   .mobile-special small{font-size:3.4cqw;line-height:1.3;letter-spacing:.08em;color:#ffe9ca}
   .mobile-special .special-price{display:flex;align-items:center;gap:3cqw;margin-top:3.2cqw;font:700 5.2cqw/1 var(--sans);white-space:nowrap}
-  .mobile-special .special-price span{display:flex;align-items:center;gap:1.6cqw;padding:2cqw 3cqw;font-size:3.3cqw;border-radius:24px;color:#421a16;background:#fff6e8}
-  .mobile-special .special-price span::after{content:"↗";font:3.9cqw/1 Arial,sans-serif}
+  .mobile-special .special-price span{font-size:3.3cqw}
   .mobile-photo-dots{height:16px;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .2s}
   .mobile-photo-dots.is-visible{opacity:1}
   .mobile-photo-dots span{width:5px;height:5px;border-radius:50%;background:#a9948a;transition:transform .18s}
@@ -414,9 +412,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
 .hp-price { gap:clamp(12px,2.1cqw,22px); font-size:clamp(15px,1.9cqw,19px); line-height:1.28; font-weight:600 }
 .hp-from { display:grid; gap:2px }
 .hp-from [lang=zh-CN] { font-size:.86em; color:#ffe2ae; font-weight:500 }
-.hp-action { gap:.45em; padding:.6em 1.1em; font-size:14px; border-radius:32px; color:#791911; background:#fff0d4; cursor:pointer }
-.hp-action::after { content:"→"; font:1.25em/1 Arial,sans-serif }
-.hp-banner:hover .hp-action { background:white }
+.hp-action { font-size:14px }
 @media(max-width:760px) {
   .mobile-special.hp-banner { padding:0 0 0 5% }
   .mobile-special.hp-banner img { object-position:54% center }
@@ -424,7 +420,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
   .hp-zh { font-size:4.7cqw; margin:.32em 0 .73em }
   .hp-price { font-size:4.25cqw; flex-direction:column; gap:3.5cqw; align-items:flex-start }
   .hp-from { gap:1cqw }
-  .hp-action { font-size:3.6cqw; padding:.57em 1em }
+  .hp-action { font-size:3.6cqw }
 }
 
 html:has(#hotpotDialog[open]) { overflow:hidden }
@@ -507,8 +503,7 @@ html:has(#hotpotDialog[open]) { overflow:hidden }
 .contact-grid h3 { margin:0 0 12px; font:600 14px/1.45 var(--sans); text-transform:uppercase; letter-spacing:.075em }
 .contact-value { margin:0; font-size:16px; line-height:1.75; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
 .contact-value a { display:inline-block; padding-block:2px }
-.contact-value a:hover,.map-link { color:var(--red) }
-.map-link { display:inline-block; padding:8px 4px; font-size:14px; text-decoration:underline; text-underline-offset:4px }
+.contact-value a:hover { color:var(--red) }
 @media(max-width:1050px) {
   .contact-grid { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)) }
   .contact-grid > div:nth-child(odd) { border-inline-start:0 }
@@ -560,11 +555,9 @@ html:has(#hotpotDialog[open]) { overflow:hidden }
 .crab-prices s{color:#e2c8bc;text-decoration-thickness:1.5px}
 .crab-save{background:#a8231a;color:#fff1cd;border:1px solid #d6975b;border-radius:4px;padding:.29em .5em;font-size:.85em;font-weight:700}
 .crab-advance{font-size:calc(var(--u)*1.45);color:#ffe8cd;line-height:1.28}
-.crab-cta{font:600 calc(var(--u)*1.5)/1.1 Arial,sans-serif;display:flex;align-items:center;gap:.85em;background:linear-gradient(105deg,#ffedc5,#f4c679);padding:.56em 1.15em;border-radius:30px;color:#68180d;margin-top:calc(var(--u)*1);white-space:pre}
-.crab-cta:after{content:"→";font:1.15em/1 Arial}
-.crab-banner:hover .crab-cta{background:#fff2d6}
+.crab-cta{font:600 calc(var(--u)*1.5)/1.1 Arial,sans-serif;margin-top:calc(var(--u)*1)}
 @media(min-width:761px){
- .crab-banner .crab-cta{position:absolute;left:calc(max(8%,58px) + 21.9 * var(--u));top:calc(50% + var(--u)*7.08);margin:0;transform:translateY(-50%);padding:.43em .96em;font-size:calc(var(--u)*1.34);gap:.5em}
+ .crab-banner .crab-cta{position:absolute;left:calc(max(8%,58px) + 21.9 * var(--u));top:calc(50% + var(--u)*7.08);margin:0;transform:translateY(-50%);font-size:calc(var(--u)*1.34)}
  .crab-banner .crab-advance{margin-top:calc(var(--u)*.93)}
 }
 @media(max-width:760px){
@@ -670,6 +663,133 @@ dialog.crab-dialog{border:0;padding:0;max-width:none;max-height:none;overflow:hi
   #main #categoryFilters button { background:transparent; border-radius:8px }
   #main #categoryFilters button[aria-pressed=true] { color:var(--red) }
   #main #categoryRail[data-back=true] #categoryFilters { mask-image:linear-gradient(to right,transparent,#000 14px) }
+}
+</style>
+<style id="motion-buttons-css">
+/* The label stays in layout. Only the disk, arrow and text move. */
+.xh-flow {
+  --wine:#953537;
+  --cream:#fff0d4;
+  --paper:#fff;
+  --rest:var(--wine);
+  --text:var(--paper);
+  --wash:var(--cream);
+  --over:#792a2c;
+  --orb:2.1em;
+  --pad:1.98em;
+  --gap:.28em;
+  --shift:-.88em;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  vertical-align:middle;
+  max-width:100%;
+  min-height:44px;
+  padding:.65em var(--pad);
+  border-radius:99px;
+  font-weight:600;
+  line-height:1.25;
+  text-align:center;
+  text-decoration:none;
+  background:var(--rest);
+  color:var(--text);
+  box-shadow:inset 0 0 0 1px var(--wine);
+  transition:scale .16s ease;
+}
+.xh-outline {
+  --rest:var(--paper);
+  --text:var(--wine);
+  --wash:var(--wine);
+  --over:var(--paper);
+}
+.xh-flow::before,.xh-flow::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  top:50%;
+  right:var(--gap);
+  height:var(--orb);
+  width:var(--orb);
+  translate:0 -50%;
+}
+.xh-flow::before {
+  z-index:-1;
+  width:var(--fill,var(--orb));
+  height:var(--fill,var(--orb));
+  right:var(--edge,var(--gap));
+  background:var(--wash);
+  border-radius:99px;
+  transition:width .38s var(--ease),height .38s var(--ease),right .38s var(--ease),left .38s var(--ease);
+}
+.xh-flow::after {
+  background:var(--over);
+  opacity:var(--visible,1);
+  /* Move the arrow artwork inside its fixed box, even after touch leaves :hover active. */
+  --shape:polygon(25% 48%,65% 48%,51% 34%,55% 30%,76% 50%,55% 70%,51% 66%,65% 52%,25% 52%);
+  clip-path:var(--flight,var(--shape));
+  transition:clip-path .28s var(--ease),opacity .24s;
+}
+.xh-flow > .xh-label {
+  display:block;
+  color:var(--ink-active,var(--text));
+  translate:var(--center,var(--shift)) 0;
+  transition:translate .38s var(--ease),color .19s ease;
+}
+.xh-flow.xh-back { --shift:.88em }
+.xh-flow.xh-back::before,.xh-flow.xh-back::after { left:var(--gap); right:auto }
+.xh-flow.xh-back::before { left:var(--edge,var(--gap)) }
+.xh-flow.xh-back::after { rotate:180deg }
+.xh-flow.map-link { margin-top:10px; font-size:14px; cursor:pointer }
+.xh-flow.map-link::after,.dish-banner .special-price .xh-flow::after {
+  --shape:polygon(30% 66%,58% 37%,39% 38%,39% 32%,68% 32%,68% 61%,62% 61%,63% 42%,34% 70%);
+}
+button.xh-flow { border:0 }
+.xh-flow:active:not(:disabled) { scale:.97 }
+.xh-flow[aria-busy=true]::before,.xh-flow[aria-busy=true]::after { visibility:hidden }
+
+/* The whole banner remains a single button, including cloned slides. */
+.dish-banner .xh-flow {
+  --rest:var(--cream);
+  --text:#731d18;
+  --wash:var(--wine);
+  --over:var(--paper);
+  --orb:1.8em;
+  --gap:.24em;
+  --pad:1.68em;
+  --shift:-.78em;
+  min-height:2.32em;
+  padding:.44em var(--pad);
+  background:var(--rest);
+  color:var(--text);
+  box-shadow:none;
+  flex:none;
+  white-space:nowrap;
+}
+.dish-banner .xh-flow > .xh-label { display:flex; gap:.35em; align-items:center }
+
+.xh-flow:not(:disabled):is(:focus-visible,.xh-touch,:active), .dish-banner:is(:focus-visible,.xh-touch,:active) .xh-flow {
+  --fill:100%; --edge:0em; --center:0px; --flight:polygon(105% 48%,145% 48%,131% 34%,135% 30%,156% 50%,135% 70%,131% 66%,145% 52%,105% 52%); --visible:0; --ink-active:var(--over);
+}
+@media (hover:hover) and (pointer:fine) {
+  .xh-flow:not(:disabled):hover,.dish-banner:hover .xh-flow {
+    --fill:100%; --edge:0em; --center:0px; --flight:polygon(105% 48%,145% 48%,131% 34%,135% 30%,156% 50%,135% 70%,131% 66%,145% 52%,105% 52%); --visible:0; --ink-active:var(--over);
+  }
+}
+.footer-links a.xh-flow {
+  justify-self:start;
+  align-self:flex-start;
+  font-size:14px;
+  line-height:1.28;
+  background:var(--rest);
+}
+.footer-links .xh-label small[lang] { display:block; font-size:12px; color:inherit; margin:0 }
+@media(prefers-reduced-motion:reduce) {
+  .xh-flow,.xh-flow::before,.xh-flow::after,.xh-flow > .xh-label { transition:none }
 }
 </style>
 <style id="paw-refresh-css" media="(max-width:760px)">
@@ -1013,7 +1133,7 @@ html.paw-ready { overscroll-behavior-y: contain }
     </div>
     <div><h3>Адрес ресторана <span lang="zh-CN">餐厅地址</span></h3>
       <p class="contact-value" lang="ru" translate="no">Санкт-Петербург,<br/>Аптекарская набережная, 12</p>
-      <a class="map-link" href="https://yandex.ru/maps/?text=Санкт-Петербург%2C%20Аптекарская%20набережная%2C%2012" rel="noopener noreferrer" target="_blank">На карте · <span lang="zh-CN">查看地图</span> <span aria-hidden="true">↗</span></a>
+      <a class="map-link xh-flow xh-outline" href="https://yandex.ru/maps/?text=Санкт-Петербург%2C%20Аптекарская%20набережная%2C%2012" rel="noopener noreferrer" target="_blank"><span class="xh-label">На карте · <span lang="zh-CN">查看地图</span></span></a>
     </div>
     <div><h3>Электронная почта <span lang="zh-CN">电子邮箱</span></h3>
       <p class="contact-value"><a href="mailto:qiankun@mail.ru">qiankun@mail.ru</a></p>
@@ -1026,7 +1146,7 @@ html.paw-ready { overscroll-behavior-y: contain }
 <div><a class="footer-brand" data-brand="name" href="#top">Ресторан Сюхуа</a><p class="footer-brand-cn" lang="zh-CN">秀华餐厅</p><p><a href="tel:+79657898999">+7 (965) 789-89-99</a><br/><a href="tel:+79657997888">+7 (965) 799-78-88</a><br/><a href="mailto:qiankun@mail.ru">qiankun@mail.ru</a></p></div>
 <div class="footer-links">
 <a href="#top">Главная <small lang="zh-CN">首页</small></a>
-<a href="#menu">Меню <small lang="zh-CN">菜单</small></a>
+<a class="xh-flow" href="#menu"><span class="xh-label">Меню<small lang="zh-CN">浏览菜单</small></span></a>
 <a href="#contacts">Контакты <small lang="zh-CN">联系我们</small></a><a href="./legal/index.html">Правовая информация <small lang="zh-CN">法律信息</small></a></div>
 <div class="footer-meta"><span>© <span id="year">2026</span> <span data-brand="name">Ресторан Сюхуа</span></span><small lang="zh-CN">秀华餐厅</small></div>
 </div>
@@ -1305,6 +1425,53 @@ html.paw-ready { overscroll-behavior-y: contain }
   window.XiuhuaPhotoQueue = {watch, remove, stats, schedule};
 })();
 </script>
+<script id="motion-buttons-js">
+(() => {
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const pending = new WeakMap();
+  let touch;
+  function release() {
+    if (!touch) return;
+    touch.button.classList.remove('xh-touch');
+    clearTimeout(touch.timer);
+    touch = null;
+  }
+  document.addEventListener('pointerdown', e => {
+    release();
+    if (reduce.matches || e.pointerType === 'mouse' || !e.isPrimary) return;
+    const button = e.target.closest('.dish-banner, a.xh-flow, button.xh-flow:enabled');
+    if (!button) return;
+    button.classList.add('xh-touch');
+    touch = {button,x:e.clientX,y:e.clientY,timer:setTimeout(release,650)};
+  },{passive:true});
+  document.addEventListener('pointermove', e => {
+    if (touch && Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>9) release();
+  },{passive:true});
+  document.addEventListener('pointercancel',release);
+  window.addEventListener('pagehide',release);
+
+  // Let a short touch show the fill without delaying mouse or keyboard actions.
+  function activate(button,action) {
+    if (pending.has(button)) return;
+    if (button !== touch?.button || reduce.matches) return action();
+    pending.set(button,setTimeout(()=>{
+      pending.delete(button);
+      if (button.isConnected && !button.disabled && button.getClientRects().length) action();
+    },170));
+  }
+  function banner(button,action) {
+    const pill = button.querySelector('.hp-action, .crab-cta, .special-price > span');
+    const label = document.createElement('bdi');
+    label.className = 'xh-label';
+    label.append(...pill.childNodes);
+    pill.classList.add('xh-flow');
+    pill.append(label);
+    button.addEventListener('click',()=>activate(button,action));
+  }
+  window.XiuhuaButtons = {banner,activate};
+})();
+</script>
 <script id="inline-showcase-js">
 /* V14.2 SHOWCASE — static menu, no customer sessions or transaction API calls. */
 (function(){
@@ -1429,7 +1596,7 @@ function addCrabBanquet(rail, specials) {
     prices(b);
     put(b,'span','crab-advance','Заказ за 2 дня  /  提前两天预订');
     put(b,'span','crab-cta','Меню  /  查看菜单');
-    b.addEventListener('click',show);
+    XiuhuaButtons.banner(b,show);
     parent.querySelector('.hp-banner').after(b);
   }
   let panel;
@@ -1549,7 +1716,7 @@ function addCrabBanquet(rail, specials) {
     const action = add(line,'span','hp-action');
     add(action,'span','','Меню').lang = 'ru';
     add(action,'span','','· 查看菜单').lang = 'zh-CN';
-    button.addEventListener('click',()=>show('ru'));
+    XiuhuaButtons.banner(button,()=>show('ru'));
     return button;
   }
   function chooseLanguage(next) {
@@ -1749,7 +1916,7 @@ function addCrabBanquet(rail, specials) {
        } else {
          slide.append(photo,label,name,chinese,price);
        }
-       slide.addEventListener('click',()=>openDish(card));
+       XiuhuaButtons.banner(slide,()=>openDish(card));
        (desktop ? specials : rail).append(slide);
      }
    }

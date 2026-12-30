@@ -565,6 +565,76 @@ html:has(#hotpotDialog[open]) { overflow:hidden }
   .footer-links{gap:18px 26px}
 }
 </style>
+<style id="king-crab">
+.dish-banner.crab-banner,.crab-cover{background:#300506;color:#fff4d9;white-space:nowrap;line-height:1.1}
+.dish-banner.crab-banner{padding:0 0 0 max(8%,58px);--u:min(1cqw,.95vw,10.6px);font-family:Arial,sans-serif}
+.crab-banner img{width:100%;object-position:50% 40%}
+.crab-banner::before{background:linear-gradient(90deg,rgba(38,1,1,.25) 28%,transparent 59%)}
+.crab-kicker{display:flex;align-items:center;gap:.7em;color:#ffda90;text-transform:uppercase;font:600 calc(var(--u)*1.25)/1.2 Arial,sans-serif;letter-spacing:.14em}
+.crab-kicker::before{content:"";width:2.1em;height:1px;background:#d3a661}
+.dish-banner.crab-banner strong,.crab-cover h2{color:#fff3d4;font:600 calc(var(--u)*3.95)/1.07 Georgia,'Times New Roman',serif;letter-spacing:-.03em;margin:calc(var(--u)*.5) 0}
+.crab-cn{font:600 calc(var(--u)*1.95)/1.23 'Noto Serif SC',SimSun,serif;color:#ffda97;letter-spacing:.16em}
+.crab-prices{display:flex;align-items:center;gap:calc(var(--u)*1.15);margin:calc(var(--u)*.96) 0 calc(var(--u)*.62);font:500 calc(var(--u)*1.62)/1.05 Arial,sans-serif}
+.crab-prices b{font-size:1.92em;color:#ffda8b;font-weight:700;letter-spacing:-.02em}
+.crab-prices s{color:#e2c8bc;text-decoration-thickness:1.5px}
+.crab-save{background:#a8231a;color:#fff1cd;border:1px solid #d6975b;border-radius:4px;padding:.29em .5em;font-size:.85em;font-weight:700}
+.crab-advance{font-size:calc(var(--u)*1.45);color:#ffe8cd;line-height:1.28}
+.crab-cta{font:600 calc(var(--u)*1.5)/1.1 Arial,sans-serif;display:flex;align-items:center;gap:.85em;background:linear-gradient(105deg,#ffedc5,#f4c679);padding:.56em 1.15em;border-radius:30px;color:#68180d;margin-top:calc(var(--u)*1);white-space:pre}
+.crab-cta:after{content:"→";font:1.15em/1 Arial}
+.crab-banner:hover .crab-cta{background:#fff2d6}
+@media(min-width:761px){
+ .crab-banner .crab-cta{position:absolute;left:calc(max(8%,58px) + 21.9 * var(--u));top:calc(50% + var(--u)*7.08);margin:0;transform:translateY(-50%);padding:.43em .96em;font-size:calc(var(--u)*1.34);gap:.5em}
+ .crab-banner .crab-advance{margin-top:calc(var(--u)*.93)}
+}
+@media(max-width:760px){
+ .dish-banner.mobile-special.crab-banner{--u:1.91cqw;padding-left:4.7%}
+ .mobile-special.crab-banner img{object-position:center;width:95%;mask-image:linear-gradient(90deg,transparent,#000 12%)}
+ .mobile-special.crab-banner::before{background:linear-gradient(90deg,#28010045 30%,#320000ab 51%,transparent 65%)}
+ .mobile-special.crab-banner strong{font-size:5.44cqw;margin:1.65cqw 0 1.25cqw}
+ .mobile-special .crab-kicker{font-size:2.65cqw;letter-spacing:.06em}
+ .mobile-special .crab-cn{font-size:3.71cqw;letter-spacing:.02em}
+ .mobile-special .crab-prices{margin:3.4cqw 0 2cqw;gap:1.5cqw;font-size:3.35cqw}
+ .mobile-special .crab-prices b{font-size:5.9cqw}
+ .mobile-special .crab-save{font-size:2.8cqw;padding:.36em .46em}
+ .mobile-special .crab-advance{font-size:3.1cqw}
+ .mobile-special .crab-cta{font-size:3.45cqw;margin-top:3.2cqw}
+}
+html:has(.crab-dialog[open]){overflow:hidden}
+dialog.crab-dialog{border:0;padding:0;max-width:none;max-height:none;overflow:hidden;background:#fffcf5;color:#2d1c17;width:min(840px,94vw);margin:auto;border-radius:18px;box-shadow:0 25px 65px #260b0544;container-type:inline-size}
+.crab-dialog::backdrop{background:#1d0808a8}
+.crab-body{max-height:91dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:24px}
+.crab-close{position:absolute;top:12px;right:15px;z-index:2;border:1px solid #e8cfb3;background:#fff9ed;color:#721b14;width:36px;height:36px;border-radius:50%;font:24px/1 Arial;cursor:pointer}
+.crab-cover{--u:1.07cqw;background:url('assets/site-images/king-crab.webp') center 38%/cover;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;min-height:25cqw;padding:4cqw}
+.crab-cover .crab-prices{margin-bottom:0}
+.crab-note{display:grid;gap:5px;background:#f8ecd8;padding:15px 5%;font:600 16px/1.35 Arial,sans-serif;color:#841f18}
+.crab-note span{font-size:14px;font-weight:400}
+.crab-shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 5%}
+.crab-shots img{display:block;width:100%;height:auto;aspect-ratio:1.65;object-fit:cover;object-position:50% 57%;border-radius:8px}
+.crab-section{margin:24px 5% 0}
+.crab-section h3{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0;color:#902c21;font:700 22px/1.3 Georgia,serif;border-bottom:1px solid #cfae82;padding-bottom:7px}
+.crab-section small{display:block;font:400 14px/1.4 'Microsoft YaHei',sans-serif;color:#80634f}
+.crab-section ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;row-gap:14px;list-style:none;padding:0;margin:13px 0}
+.crab-section li{font:400 18px/1.28 Georgia,serif;display:grid;gap:4px;align-content:start}
+.crab-phone{display:block;margin:26px 5% 0;text-align:center;padding:15px 8px;border-radius:10px;background:#902c21;color:#fff4d8;font:600 16px/1.45 Arial,sans-serif;text-decoration:none}
+@media(max-width:650px){
+ dialog.crab-dialog{inset:auto 0 0;margin:0;width:100%;border-radius:18px 18px 0 0}
+ .crab-body{max-height:93dvh;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ .crab-cover{--u:1.72cqw;min-height:43cqw;background-image:linear-gradient(90deg,#28010080 30%,#320000c9 52%,transparent 69%),url('assets/site-images/king-crab-mobile.webp');background-position:50% 42%;padding-left:5%}
+ .crab-cover h2{font-size:5.35cqw;margin:1.5cqw 0}
+ .crab-cover .crab-cn{font-size:3.7cqw;letter-spacing:.02em}
+ .crab-cover .crab-kicker{font-size:2.65cqw}
+ .crab-cover .crab-prices{font-size:3.22cqw;margin-top:3cqw}
+ .crab-note{font-size:14px}
+ .crab-note span,.crab-section small{font-size:13px}
+ .crab-shots{gap:5px;margin:15px 5%}
+ .crab-shots img{aspect-ratio:1.1}
+ .crab-section{margin-top:18px}
+ .crab-section h3{font-size:19px;gap:4px 10px}
+ .crab-section ul{grid-template-columns:1fr;gap:11px}
+ .crab-section li{font-size:17px;gap:2px}
+ .crab-phone{font-size:14px}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию / 跳转到正文</a>
@@ -1250,6 +1320,112 @@ html:has(#hotpotDialog[open]) { overflow:hidden }
  }
  menuList.replaceChildren(...[...categories.values()].flatMap(group=>[group.heading,...group.cards]));
 
+function addCrabBanquet(rail, specials) {
+  const full = 58000, discount = 12;
+  const price = Math.round(full * (100 - discount) / 100);
+  const rub = n => new Intl.NumberFormat('ru-RU').format(n)+' ₽';
+  const picture = 'assets/site-images/king-crab.webp';
+  const groups = [
+    ['Краб и морепродукты','帝王蟹与海鲜',[
+      ['Камчатский краб, около 4 кг, два способа приготовления','帝王蟹约 4 公斤，一蟹两吃'],
+      ['Устрицы на гриле с чесноком, 12 шт.','蒜蓉烤生蚝 12 个'],
+      ['Острые креветки на сковороде','干锅香辣虾'],
+      ['Рыба со свиными кишками по-чунцински','重庆肥肠鱼']]],
+    ['Закуски','开胃凉菜',[
+      ['Жареный арахис','油炸花生'],['Салат из древесных грибов','凉拌木耳'],
+      ['Свиные ушки в масле чили','红油耳丝'],['Говядина и субпродукты по-сычуаньски','夫妻肺片']]],
+    ['Горячие блюда','热菜',[
+      ['Баранина с зелёным луком','葱爆羊肉'],['Говяжья вырезка с чёрным перцем','黑椒牛柳'],
+      ['Курица с сушёным чили','辣子鸡'],['Свиная рулька в соевом соусе','红烧蹄膀'],
+      ['Фирменные баклажаны','风味茄子'],['Капуста на сковороде','干锅包菜']]],
+    ['Суп, пельмени и рис','汤与主食',[
+      ['Суп «Три свежести»','三鲜汤'],['Отварные пельмени со свининой','猪肉水饺'],
+      ['Жареные пельмени с говядиной','牛肉煎饺'],['Рис','米饭']]],
+    ['Десерт и напиток','甜品与饮品',[
+      ['В карамели на выбор — яблоки, бананы или батат','拔丝苹果 / 香蕉 / 地瓜'],
+      ['Большая бутылка сока в подарок','赠送大瓶果汁']]]
+  ];
+  function put(root,tag,cls,label,lang) {
+    const n=document.createElement(tag);
+    if(cls) n.className=cls;
+    if(label) n.textContent=label;
+    if(lang) n.lang=lang;
+    root.append(n);
+    return n;
+  }
+  function prices(root) {
+    const row=put(root,'span','crab-prices');
+    put(row,'b','',rub(price));
+    put(row,'s','',rub(full));
+    put(row,'span','crab-save','−'+discount+'% / '+(100-discount)+'折');
+  }
+  function banner(parent,kind) {
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='dish-banner crab-banner '+kind;
+    b.setAttribute('aria-haspopup','dialog');
+    b.setAttribute('aria-label','Камчатский краб на 10 гостей. '+rub(price)+' вместо '+rub(full)+'. Меню банкета / 帝王蟹十人团建宴，原价 58000 卢布，88折后 51040 卢布，查看菜单');
+    const img=put(b,'img');
+    img.src=kind==='mobile-special'?'assets/site-images/king-crab-mobile.webp':picture;
+    img.fetchPriority='auto';
+    img.alt='';
+    img.draggable=false;
+    put(b,'span','crab-kicker','Корпоратив на 10 гостей','ru');
+    put(b,'strong','','Камчатский краб','ru');
+    put(b,'span','crab-cn','帝王蟹十人团建宴 · 一蟹两吃','zh-CN');
+    prices(b);
+    put(b,'span','crab-advance','Заказ за 2 дня  /  提前两天预订');
+    put(b,'span','crab-cta','Меню  /  查看菜单');
+    b.addEventListener('click',show);
+    parent.querySelector('.hp-banner').after(b);
+  }
+  let panel;
+  function show() {
+    if (!panel) {
+      panel=put(document.body,'dialog','crab-dialog');
+      panel.setAttribute('aria-labelledby','crab-title');
+      const close=put(panel,'button','crab-close','×');
+      close.type='button';
+      close.setAttribute('aria-label','Закрыть / 关闭');
+      close.onclick=()=>panel.close();
+      panel.addEventListener('click',e=>{ if(e.target===panel)panel.close(); });
+      const body=put(panel,'div','crab-body');
+      const head=put(body,'header','crab-cover');
+      put(head,'span','crab-kicker','Корпоратив на 10 гостей','ru');
+      put(head,'h2','','Камчатский краб','ru').id='crab-title';
+      put(head,'div','crab-cn','帝王蟹十人团建宴 · 一蟹两吃','zh-CN');
+      prices(head);
+      const note=put(body,'div','crab-note');
+      put(note,'b','','Скидка 12% для корпоративов. Бронируйте за 2 дня.','ru');
+      put(note,'span','','团建享 88 折，每桌立省 '+rub(full-price)+'，请提前两天预订。','zh-CN');
+      const pics=put(body,'div','crab-shots');
+      ['Камчатский краб / 帝王蟹','Второй способ приготовления / 一蟹两吃','Устрицы с чесноком / 蒜蓉烤生蚝'].forEach((caption,i)=>{
+        const photo=put(pics,'img');
+        photo.alt=caption;
+        photo.src='assets/site-images/banquet-'+i+'.webp';
+      });
+      const list=put(body,'div','crab-list');
+      for(const [ru,cn,items] of groups){
+        const section=put(list,'section','crab-section');
+        const title=put(section,'h3','',ru,'ru');
+        put(title,'small','',cn,'zh-CN');
+        const ul=put(section,'ul');
+        for(const [r,z] of items) {
+          const li=put(ul,'li');
+          put(li,'div','',r,'ru');
+          put(li,'small','',z,'zh-CN');
+        }
+      }
+      const phone=document.querySelector('a.reservation-primary[href^="tel:"]');
+      if(phone) put(body,'a','crab-phone','Бронирование / 电话预订　'+phone.textContent.trim()).href=phone.href;
+    }
+    if(!panel.open)panel.showModal();
+    panel.querySelector('.crab-body').scrollTop=0;
+  }
+  banner(rail,'mobile-special');
+  banner(specials,'special-slide');
+}
+
  // Keep the bilingual poster readable even on short screens.
  function initHotpot(rail, specials) {
   const art = './assets/site-images/hotpot.webp?v=698a95f22bb3';
@@ -1444,6 +1620,7 @@ html:has(#hotpotDialog[open]) { overflow:hidden }
  function addSpecials() {
    const rail=document.querySelector('.mobile-photo-rail');
    initHotpot(rail,specials);
+   addCrabBanquet(rail,specials);
    const banners=[
      ['大盘鸡','intro-left.jpg?v=fa53f7b3aff5'],
      ['锅包肉','intro-right.jpg?v=4dcda71123f4'],

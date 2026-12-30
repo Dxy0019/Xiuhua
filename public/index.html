@@ -147,9 +147,9 @@ body { -webkit-font-smoothing:antialiased }
 #categoryFilters button { display:flex; align-items:center; flex:none; min-height:40px; white-space:nowrap; padding:8px 15px; border:0; border-radius:22px; background:#efede9; color:var(--ink); font:500 14px/1.35 var(--sans); text-align:left }
 #categoryFilters button[aria-pressed=true] { background:var(--red); color:#fff }
 #categoryFilters button:focus-visible { outline-offset:-2px; outline:2px solid #b5905b }
-.category-arrow { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; padding:0; border:1px solid var(--line); background:white; border-radius:50%; font:400 26px/1 var(--sans); color:var(--red) }
+.category-arrow { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; padding:0; border:0; background:white; border-radius:50%; font:400 26px/1 var(--sans); color:var(--red) }
 .category-arrow:disabled { opacity:.32 }
-.category-arrow:not(:disabled):hover { background:var(--red); color:white; border-color:var(--red) }
+.category-arrow:not(:disabled):hover { background:var(--red); color:white }
 .menu-heading-copy { display:flex; align-items:baseline; gap:7px }
 .menu-cn,.menu-category-heading small { font:400 15px/1.35 var(--sans); color:var(--muted); letter-spacing:0 }
 #menu .menu-result-count { font-size:12px; white-space:nowrap }
@@ -341,11 +341,9 @@ html:has(#dishDialog[open]) { overflow:hidden }
 .special-slide .special-long { font-size:clamp(22px,2.95cqw,30px); margin:7px 0 13px }
 .special-price { display:flex; align-items:center; gap:20px; font:600 clamp(20px,2.3cqw,24px)/1 var(--sans) }
 .special-price span { font-size:14px }
-.special-arrow { position:absolute; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:38px; height:38px; padding:0; border-radius:50%; border:1px solid #fff6; background:#18090054; color:white }
+.special-arrow { position:absolute; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:38px; height:38px; padding:0; border-radius:50%; border:0; background:#18090054; color:white }
 .special-prev { left:1.75% }
 .special-next { right:1.75% }
-.special-arrow::before { content:""; width:9px; height:9px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateX(-2px) rotate(-45deg) }
-.special-prev::before { transform:translateX(2px) rotate(135deg) }
 .special-arrow:hover { background:white; color:var(--red) }
 .dish-banner:focus-visible { outline:2px solid white; outline-offset:-5px; border-radius:var(--menu-radius) }
 .special-arrow:focus-visible { outline-color:white }
@@ -665,6 +663,7 @@ dialog.crab-dialog{border:0;padding:0;max-width:none;max-height:none;overflow:hi
   #main #categoryRail[data-back=true] #categoryFilters { mask-image:linear-gradient(to right,transparent,#000 14px) }
 }
 </style>
+<link rel="stylesheet" href="./assets/arrows.css?v=1">
 <style id="motion-buttons-css">
 /* The label stays in layout. Only the disk, arrow and text move. */
 .xh-flow {
@@ -696,13 +695,14 @@ dialog.crab-dialog{border:0;padding:0;max-width:none;max-height:none;overflow:hi
   line-height:1.25;
   text-align:center;
   text-decoration:none;
-  background:var(--rest);
   color:var(--text);
-  box-shadow:inset 0 0 0 1px var(--wine);
+  box-shadow:none;
+  background:transparent;
+  border:0;
   transition:scale .16s ease;
 }
 .xh-outline {
-  --rest:var(--paper);
+  --rest:#f7ecea;
   --text:var(--wine);
   --wash:var(--wine);
   --over:var(--paper);
@@ -723,16 +723,18 @@ dialog.crab-dialog{border:0;padding:0;max-width:none;max-height:none;overflow:hi
   height:var(--fill,var(--orb));
   right:var(--edge,var(--gap));
   background:var(--wash);
-  border-radius:99px;
-  transition:width .38s var(--ease),height .38s var(--ease),right .38s var(--ease),left .38s var(--ease);
+  /* The spread paints the area outside the moving disk. Only the parent clips the corners. */
+  box-shadow:0 0 0 32rem var(--surround,var(--rest));
+  border-radius:var(--curve,99px);
+  transition:box-shadow var(--settle,0s),border-radius .38s var(--ease),width .38s var(--ease),height .38s var(--ease),right .38s var(--ease),left .38s var(--ease);
 }
 .xh-flow::after {
   background:var(--over);
   opacity:var(--visible,1);
   /* Move the arrow artwork inside its fixed box, even after touch leaves :hover active. */
-  --shape:polygon(25% 48%,65% 48%,51% 34%,55% 30%,76% 50%,55% 70%,51% 66%,65% 52%,25% 52%);
-  clip-path:var(--flight,var(--shape));
-  transition:clip-path .28s var(--ease),opacity .24s;
+  -webkit-mask:var(--symbol,var(--xh-arrow)) var(--flight,50%) center / 68% no-repeat;
+  mask:var(--symbol,var(--xh-arrow)) var(--flight,50%) center / 68% no-repeat;
+  transition:mask-position .28s var(--ease),opacity .24s;
 }
 .xh-flow > .xh-label {
   display:block;
@@ -746,9 +748,10 @@ dialog.crab-dialog{border:0;padding:0;max-width:none;max-height:none;overflow:hi
 .xh-flow.xh-back::after { rotate:180deg }
 .xh-flow.map-link { margin-top:10px; font-size:14px; cursor:pointer }
 .xh-flow.map-link::after,.dish-banner .special-price .xh-flow::after {
-  --shape:polygon(30% 66%,58% 37%,39% 38%,39% 32%,68% 32%,68% 61%,62% 61%,63% 42%,34% 70%);
+  --symbol:var(--xh-external);
 }
-button.xh-flow { border:0 }
+:is(a,button).xh-flow:is(:hover,:active,:focus-visible) { background:transparent; box-shadow:none }
+button.xh-flow[aria-busy=true] { background:var(--rest) }
 .xh-flow:active:not(:disabled) { scale:.97 }
 .xh-flow[aria-busy=true]::before,.xh-flow[aria-busy=true]::after { visibility:hidden }
 
@@ -764,20 +767,25 @@ button.xh-flow { border:0 }
   --shift:-.78em;
   min-height:2.32em;
   padding:.44em var(--pad);
-  background:var(--rest);
   color:var(--text);
   box-shadow:none;
   flex:none;
   white-space:nowrap;
 }
 .dish-banner .xh-flow > .xh-label { display:flex; gap:.35em; align-items:center }
+.dish-banner :is(.hp-action,.crab-cta).xh-flow {
+  font:600 14px/1.25 var(--sans);
+  letter-spacing:0;
+  min-width:7.3em;
+}
+.mobile-special :is(.hp-action,.crab-cta).xh-flow { font-size:clamp(12px,3.6cqw,16px) }
 
 .xh-flow:not(:disabled):is(:focus-visible,.xh-touch,:active), .dish-banner:is(:focus-visible,.xh-touch,:active) .xh-flow {
-  --fill:100%; --edge:0em; --center:0px; --flight:polygon(105% 48%,145% 48%,131% 34%,135% 30%,156% 50%,135% 70%,131% 66%,145% 52%,105% 52%); --visible:0; --ink-active:var(--over);
+  --fill:100%; --edge:0em; --center:0px; --curve:0px; --surround:var(--wash); --settle:.12s .24s; --flight:290%; --visible:0; --ink-active:var(--over);
 }
 @media (hover:hover) and (pointer:fine) {
   .xh-flow:not(:disabled):hover,.dish-banner:hover .xh-flow {
-    --fill:100%; --edge:0em; --center:0px; --flight:polygon(105% 48%,145% 48%,131% 34%,135% 30%,156% 50%,135% 70%,131% 66%,145% 52%,105% 52%); --visible:0; --ink-active:var(--over);
+    --fill:100%; --edge:0em; --center:0px; --curve:0px; --surround:var(--wash); --settle:.12s .24s; --flight:290%; --visible:0; --ink-active:var(--over);
   }
 }
 .footer-links a.xh-flow {
@@ -785,7 +793,6 @@ button.xh-flow { border:0 }
   align-self:flex-start;
   font-size:14px;
   line-height:1.28;
-  background:var(--rest);
 }
 .footer-links .xh-label small[lang] { display:block; font-size:12px; color:inherit; margin:0 }
 @media(prefers-reduced-motion:reduce) {
@@ -868,9 +875,9 @@ html.paw-ready { overscroll-behavior-y: contain }
     <span class="layout-icon layout-icon-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
   </button>
   <div class="category-rail" id="categoryRail" data-more="false">
-    <button class="category-arrow" id="categoryPrev" type="button" aria-label="Предыдущие категории / 向左查看分类" aria-controls="categoryFilters" disabled>‹</button>
+    <button class="category-arrow" id="categoryPrev" type="button" aria-label="Предыдущие категории / 向左查看分类" aria-controls="categoryFilters" disabled></button>
     <div aria-label="Категории / 菜品分类" class="category-filters" id="categoryFilters"></div>
-    <button class="category-arrow" id="categoryNext" type="button" aria-label="Следующие категории / 向右查看分类" aria-controls="categoryFilters" disabled>›</button>
+    <button class="category-arrow" id="categoryNext" type="button" aria-label="Следующие категории / 向右查看分类" aria-controls="categoryFilters" disabled></button>
   </div>
 </div>
 <div class="menu-content">
@@ -1595,7 +1602,7 @@ function addCrabBanquet(rail, specials) {
     put(b,'span','crab-cn','帝王蟹十人团建宴 · 一蟹两吃','zh-CN');
     prices(b);
     put(b,'span','crab-advance','Заказ за 2 дня  /  提前两天预订');
-    put(b,'span','crab-cta','Меню  /  查看菜单');
+    put(b,'span','crab-cta','Меню').lang='ru';
     XiuhuaButtons.banner(b,show);
     parent.querySelector('.hp-banner').after(b);
   }
@@ -1715,7 +1722,6 @@ function addCrabBanquet(rail, specials) {
     add(price,'span','','锅底 '+start+' 起').lang = 'zh-CN';
     const action = add(line,'span','hp-action');
     add(action,'span','','Меню').lang = 'ru';
-    add(action,'span','','· 查看菜单').lang = 'zh-CN';
     XiuhuaButtons.banner(button,()=>show('ru'));
     return button;
   }

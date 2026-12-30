@@ -1253,7 +1253,7 @@ html:has(#hotpotDialog[open]) { overflow:hidden }
  // Keep the bilingual poster readable even on short screens.
  function initHotpot(rail, specials) {
   const art = './assets/site-images/hotpot.webp?v=698a95f22bb3';
-  let lang = /^zh(?:-|$)/i.test(navigator.language) ? 'zh' : 'ru';
+  let lang = 'ru';
   const t = (zh,ru) => lang==='zh' ? zh : ru;
   const title = () => t('一人小火锅','Хого на одного');
   const broths = () => [[t('清汤锅底','Костный бульон'),480],[t('麻辣锅底','Острый бульон'),680]];
@@ -1290,16 +1290,12 @@ html:has(#hotpotDialog[open]) { overflow:hidden }
     const action = add(line,'span','hp-action');
     add(action,'span','','Меню').lang = 'ru';
     add(action,'span','','· 查看菜单').lang = 'zh-CN';
-    button.addEventListener('click',show);
+    button.addEventListener('click',()=>show('ru'));
     return button;
   }
   function chooseLanguage(next) {
     if (lang===next) return;
-    lang = next;
-    dialog.close();
-    dialog.remove();
-    dialog = null;
-    show();
+    show(next);
     dialog.querySelector('[data-hp-lang="'+lang+'"]').focus({preventScroll:true});
   }
   function languageControl(container) {
@@ -1315,7 +1311,13 @@ html:has(#hotpotDialog[open]) { overflow:hidden }
   }
 
   let dialog;
-  function show() {
+  function show(next) {
+    if (lang!==next) {
+      dialog.close();
+      dialog.remove();
+      dialog = null;
+      lang = next;
+    }
     if (!dialog) dialog = createDialog();
     if (dialog.open) return;
     dialog.showModal();

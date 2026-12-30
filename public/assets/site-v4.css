@@ -134,7 +134,6 @@ body { overflow-x: clip; }
   html { scroll-padding-top:80px; }
   .site-header .header-inner { min-height:72px; }
   .site-header .brand-logo { width:44px; height:44px; flex-basis:44px; }
-  .site-header .mobile-menu-toggle { display:flex; }
   .hero { width:100%; margin:0; height:115svh; min-height:680px; max-height:none; }
   .hero-stage { height:100svh; min-height:560px; }
   .hero-image { background-position:58% center; }

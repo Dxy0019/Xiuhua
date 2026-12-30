@@ -109,7 +109,6 @@ body { -webkit-font-smoothing:antialiased }
   #siteHeader .mobile-phones summary svg{width:19px;height:19px}
   #siteHeader .phone-list{left:6px;background:#fff;border-radius:12px}
   #siteHeader .header-inner>*{grid-row:1}
-  #headerDishSearch{grid-column:3;justify-self:end;width:34px;height:34px}
   .mobile-dock{
     position:fixed;z-index:20;inset:auto var(--gutter) calc(10px + env(safe-area-inset-bottom));
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;max-width:480px;margin:auto;padding:5px;
@@ -134,7 +133,6 @@ body { -webkit-font-smoothing:antialiased }
 #menu .menu-tools { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-content:start; margin-bottom:18px }
 #menu .menu-head { display:flex; align-items:center; gap:6px; justify-content:space-between }
 #menu #menu-title { font:600 clamp(28px,2.4vw,34px)/1.16 var(--sans); margin:0; letter-spacing:-.03em }
-#menu .menu-result-count { font:400 13px/1.45 var(--sans); color:var(--muted); margin:0; text-align:right }
 .menu-search { position:relative; display:flex; min-width:0; align-items:center }
 .menu-sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 .menu-search input { appearance:none; width:100%; min-width:0; padding:11px 14px 11px 40px; border:1px solid #e6e1d9; border-radius:14px; background:white; font:400 16px/1.3 var(--sans); color:var(--ink) }
@@ -152,8 +150,6 @@ body { -webkit-font-smoothing:antialiased }
 .category-arrow:not(:disabled):hover { background:var(--red); color:white }
 .menu-heading-copy { display:flex; align-items:baseline; gap:7px }
 .menu-cn,.menu-category-heading small { font:400 15px/1.35 var(--sans); color:var(--muted); letter-spacing:0 }
-#menu .menu-result-count { font-size:12px; white-space:nowrap }
-#menuCount small { font-size:inherit }
 .menu-layout-switch { display:none; place-items:center; background:#fff; border:1px solid var(--line); color:var(--red) }
 #menu .layout-icon{width:20px;height:20px;gap:3px;display:grid}
 #menu .layout-icon i{display:block;border:1.6px solid currentColor;border-radius:2px}
@@ -198,8 +194,6 @@ body { -webkit-font-smoothing:antialiased }
   #main #categoryFilters svg { grid-row:1/3; display:block; width:22px; height:22px; flex:none; stroke:currentColor; stroke-width:1.55; stroke-linejoin:round; stroke-linecap:round; fill:none }
   #main #categoryFilters button[aria-pressed=true] { color:var(--red); font-weight:600; background:#f4e6e3 }
   #main .category-arrow { display:none }
-  #menuCount small { display:block; font-size:11px }
-  #menuCount .separator { display:none }
   #categoryFilters button small{grid-column:2;font-size:12px}
   #menu .menu-tools{margin:0}
   .menu-content { padding-bottom:max(48px,var(--end-space,0px)) }
@@ -218,17 +212,12 @@ body { -webkit-font-smoothing:antialiased }
   .menu-category-heading,.dish-photo,.dish-card { scroll-margin-top:var(--rail-height) }
 }
 @media(max-width:760px){
-  #menu { --menu-gap:10px; --menu-radius:15px; --rail-height:56px; padding:4px 0 24px; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 10px }
- #menu .menu-head{flex-direction:column;align-items:start;gap:2px;margin:0}
+  #menu { --menu-gap:10px; --menu-radius:15px; --rail-height:56px; padding:4px 0 24px; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px }
  #menu .menu-heading-copy{display:flex;align-items:baseline;gap:6px}
  #menu #menu-title{font:600 clamp(20px,6.1vw,24px)/1.16 var(--sans);letter-spacing:-.03em;color:var(--ink)}
  #menu .menu-head .menu-cn{font:500 13px/1.2 var(--sans);margin:0;color:var(--muted)}
- #menu .menu-head .menu-result-count{font:400 11px/1.45 var(--sans);color:var(--muted);white-space:nowrap;margin:0}
  #menu .menu-layout-switch{display:grid;width:38px;height:40px;padding:9px;border-color:#e6e1d9;box-shadow:none;border-radius:13px}
  #menu .layout-icon{width:17px;height:17px}
- #menu .menu-search input{padding:9px 9px 9px 37px;font-size:16px;background:#fff;border-color:#e6e1d9;border-radius:14px}
- #menu .menu-search input::placeholder{font-size:14px}
- #menu .menu-search-icon{left:13px}
   .category-rail { margin-bottom:8px }
   .category-arrow { display:none }
   #categoryFilters button { min-width:52px; font-size:13px; line-height:1.2 }
@@ -256,8 +245,6 @@ body { -webkit-font-smoothing:antialiased }
 @media(max-width:360px){
  #menu.section-wrap{column-gap:6px}
  #menu .menu-heading-copy{gap:4px}
- #menu .menu-head .menu-result-count{font-size:10px}
- #menu .menu-search input::placeholder{font-size:12px}
  #menu #menuList{gap:10px 7px}
  #menu #menuList .dish-card{padding:4px}
  #menu #menuList[data-layout=double] .dish-name{font-size:14px}
@@ -663,6 +650,79 @@ dialog.crab-dialog{border:0;padding:0;max-width:none;max-height:none;overflow:hi
   #main #categoryRail[data-back=true] #categoryFilters { mask-image:linear-gradient(to right,transparent,#000 14px) }
 }
 </style>
+<style id="mobile-search">
+/* Mobile search travels left as a circle, then opens towards the right. */
+.dish-finder,.finder-pill { display:contents }
+#closeDishSearch { display:none }
+@media(max-width:760px) {
+  #siteHeader .header-inner { position:relative; --glide:cubic-bezier(.22,.74,.19,1) }
+  #siteHeader .header-inner .brand {
+    position:absolute; grid-column:auto; grid-row:auto; left:50%; top:50%;
+    transform:translate(-50%,-50%); white-space:nowrap; width:max-content;
+    transition:left .31s var(--glide) .23s,transform .31s var(--glide) .23s;
+  }
+  #siteHeader .brand-words { transition:opacity .18s ease .33s,transform .23s var(--glide) .29s }
+  #siteHeader.searching .brand-words { opacity:0; transform:translateX(-13px); pointer-events:none; transition-delay:0s }
+  #siteHeader.searching .header-inner .brand { left:49px; transform:translate(0,-50%); transition-delay:0s; pointer-events:none }
+  #siteHeader.searching .brand-logo { pointer-events:auto }
+  #siteHeader .dish-finder {
+    display:block; position:absolute; grid-row:auto; left:94px; right:9px; top:50%;
+    transform:translateY(-50%); height:44px; overflow:hidden; overflow:clip; pointer-events:none;
+  }
+  .finder-pill {
+    display:flex; align-items:center; position:relative; height:44px;
+    transform:translateX(calc(100% - 44px)); transition:transform .28s var(--glide) .215s;
+  }
+  .finder-pill::before {
+    content:""; position:absolute; inset:4px; background:#983335; border-radius:99px;
+    clip-path:inset(0 calc(100% - 36px) 0 0 round 99px);
+    transition:clip-path .26s var(--glide),background-color .21s ease;
+  }
+  .searching .finder-pill { transform:none; transition:transform .34s cubic-bezier(.28,.03,.13,1) }
+  .searching .finder-pill::before {
+    background:#faf5ef; clip-path:inset(0 0 0 0 round 99px);
+    transition:clip-path .345s var(--glide) .25s,background-color .215s ease .28s;
+  }
+  #siteHeader .finder-pill button {
+    display:grid;place-items:center;flex:none;position:relative;width:44px;height:44px;
+    padding:0;border:0;border-radius:50%;background:transparent;outline-offset:-3px;
+    color:#fff6e7;pointer-events:auto;transition:color .18s ease;cursor:pointer;
+  }
+  #siteHeader .finder-pill svg { width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round }
+  #siteHeader.searching #headerDishSearch { color:var(--red);transition-delay:.30s }
+  #siteHeader #closeDishSearch {
+    color:var(--red); opacity:0; pointer-events:none; transform:rotate(-135deg) scale(.64);
+    transition:opacity .09s,transform .16s ease;
+  }
+  #siteHeader.searching #closeDishSearch {
+    opacity:1; pointer-events:auto; transform:none;
+    transition:opacity .13s ease .43s,transform .22s var(--glide) .40s;
+  }
+  #siteHeader #dishSearch {
+    appearance:none; position:relative; width:0; min-width:0; flex:1; height:36px;
+    color:var(--ink); caret-color:var(--red); background:transparent; padding:0; border:0;
+    font:400 16px/1.3 var(--sans); opacity:0; transform:translateX(-7px);
+    transition:opacity .09s,transform .14s ease;
+  }
+  #siteHeader #dishSearch::-webkit-search-cancel-button { display:none }
+  #siteHeader #dishSearch::placeholder { font-size:14px; color:#786a60 }
+  #siteHeader #dishSearch:focus { outline:none }
+  #siteHeader.searching #dishSearch {
+    opacity:1;pointer-events:auto;transform:none;
+    transition:opacity .18s ease .375s,transform .22s var(--glide) .35s;
+  }
+  #siteHeader.searching ~ #main #categoryRail { top:var(--header-height) }
+  #main #menu .menu-search { display:none }
+}
+@media(max-width:355px) {
+  #siteHeader .dish-finder { left:86px }
+  #siteHeader.searching .header-inner .brand { left:45px }
+}
+@media(prefers-reduced-motion:reduce) {
+  #siteHeader .header-inner :is(.brand,.brand-words,.site-language,.finder-pill,.finder-pill button,#dishSearch),
+  #siteHeader .finder-pill::before { transition:none !important }
+}
+</style>
 <style id="navigation-arrows">
 /* One rounded, thin stroke for navigation and external links. */
 :root {
@@ -864,7 +924,10 @@ html.paw-ready { overscroll-behavior-y: contain }
   <a class="reservation-primary" href="tel:+79657898999"><span>+7 (965) 789-89-99</span></a>
   <a class="reservation-secondary" href="tel:+79657997888">+7 (965) 799-78-88</a>
 </div>
-<button id="headerDishSearch" type="button" aria-label="Поиск блюд / 搜索菜品" aria-controls="dishSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+<div class="dish-finder"><div class="finder-pill">
+  <button id="headerDishSearch" type="button" aria-label="Поиск блюд / 搜索菜品" aria-controls="dishSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+  <button type="button" id="closeDishSearch" aria-label="Закрыть поиск / 关闭搜索" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+</div></div>
 </div>
 </header>
 <nav class="mobile-dock" aria-label="Разделы сайта / 快捷导航">
@@ -888,7 +951,6 @@ html.paw-ready { overscroll-behavior-y: contain }
       <h1 id="menu-title">Меню</h1>
       <p class="menu-cn" lang="zh-CN">菜单</p>
     </div>
-    <p class="menu-result-count" aria-live="polite" id="menuCount"><span id="countRu">61 позиция</span><span class="separator"> / </span><small id="countCn" lang="zh-CN">共 61 项</small></p>
   </div>
   <div class="menu-search"><label class="menu-sr-only" for="dishSearch">Поиск по меню / 搜索菜品</label><span class="menu-search-icon" aria-hidden="true"></span><input autocomplete="off" id="dishSearch" placeholder="Поиск / 搜索" type="search"/></div>
   <button class="menu-layout-switch" id="menuLayoutSwitch" type="button" aria-controls="menuList" aria-pressed="false" aria-label="Переключить на одну колонку / 切换为单列" title="Одна колонка / 单列">
@@ -2294,7 +2356,9 @@ function mountSpecials(root) {
    positionMarker(true);
  }
  function headingOffset() {
-   return (wideMenu.matches ? siteHeader.offsetHeight : categoryRail.offsetHeight) + 12;
+   const header = siteHeader.offsetHeight;
+   const inset = siteHeader.classList.contains('searching') ? header : 0;
+   return (wideMenu.matches ? header : categoryRail.offsetHeight + inset) + 12;
  }
  // Hold the clicked destination while crossing intermediate sections. Wheel,
  // touch or keyboard input immediately hands tracking back to the reader.
@@ -2323,7 +2387,7 @@ function mountSpecials(root) {
    siteHeader.classList.toggle('categories-over-brand',wide && rail.top<height && rail.bottom>0);
    // As the horizontal rail reaches the top it pushes the masthead out;
    // restore it as the menu leaves the viewport.
-   const shift = wide ? 0 : Math.min(0, Math.max(rail.top-height,-height * Math.min(1,rail.bottom/rail.height)));
+   const shift = wide || siteHeader.classList.contains('searching') ? 0 : Math.min(0, Math.max(rail.top-height,-height * Math.min(1,rail.bottom/rail.height)));
    const value = Math.round(shift)+'px';
    if (siteHeader.style.getPropertyValue('--category-shift')!==value)
      siteHeader.style.setProperty('--category-shift',value);
@@ -2443,7 +2507,6 @@ function mountSpecials(root) {
    card.querySelector('.dish-name').textContent,card.querySelector('.dish-description').textContent,
    ...JSON.parse(card.dataset.imageKeys)
  ].join(' ').normalize('NFC').toLocaleLowerCase());
- const plural=new Intl.PluralRules('ru');
  function applyFilters(){
    const query=search.value.normalize('NFC').trim().toLocaleLowerCase();
    specials.hidden=!!query || !specials.childElementCount;
@@ -2458,9 +2521,6 @@ function mountSpecials(root) {
      group.heading.dataset.count=visible;
      filters.get(key).hidden=!visible;
    }
-   const label={one:'позиция',few:'позиции',many:'позиций'}[plural.select(count)];
-   $('countRu').textContent=count+' '+label;
-   $('countCn').textContent='共 '+count+' 项';
    $('emptyResults').hidden=count!==0;
    updateCategoryRail();
    trackSection();
@@ -2469,12 +2529,56 @@ function mountSpecials(root) {
    selectCategory('');
    categoryFilters.scrollLeft=0;
    categoryFilters.scrollTop=0;
-   if($('menu').getBoundingClientRect().top<0) $('menu').scrollIntoView({behavior:'instant'});
+   if(siteHeader.classList.contains('searching') || $('menu').getBoundingClientRect().top<0) $('menu').scrollIntoView({behavior:'instant'});
    applyFilters();
  });
- $('headerDishSearch').addEventListener('click',()=>{
-   $('menu').scrollIntoView({block:'start',behavior:'instant'});
+ // Move the existing input at the breakpoint so the query, IME handling
+ // and menu filters always belong to one field.
+ const lens = $('headerDishSearch');
+ const dismiss = $('closeDishSearch');
+ const desktopField = search.parentElement;
+ function showSearch(open) {
+   siteHeader.classList.toggle('searching',open);
+   if (mobileLayout.matches) lens.setAttribute('aria-expanded',String(open));
+   else lens.removeAttribute('aria-expanded');
+   dismiss.disabled = !open;
+   search.disabled = mobileLayout.matches && !open;
+   trackSection();
+ }
+ function placeSearch() {
+   const focused = document.activeElement === search;
+   if (mobileLayout.matches) dismiss.before(search);
+   else desktopField.append(search);
+   showSearch(mobileLayout.matches && (focused || !!search.value));
+   if (focused) search.focus({preventScroll:true});
+ }
+ function closeSearch() {
+   if (search.value) {
+     search.value = '';
+     search.dispatchEvent(new Event('input'));
+   }
+   showSearch(false);
+   lens.focus({preventScroll:true});
+ }
+ placeSearch();
+ mobileLayout.addEventListener('change',placeSearch);
+ lens.addEventListener('click',()=>{
+   if (mobileLayout.matches) showSearch(true);
+   else $('menu').scrollIntoView({block:'start',behavior:motion()});
    search.focus({preventScroll:true});
+ });
+ dismiss.addEventListener('click',closeSearch);
+ siteHeader.addEventListener('keydown',event=>{
+   if (event.isComposing || !siteHeader.classList.contains('searching')) return;
+   if (event.key === 'Escape') {
+     event.preventDefault();
+     closeSearch();
+   } else if (event.key === 'Enter' && event.target === search) search.blur();
+ });
+ document.addEventListener('pointerdown',event=>{
+   if (!siteHeader.classList.contains('searching') || event.target.closest('.dish-finder')) return;
+   if (!search.value) showSearch(false);
+   else search.blur();
  });
  watchCategories();
  window.addEventListener('scroll',trackSection,{passive:true});

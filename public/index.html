@@ -26,7 +26,7 @@
   --serif:Georgia,"Times New Roman","Noto Serif SC","Songti SC","SimSun",serif;
   --display:"Xiuhua Cyrillic","Cormorant Garamond",Baskerville,var(--serif);
 }
-* { box-sizing:border-box }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent }
 html { scroll-behavior:smooth; scroll-padding-top:calc(var(--header-height) + 12px) }
 body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.5 var(--sans) }
 [hidden] { display:none !important }
@@ -165,8 +165,91 @@ body { -webkit-font-smoothing:antialiased }
 .menu-category-heading { grid-column:1/-1; display:flex; align-items:center; gap:12px; margin:0; color:var(--ink); font:600 clamp(23px,2vw,30px)/1.25 var(--sans); letter-spacing:-.02em; scroll-margin-top:12px }
 .menu-category-heading::after { content:attr(data-count); color:#776c64; font:500 13px/1 var(--sans); letter-spacing:0; background:#efebe6; padding:5px 8px; border-radius:14px }
 .dish-card:not([hidden]) ~ .menu-category-heading { margin-top:20px }
-#menuList .dish-card { position:relative; display:flex; flex-direction:column; min-width:0; padding:7px; border:1px solid #ede8e1; border-radius:var(--menu-radius); background:white; box-shadow:0 3px 12px #36231506; overflow:hidden }
-.dish-photo { position:relative; display:grid; place-items:center; flex:none; width:100%; aspect-ratio:16/10; padding:0; border:0; border-radius:calc(var(--menu-radius) - 6px); background:linear-gradient(135deg,#f6f2ec,#eee8df); overflow:hidden; cursor:pointer }
+/* Display copy can grow. Only the cards in the same grid row share a height. */
+#main #menuList {
+  --pad:clamp(10px, .85vw, 13px);
+  --tile-radius:clamp(24px, 2vw, 30px);
+  --photo-edge:clamp(18px, 1.5vw, 22px);
+  --inset:8px;
+  --title:clamp(19px, 1.5vw, 22px);
+  --note:clamp(15px, 1.15vw, 16px);
+  --small:14px;
+  --amount:clamp(21px, 1.6vw, 24px);
+  --card-ink:#2b211c;
+  --hint:#685d56;
+  gap:clamp(20px, 1.6vw, 28px);
+}
+#main #menuList .dish-card {
+  position:relative;display:flex;flex-direction:column;min-width:0;padding:var(--pad);
+  border:0;border-radius:var(--tile-radius);background:white;cursor:pointer;
+  box-shadow:0 10px 24px #3823160e,0 2px 6px #3823160b,0 0 0 1px #6048390b;
+}
+#main #menuList .dish-photo { aspect-ratio:5 / 4; border-radius:var(--photo-edge); width:100%; flex:none }
+#main #menuList .dish-photo img { object-fit:cover; object-position:center }
+#main #menuList .dish-body {
+  display:flex; flex:1; flex-direction:column; min-width:0; text-align:left;
+  padding:clamp(12px,1vw,16px) var(--inset) 0; gap:0;
+}
+#main #menuList .dish-name,#main #menuList .dish-subtitle {
+  margin:0; color:var(--card-ink); font:700 var(--title)/1.23 Arial,var(--sans);
+  letter-spacing:-.018em; word-break:normal; overflow-wrap:normal; text-wrap:balance;
+}
+#main #menuList .dish-subtitle {
+  margin-top:5px; font-size:var(--note);font-weight:400;line-height:1.38;
+  letter-spacing:normal;color:var(--hint);text-wrap:pretty;
+}
+#main #menuList :is(.dish-description,.dish-meta) {
+  font:400 var(--small)/1.45 var(--sans); letter-spacing:.06em; color:#91443e;
+}
+#main #menuList .card-portion { font:400 var(--small)/1.35 Arial,var(--sans); letter-spacing:normal; color:var(--hint) }
+@media(max-width:760px) {
+  #main #menuList {
+    --pad:8px; --tile-radius:24px; --photo-edge:17px; --inset:6px;
+    --title:17px; --note:14px; --small:12px; --amount:19px;
+    gap:16px 12px;
+  }
+  #main #menuList:is(.single-column,[data-layout=single]) {
+    --pad:9px; --inset:8px; --title:19px; --note:15px; --small:13px; --amount:21px;
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(max-width:370px) {
+  #main #menuList {
+    --tile-radius:21px; --pad:7px; --inset:3px; --photo-edge:15px;
+    --title:16px; --note:13px; --amount:18px; gap:14px 10px;
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #main #menuList .dish-card {
+    transition:scale .21s cubic-bezier(.2,.8,.25,1.3), translate .24s ease, box-shadow .24s ease;
+  }
+  #main #menuList .dish-card:is(:active,.xh-touch) {
+    scale:.98;
+    transition-duration:.08s,.24s,.24s;
+  }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  #main #menuList .dish-card:hover { translate:0 -3px; box-shadow:0 12px 28px #38231617,0 3px 8px #3823160b }
+}
+#main #menuList .dish-description { margin:7px 0 auto }
+#main #menuList .dish-price {
+  margin:13px 0 0; padding:9px 0 4px; min-height:48px; border-top:1px solid #ebe5df;
+  display:flex;align-items:center;gap:7px;font:700 var(--amount)/1.2 Arial,var(--sans);
+  color:#58392f;letter-spacing:-.025em;font-variant-numeric:tabular-nums;
+}
+#main #menuList .dish-title-row { flex:none }
+#main #menuList .card-sum { display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;min-width:0 }
+#main #menuList .xh-arrow { font-size:17px;margin-left:auto }
+@media(max-width:760px) {
+  #main #menuList .dish-price { min-height:46px;padding:7px 0 2px;gap:4px }
+  #main #menuList .xh-arrow { font-size:14px }
+  #main #menuList .card-sum { column-gap:5px }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  #main #menuList .xh-arrow { transition:translate .24s ease }
+  #main #menuList .dish-card:hover .xh-arrow { translate:3px 0 }
+}
+.dish-photo { position:relative; display:grid; place-items:center; flex:none; width:100%; padding:0; border:0; background:linear-gradient(135deg,#f6f2ec,#eee8df); overflow:hidden; cursor:pointer }
 .menu-category-heading { flex-wrap:wrap; row-gap:4px }
 .image-slot { position:relative; overflow:hidden }
 .image-empty { position:absolute; inset:0; display:block }
@@ -178,11 +261,7 @@ body { -webkit-font-smoothing:antialiased }
  }
 .dish-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
 .dish-card { cursor:pointer }
-.dish-body { display:flex; flex:1; flex-direction:column; padding:12px; min-width:0 }
-.dish-name { font:400 clamp(18px,1.48vw,22px)/1.3 var(--serif); color:var(--ink); margin:0 0 4px; overflow-wrap:anywhere }
 .dish-price { font:700 clamp(18px,1.55vw,22px)/1.25 var(--sans); font-variant-numeric:tabular-nums; color:var(--red); margin:0; overflow-wrap:anywhere }
-.dish-description { font:400 15px/1.4 var(--serif); color:#62584f; margin-bottom:16px; overflow-wrap:anywhere }
-.dish-body .dish-price { margin-top:auto }
 .dish-weight { font:400 14px/1.3 var(--sans); color:var(--muted); white-space:nowrap }
 #main .dish-photo:focus-visible { outline-offset:-3px }
 @media(min-width:1051px) {
@@ -227,41 +306,19 @@ body { -webkit-font-smoothing:antialiased }
  #menuList .menu-category-heading::after{content:attr(data-count);padding:4px 7px;border-radius:14px;background:#efebe6;font:500 11px/1 var(--sans);color:#695f56;letter-spacing:0}
   #menuList { grid-template-columns:repeat(2,minmax(0,1fr)) }
   #menuList[data-layout=single] { grid-template-columns:minmax(0,1fr) }
-  #menuList .dish-card { padding:5px }
-  #menuList .dish-photo { aspect-ratio:var(--menu-photo-ratio,16/10) }
- #menu #menuList .dish-body{padding:9px 6px 6px}
- #menu #menuList .dish-name{font-size:clamp(15px,4vw,18px);line-height:1.3}
- #menu #menuList .dish-description{font-size:13px;line-height:1.35;margin-bottom:9px;color:#62584f}
- #menu #menuList .dish-price{font-size:17px;color:var(--red)}
  .dish-weight{font:400 12px/1.3 var(--sans);color:var(--muted)}
  #menuHint,#emptyResults{font:400 14px/1.5 var(--sans);color:var(--muted);margin:20px 0 0}
- #menu #menuList[data-layout=single] .dish-card{padding:7px;border-radius:16px}
- #menu #menuList[data-layout=single] .dish-card .dish-photo{border-radius:10px}
- #menu #menuList[data-layout=single] .dish-body{padding:10px 7px 8px}
- #menu #menuList[data-layout=single] .dish-name{font-size:19px}
- #menu #menuList[data-layout=single] .dish-description{font-size:15px}
- #menu #menuList[data-layout=single] .dish-price{font-size:21px}
 }
 @media(max-width:360px){
  #menu.section-wrap{column-gap:6px}
  #menu .menu-heading-copy{gap:4px}
- #menu #menuList{gap:10px 7px}
- #menu #menuList .dish-card{padding:4px}
- #menu #menuList[data-layout=double] .dish-name{font-size:14px}
-}
-@media(max-width:760px) and (max-height:740px){
- #menu.section-wrap{--menu-photo-ratio:16/9}
- #menu #menuList[data-layout=double] .dish-name{font-size:14px}
- #menu #menuList[data-layout=double] .dish-description{margin-bottom:5px}
 }
 @media(hover:hover) {
   #categoryFilters button:not([aria-pressed=true]):hover { color:var(--red); background:#f5efea }
-  #menuList .dish-card:hover { border-color:#dfcec1; box-shadow:0 5px 18px #4124140d }
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
   .dish-photo img { transition:transform .35s ease }
   .dish-photo:hover img { transform:scale(1.045) }
-  #menuList .dish-card { transition:border-color .2s,box-shadow .2s }
 }
 
 /* Read-only dish detail */
@@ -361,7 +418,7 @@ html:has(#dishDialog[open]) { overflow:hidden }
   .mobile-photo-rail::-webkit-scrollbar{display:none}
   .mobile-photo-rail>*{flex:0 0 100%;width:100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
   .mobile-photo-rail>img{object-fit:contain}
-  .mobile-special{--fade-start:23%;--fade-end:82%;position:relative;padding:0 36% 0 5.5%;-webkit-tap-highlight-color:transparent}
+  .mobile-special{--fade-start:23%;--fade-end:82%;position:relative;padding:0 36% 0 5.5%}
   .mobile-special:focus-visible{outline:2px solid white;outline-offset:-4px;border-radius:14px}
   .mobile-special .special-label{display:flex;align-items:center;gap:2cqw;color:#f8d7a4;font-size:2.55cqw;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
   .mobile-special .special-label::before{content:"";width:5cqw;height:1px;background:currentColor}
@@ -1530,7 +1587,8 @@ html.paw-ready { overscroll-behavior-y: contain }
   document.addEventListener('pointerdown', e => {
     release();
     if (reduce.matches || e.pointerType === 'mouse' || !e.isPrimary) return;
-    const button = e.target.closest('.dish-banner, a.xh-flow, button.xh-flow:enabled');
+    const button = e.target.closest('.dish-banner, a.xh-flow, button.xh-flow:enabled') ||
+      (!e.target.closest('.cart-control,.dish-favorite,.photo-retry') && e.target.closest('#main #menuList .dish-card'));
     if (!button) return;
     button.classList.add('xh-touch');
     touch = {button,x:e.clientX,y:e.clientY,timer:setTimeout(release,650)};
@@ -1538,6 +1596,9 @@ html.paw-ready { overscroll-behavior-y: contain }
   document.addEventListener('pointermove', e => {
     if (touch && Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>9) release();
   },{passive:true});
+  document.addEventListener('pointerup', () => {
+    if (touch?.button.matches('.dish-card')) release();
+  });
   document.addEventListener('pointercancel',release);
   window.addEventListener('pagehide',release);
 
@@ -1567,6 +1628,83 @@ html.paw-ready { overscroll-behavior-y: contain }
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
+// Card copy only. Check both source names as protection against edits and reused IDs.
+(() => {
+  const titles = {
+    1: ["黄瓜拌腐竹","Салат из огурцов с фучжу (соевыми палочками)","Салат из огурцов","С фучжу (соевыми палочками)"],
+    2: ["红油耳丝","Свиные ушки в красном масле","Свиные ушки","В красном масле"],
+    3: ["凉拌木耳","Салат из чёрных древесных грибов (муэр)","Салат из муэра","Чёрные древесные грибы"],
+    4: ["宫爆鸡丁","Курица кунг-пао","Курица кунг-пао"],
+    5: ["辣子鸡","Острая курица с перцем чили","Острая курица","С перцем чили"],
+    6: ["小炒鸡","Жареная курица с овощами","Жареная курица","С овощами"],
+    7: ["大盘鸡","Дапаньцзи (тушёная курица с картофелем и перцем)","Дапаньцзи","Тушёная курица с картофелем и перцем"],
+    8: ["蔬菜鸡片","Куриное филе с овощами","Куриное филе","С овощами"],
+    9: ["糖醋鸡柳","Куриное филе в кисло-сладком соусе","Куриное филе","В кисло-сладком соусе"],
+    10: ["鱼香肉丝","Свинина в соусе «Юйсян»","Свинина","В соусе «Юйсян»"],
+    11: ["木须肉","Омлет со свининой","Омлет со свининой"],
+    12: ["溜肉段","Жареная свинина кусочками","Жареная свинина","Кусочками"],
+    13: ["咕咾肉","Свинина в кисло-сладком соусе","Свинина","В кисло-сладком соусе"],
+    14: ["锅包肉","Свинина в кисло-сладком соусе Го Бао","Свинина «Го Бао»","В кисло-сладком соусе"],
+    15: ["糖醋排骨","Свиные рёбрышки в кисло-сладком соусе","Свиные рёбрышки","В кисло-сладком соусе"],
+    16: ["回锅肉","Поджарка из отварной свинины","Поджарка","Из отварной свинины"],
+    17: ["黑椒牛柳","Говядина с чёрным перцем","Говядина","С чёрным перцем"],
+    18: ["葱爆牛肉","Говядина с зелёным луком","Говядина","С зелёным луком"],
+    19: ["蚝油牛肉","Говядина в устричном соусе","Говядина","В устричном соусе"],
+    20: ["干锅牛肉","Говядина в сухом воке (ганьго)","Говядина ганьго","В сухом воке"],
+    21: ["干煸牛肉","Острая жареная говядина по-сычуаньски","Острая говядина","Жареная по-сычуаньски"],
+    22: ["干煸肥肠","Хрустящие свиные кишки сухой обжарки","Свиные кишки","Хрустящие, сухой обжарки"],
+    23: ["毛血旺","Мао сюэ ван (острый суп с кровяным творогом и рубцом)","Мао сюэ ван","Острый суп с кровяным творогом и рубцом"],
+    24: ["土豆烧牛肉","Говядина, тушёная с картофелем","Тушёная говядина","С картофелем"],
+    25: ["麻辣牛腩","Говяжья грудинка в сычуаньском остром соусе","Говяжья грудинка","В остром сычуаньском соусе"],
+    26: ["糖醋鱼块（苏达克）","Рыба в кисло-сладком соусе","Рыба","В кисло-сладком соусе"],
+    27: ["葱爆羊肉","Баранина с зелёным луком","Баранина","С зелёным луком"],
+    28: ["干锅香辣虾","Креветки в сухом воке (ганьго) с перцем","Креветки ганьго","С перцем, в сухом воке"],
+    29: ["西芹大虾","Креветки с сельдереем","Креветки","С сельдереем"],
+    30: ["腰果三鲜","Саньсянь с кешью (ассорти с кешью)","Саньсянь","Ассорти с кешью"],
+    31: ["韭菜炒鸡蛋","Жареные яйца с китайским чесноком (цзюцай)","Жареные яйца","С китайским чесноком (цзюцай)"],
+    32: ["红烧茄子","Баклажаны, тушёные в соевом соусе","Баклажаны","Тушёные в соевом соусе"],
+    33: ["鱼香茄子","Баклажаны в соусе «Юйсян»","Баклажаны","В соусе «Юйсян»"],
+    34: ["风味茄子","Баклажаны по-домашнему","Баклажаны","По-домашнему"],
+    35: ["干锅花菜","Цветная капуста в сухом воке (ганьго)","Цветная капуста","В сухом воке (ганьго)"],
+    36: ["干锅包菜","Пекинская капуста в сухом воке (ганьго)","Пекинская капуста","В сухом воке (ганьго)"],
+    37: ["家常豆腐","Домашний тофу","Домашний тофу"],
+    38: ["麻婆豆腐","Мапо тофу","Мапо тофу"],
+    39: ["西湖牛肉羹","Суп «Си Ху» с говядиной и яичным белком","Суп «Си Ху»","С говядиной и яичным белком"],
+    40: ["紫菜蛋花汤","Суп с морской капустой и яйцом","Суп с морской капустой","С яйцом"],
+    41: ["酸辣汤","Кисло-острый суп","Кисло-острый суп"],
+    42: ["排骨汤","Суп со свиными рёбрышками","Суп со свиными рёбрышками"],
+    43: ["丸子汤","Суп с фрикадельками","Суп","С фрикадельками"],
+    44: ["蔬菜乌冬面","Лапша удон с овощами","Лапша удон","С овощами"],
+    45: ["鸡肉乌冬面","Лапша удон с курицей","Лапша удон","С курицей"],
+    46: ["猪肉乌冬面","Лапша удон со свининой","Лапша удон","Со свининой"],
+    47: ["牛肉乌冬面","Лапша удон с говядиной","Лапша удон","С говядиной"],
+    48: ["蔬菜沙河粉","Лапша ша хэ фэн с овощами","Лапша ша хэ фэн","С овощами"],
+    49: ["鸡肉沙河粉","Лапша ша хэ фэн с курицей","Лапша ша хэ фэн","С курицей"],
+    50: ["猪肉沙河粉","Лапша ша хэ фэн со свининой","Лапша ша хэ фэн","Со свининой"],
+    51: ["牛肉沙河粉","Лапша ша хэ фэн с говядиной","Лапша ша хэ фэн","С говядиной"],
+    52: ["蔬菜鸡蛋面","Яичная лапша с овощами","Яичная лапша","С овощами"],
+    53: ["鸡肉鸡蛋面","Яичная лапша с курицей","Яичная лапша","С курицей"],
+    54: ["葱油饼（1个）","Лепёшка с зелёным луком 1шт","Лепёшка","С зелёным луком","1"],
+    55: ["猪肉水饺（18个）","Китайские пельмени со свининой (отварные) 18шт","Отварные пельмени","Со свининой","18"],
+    56: ["牛肉水饺（18个）","Китайские пельмени с говядиной (отварные) 18шт","Отварные пельмени","С говядиной","18"],
+    57: ["猪肉煎饺（18个）","Китайские пельмени со свининой (жареные) 18шт","Жареные пельмени","Со свининой","18"],
+    58: ["牛肉煎饺（18个）","Китайские пельмени с говядиной (жареные)18шт","Жареные пельмени","С говядиной","18"],
+    59: ["脆炸香蕉","Жареные бананы в хрустящей корочке","Жареные бананы","В хрустящей корочке"],
+    60: ["拔丝苹果","Яблоки в горячей карамели","Яблоки","В горячей карамели"],
+    61: ["拔丝香蕉","Бананы в горячей карамели","Бананы","В горячей карамели"]
+  };
+  // Store-specific IDs can differ from the static catalogue.
+  const byName = new Map(Object.values(titles).map(row => [row[0], row]));
+  window.xhCardTitle = (id, chinese, russian) => {
+    const row = titles[id]?.[0] === chinese ? titles[id] : byName.get(chinese);
+    if (!row || row[0] !== chinese || row[1] !== russian) {
+      return {main:russian || chinese, sub:'', zh:chinese, pieces:''};
+    }
+    const [, , main, sub = '', pieces = ''] = row;
+    const zh = pieces ? chinese.replace(/（\d+个）$/, '') : chinese;
+    return {main, sub, zh, pieces};
+  };
+})();
  const cards=Array.from(document.querySelectorAll('.dish-card'));
  const menuList=$('menuList'),layoutSwitch=$('menuLayoutSwitch');
  const mobileLayout=window.matchMedia('(max-width:760px)');
@@ -1598,12 +1736,44 @@ html.paw-ready { overscroll-behavior-y: contain }
    }
    node.hidden=!price;
  }
- cards.forEach(card=>renderPrice(card,card.querySelector('.dish-price')));
+ function presentCard(card) {
+   const name=card.querySelector('.dish-name');
+   const label=card.querySelector('.dish-description');
+   const ru=card.dataset.title=name.textContent;
+   const zh=card.dataset.chinese=label.textContent;
+   const display=xhCardTitle(card.dataset.id,zh,ru);
+   name.textContent=display.main;
+   label.textContent=display.zh;
+   if (display.sub) {
+     const sub=document.createElement('p');
+     sub.className='dish-subtitle';
+     sub.textContent=display.sub;
+     name.after(sub);
+   }
+   const line=card.querySelector('.dish-price');
+   const sum=document.createElement('span');
+   sum.className='card-sum';
+   const price=formatDishPrice(card);
+   line.hidden=!price;
+   sum.textContent=price;
+   const portion=display.pieces ? display.pieces+' шт.' : card.dataset.portion?.trim();
+   if (portion) {
+     const amount=document.createElement('span');
+     amount.className='card-portion';
+     amount.textContent=portion;
+     sum.append(amount);
+   }
+   const arrow=document.createElement('span');
+   arrow.className='xh-arrow';
+   arrow.setAttribute('aria-hidden','true');
+   line.replaceChildren(sum,arrow);
+ }
+ cards.forEach(presentCard);
  const photos={"1":{"small":"./assets/site-images/dish-0d6296504b63e584-320.webp","card":"./assets/site-images/dish-0d6296504b63e584-640.webp","large":"./assets/site-images/dish-0d6296504b63e584-960.webp","width":960,"tiny":"./assets/site-images/dish-0d6296504b63e584-160.webp"},"2":{"small":"./assets/site-images/dish-31c413b90725bc3d-320.webp","card":"./assets/site-images/dish-31c413b90725bc3d-640.webp","large":"./assets/site-images/dish-31c413b90725bc3d-960.webp","width":960,"tiny":"./assets/site-images/dish-31c413b90725bc3d-160.webp"},"3":{"small":"./assets/site-images/dish-510947a322da0b9e-320.webp","card":"./assets/site-images/dish-510947a322da0b9e-640.webp","large":"./assets/site-images/dish-510947a322da0b9e-960.webp","width":960,"tiny":"./assets/site-images/dish-510947a322da0b9e-160.webp"},"4":{"small":"./assets/site-images/dish-d6f5ed95e99c22d6-320.webp","card":"./assets/site-images/dish-d6f5ed95e99c22d6-640.webp","large":"./assets/site-images/dish-d6f5ed95e99c22d6-960.webp","width":960,"tiny":"./assets/site-images/dish-d6f5ed95e99c22d6-160.webp"},"5":{"small":"./assets/site-images/dish-d0b7eda6c26dcbc7-320.webp","card":"./assets/site-images/dish-d0b7eda6c26dcbc7-640.webp","large":"./assets/site-images/dish-d0b7eda6c26dcbc7-960.webp","width":960,"tiny":"./assets/site-images/dish-d0b7eda6c26dcbc7-160.webp"},"6":{"small":"./assets/site-images/dish-25399ac814926b28-320.webp","card":"./assets/site-images/dish-25399ac814926b28-640.webp","large":"./assets/site-images/dish-25399ac814926b28-960.webp","width":960,"tiny":"./assets/site-images/dish-25399ac814926b28-160.webp"},"7":{"small":"./assets/site-images/dish-297d9fd5b10166dd-320.webp","card":"./assets/site-images/dish-297d9fd5b10166dd-640.webp","large":"./assets/site-images/dish-297d9fd5b10166dd-960.webp","width":960,"tiny":"./assets/site-images/dish-297d9fd5b10166dd-160.webp"},"8":{"small":"./assets/site-images/dish-f0d9b5d97fb52cd4-320.webp","card":"./assets/site-images/dish-f0d9b5d97fb52cd4-640.webp","large":"./assets/site-images/dish-f0d9b5d97fb52cd4-960.webp","width":960,"tiny":"./assets/site-images/dish-f0d9b5d97fb52cd4-160.webp"},"9":{"small":"./assets/site-images/dish-217e8a4fc08b917d-320.webp","card":"./assets/site-images/dish-217e8a4fc08b917d-640.webp","large":"./assets/site-images/dish-217e8a4fc08b917d-960.webp","width":960,"tiny":"./assets/site-images/dish-217e8a4fc08b917d-160.webp"},"10":{"small":"./assets/site-images/dish-0f15268ff93426d6-320.webp","card":"./assets/site-images/dish-0f15268ff93426d6-640.webp","large":"./assets/site-images/dish-0f15268ff93426d6-960.webp","width":960,"tiny":"./assets/site-images/dish-0f15268ff93426d6-160.webp"},"11":{"small":"./assets/site-images/dish-c187d84eb315ea30-320.webp","card":"./assets/site-images/dish-c187d84eb315ea30-640.webp","large":"./assets/site-images/dish-c187d84eb315ea30-960.webp","width":960,"tiny":"./assets/site-images/dish-c187d84eb315ea30-160.webp"},"12":{"small":"./assets/site-images/dish-b5aa17df31d7a3b1-320.webp","card":"./assets/site-images/dish-b5aa17df31d7a3b1-640.webp","large":"./assets/site-images/dish-b5aa17df31d7a3b1-960.webp","width":960,"tiny":"./assets/site-images/dish-b5aa17df31d7a3b1-160.webp"},"13":{"small":"./assets/site-images/dish-c8b6b6d139a8ed33-320.webp","card":"./assets/site-images/dish-c8b6b6d139a8ed33-640.webp","large":"./assets/site-images/dish-c8b6b6d139a8ed33-960.webp","width":960,"tiny":"./assets/site-images/dish-c8b6b6d139a8ed33-160.webp"},"14":{"small":"./assets/site-images/dish-4bd689869f410487-320.webp","card":"./assets/site-images/dish-4bd689869f410487-640.webp","large":"./assets/site-images/dish-4bd689869f410487-960.webp","width":960,"tiny":"./assets/site-images/dish-4bd689869f410487-160.webp"},"15":{"small":"./assets/site-images/dish-d884c5fbc5fc80e4-320.webp","card":"./assets/site-images/dish-d884c5fbc5fc80e4-640.webp","large":"./assets/site-images/dish-d884c5fbc5fc80e4-960.webp","width":960,"tiny":"./assets/site-images/dish-d884c5fbc5fc80e4-160.webp"},"16":{"small":"./assets/site-images/dish-c6d6df87476e9d75-320.webp","card":"./assets/site-images/dish-c6d6df87476e9d75-640.webp","large":"./assets/site-images/dish-c6d6df87476e9d75-960.webp","width":960,"tiny":"./assets/site-images/dish-c6d6df87476e9d75-160.webp"},"17":{"small":"./assets/site-images/dish-70219c070984b532-320.webp","card":"./assets/site-images/dish-70219c070984b532-640.webp","large":"./assets/site-images/dish-70219c070984b532-960.webp","width":960,"tiny":"./assets/site-images/dish-70219c070984b532-160.webp"},"18":{"small":"./assets/site-images/dish-53b76e9e9563e18e-320.webp","card":"./assets/site-images/dish-53b76e9e9563e18e-640.webp","large":"./assets/site-images/dish-53b76e9e9563e18e-960.webp","width":960,"tiny":"./assets/site-images/dish-53b76e9e9563e18e-160.webp"},"19":{"small":"./assets/site-images/dish-8ce302375e8e2868-320.webp","card":"./assets/site-images/dish-8ce302375e8e2868-640.webp","large":"./assets/site-images/dish-8ce302375e8e2868-960.webp","width":960,"tiny":"./assets/site-images/dish-8ce302375e8e2868-160.webp"},"20":{"small":"./assets/site-images/dish-a7cee6ee180ea074-320.webp","card":"./assets/site-images/dish-a7cee6ee180ea074-640.webp","large":"./assets/site-images/dish-a7cee6ee180ea074-960.webp","width":960,"tiny":"./assets/site-images/dish-a7cee6ee180ea074-160.webp"},"22":{"small":"./assets/site-images/dish-a78685f55e808d0e-320.webp","card":"./assets/site-images/dish-a78685f55e808d0e-640.webp","large":"./assets/site-images/dish-a78685f55e808d0e-960.webp","width":960,"tiny":"./assets/site-images/dish-a78685f55e808d0e-160.webp"},"23":{"small":"./assets/site-images/dish-8592642a2a134af1-320.webp","card":"./assets/site-images/dish-8592642a2a134af1-640.webp","large":"./assets/site-images/dish-8592642a2a134af1-960.webp","width":960,"tiny":"./assets/site-images/dish-8592642a2a134af1-160.webp"},"24":{"small":"./assets/site-images/dish-2111a010b87abe8a-320.webp","card":"./assets/site-images/dish-2111a010b87abe8a-640.webp","large":"./assets/site-images/dish-2111a010b87abe8a-960.webp","width":960,"tiny":"./assets/site-images/dish-2111a010b87abe8a-160.webp"},"25":{"small":"./assets/site-images/dish-d6df718a04fac83f-320.webp","card":"./assets/site-images/dish-d6df718a04fac83f-640.webp","large":"./assets/site-images/dish-d6df718a04fac83f-960.webp","width":960,"tiny":"./assets/site-images/dish-d6df718a04fac83f-160.webp"},"27":{"small":"./assets/site-images/dish-a095b5dbb860cbca-320.webp","card":"./assets/site-images/dish-a095b5dbb860cbca-640.webp","large":"./assets/site-images/dish-a095b5dbb860cbca-960.webp","width":960,"tiny":"./assets/site-images/dish-a095b5dbb860cbca-160.webp"},"29":{"small":"./assets/site-images/dish-dbd35d5ea4250c66-320.webp","card":"./assets/site-images/dish-dbd35d5ea4250c66-640.webp","large":"./assets/site-images/dish-dbd35d5ea4250c66-960.webp","width":960,"tiny":"./assets/site-images/dish-dbd35d5ea4250c66-160.webp"},"30":{"small":"./assets/site-images/dish-435ec20686cf1aaf-320.webp","card":"./assets/site-images/dish-435ec20686cf1aaf-640.webp","large":"./assets/site-images/dish-435ec20686cf1aaf-960.webp","width":960,"tiny":"./assets/site-images/dish-435ec20686cf1aaf-160.webp"},"31":{"small":"./assets/site-images/dish-74969ab33727e0d3-320.webp","card":"./assets/site-images/dish-74969ab33727e0d3-640.webp","large":"./assets/site-images/dish-74969ab33727e0d3-960.webp","width":960,"tiny":"./assets/site-images/dish-74969ab33727e0d3-160.webp"},"34":{"small":"./assets/site-images/dish-f6f5289caca5c922-320.webp","card":"./assets/site-images/dish-f6f5289caca5c922-640.webp","large":"./assets/site-images/dish-f6f5289caca5c922-960.webp","width":960,"tiny":"./assets/site-images/dish-f6f5289caca5c922-160.webp"},"35":{"small":"./assets/site-images/dish-aeba9206e92c189a-320.webp","card":"./assets/site-images/dish-aeba9206e92c189a-640.webp","large":"./assets/site-images/dish-aeba9206e92c189a-960.webp","width":960,"tiny":"./assets/site-images/dish-aeba9206e92c189a-160.webp"},"36":{"small":"./assets/site-images/dish-443128dfd4ee686e-320.webp","card":"./assets/site-images/dish-443128dfd4ee686e-640.webp","large":"./assets/site-images/dish-443128dfd4ee686e-960.webp","width":960,"tiny":"./assets/site-images/dish-443128dfd4ee686e-160.webp"},"37":{"small":"./assets/site-images/dish-b5a879d577f51585-320.webp","card":"./assets/site-images/dish-b5a879d577f51585-640.webp","large":"./assets/site-images/dish-b5a879d577f51585-960.webp","width":960,"tiny":"./assets/site-images/dish-b5a879d577f51585-160.webp"},"38":{"small":"./assets/site-images/dish-5d1afcc378f019ff-320.webp","card":"./assets/site-images/dish-5d1afcc378f019ff-640.webp","large":"./assets/site-images/dish-5d1afcc378f019ff-960.webp","width":960,"tiny":"./assets/site-images/dish-5d1afcc378f019ff-160.webp"},"39":{"small":"./assets/site-images/dish-cad50c0f3b524449-320.webp","card":"./assets/site-images/dish-cad50c0f3b524449-640.webp","large":"./assets/site-images/dish-cad50c0f3b524449-960.webp","width":960,"tiny":"./assets/site-images/dish-cad50c0f3b524449-160.webp"},"40":{"small":"./assets/site-images/dish-9e44b1d271e9b2be-320.webp","card":"./assets/site-images/dish-9e44b1d271e9b2be-640.webp","large":"./assets/site-images/dish-9e44b1d271e9b2be-960.webp","width":960,"tiny":"./assets/site-images/dish-9e44b1d271e9b2be-160.webp"},"41":{"small":"./assets/site-images/dish-5ac96058d4b97322-320.webp","card":"./assets/site-images/dish-5ac96058d4b97322-640.webp","large":"./assets/site-images/dish-5ac96058d4b97322-960.webp","width":960,"tiny":"./assets/site-images/dish-5ac96058d4b97322-160.webp"},"42":{"small":"./assets/site-images/dish-a730de1e0242d90a-320.webp","card":"./assets/site-images/dish-a730de1e0242d90a-640.webp","large":"./assets/site-images/dish-a730de1e0242d90a-960.webp","width":960,"tiny":"./assets/site-images/dish-a730de1e0242d90a-160.webp"},"43":{"small":"./assets/site-images/dish-59ffbe06f74d57ac-320.webp","card":"./assets/site-images/dish-59ffbe06f74d57ac-640.webp","large":"./assets/site-images/dish-59ffbe06f74d57ac-960.webp","width":960,"tiny":"./assets/site-images/dish-59ffbe06f74d57ac-160.webp"},"44":{"small":"./assets/site-images/dish-a8721dc2003a13d2-320.webp","card":"./assets/site-images/dish-a8721dc2003a13d2-640.webp","large":"./assets/site-images/dish-a8721dc2003a13d2-960.webp","width":960,"tiny":"./assets/site-images/dish-a8721dc2003a13d2-160.webp"},"45":{"small":"./assets/site-images/dish-ec4c88f01a0afb3e-320.webp","card":"./assets/site-images/dish-ec4c88f01a0afb3e-640.webp","large":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","width":960,"tiny":"./assets/site-images/dish-ec4c88f01a0afb3e-160.webp"},"46":{"small":"./assets/site-images/dish-ec4c88f01a0afb3e-320.webp","card":"./assets/site-images/dish-ec4c88f01a0afb3e-640.webp","large":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","width":960,"tiny":"./assets/site-images/dish-ec4c88f01a0afb3e-160.webp"},"47":{"small":"./assets/site-images/dish-ec4c88f01a0afb3e-320.webp","card":"./assets/site-images/dish-ec4c88f01a0afb3e-640.webp","large":"./assets/site-images/dish-ec4c88f01a0afb3e-960.webp","width":960,"tiny":"./assets/site-images/dish-ec4c88f01a0afb3e-160.webp"},"48":{"small":"./assets/site-images/dish-8a401302c77c1a44-320.webp","card":"./assets/site-images/dish-8a401302c77c1a44-640.webp","large":"./assets/site-images/dish-8a401302c77c1a44-960.webp","width":960,"tiny":"./assets/site-images/dish-8a401302c77c1a44-160.webp"},"49":{"small":"./assets/site-images/dish-2e71a0937a979dc4-320.webp","card":"./assets/site-images/dish-2e71a0937a979dc4-640.webp","large":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","width":960,"tiny":"./assets/site-images/dish-2e71a0937a979dc4-160.webp"},"50":{"small":"./assets/site-images/dish-2e71a0937a979dc4-320.webp","card":"./assets/site-images/dish-2e71a0937a979dc4-640.webp","large":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","width":960,"tiny":"./assets/site-images/dish-2e71a0937a979dc4-160.webp"},"51":{"small":"./assets/site-images/dish-2e71a0937a979dc4-320.webp","card":"./assets/site-images/dish-2e71a0937a979dc4-640.webp","large":"./assets/site-images/dish-2e71a0937a979dc4-960.webp","width":960,"tiny":"./assets/site-images/dish-2e71a0937a979dc4-160.webp"},"52":{"small":"./assets/site-images/dish-187bee29531436da-320.webp","card":"./assets/site-images/dish-187bee29531436da-640.webp","large":"./assets/site-images/dish-187bee29531436da-960.webp","width":960,"tiny":"./assets/site-images/dish-187bee29531436da-160.webp"},"53":{"small":"./assets/site-images/dish-108ba4c1b77ad7fd-320.webp","card":"./assets/site-images/dish-108ba4c1b77ad7fd-640.webp","large":"./assets/site-images/dish-108ba4c1b77ad7fd-960.webp","width":960,"tiny":"./assets/site-images/dish-108ba4c1b77ad7fd-160.webp"},"54":{"small":"./assets/site-images/dish-5871045230565b1c-320.webp","card":"./assets/site-images/dish-5871045230565b1c-640.webp","large":"./assets/site-images/dish-5871045230565b1c-960.webp","width":960,"tiny":"./assets/site-images/dish-5871045230565b1c-160.webp"},"55":{"small":"./assets/site-images/dish-6ad5e3e810efc664-320.webp","card":"./assets/site-images/dish-6ad5e3e810efc664-640.webp","large":"./assets/site-images/dish-6ad5e3e810efc664-960.webp","width":960,"tiny":"./assets/site-images/dish-6ad5e3e810efc664-160.webp"},"56":{"small":"./assets/site-images/dish-6ad5e3e810efc664-320.webp","card":"./assets/site-images/dish-6ad5e3e810efc664-640.webp","large":"./assets/site-images/dish-6ad5e3e810efc664-960.webp","width":960,"tiny":"./assets/site-images/dish-6ad5e3e810efc664-160.webp"},"57":{"small":"./assets/site-images/dish-36f1d0b7afd1dd39-320.webp","card":"./assets/site-images/dish-36f1d0b7afd1dd39-640.webp","large":"./assets/site-images/dish-36f1d0b7afd1dd39-960.webp","width":960,"tiny":"./assets/site-images/dish-36f1d0b7afd1dd39-160.webp"},"58":{"small":"./assets/site-images/dish-36f1d0b7afd1dd39-320.webp","card":"./assets/site-images/dish-36f1d0b7afd1dd39-640.webp","large":"./assets/site-images/dish-36f1d0b7afd1dd39-960.webp","width":960,"tiny":"./assets/site-images/dish-36f1d0b7afd1dd39-160.webp"},"60":{"small":"./assets/site-images/dish-d3e2a6068ae00d2f-320.webp","card":"./assets/site-images/dish-d3e2a6068ae00d2f-640.webp","large":"./assets/site-images/dish-d3e2a6068ae00d2f-960.webp","width":960,"tiny":"./assets/site-images/dish-d3e2a6068ae00d2f-160.webp"},"61":{"small":"./assets/site-images/dish-15f6d20a67beb2de-320.webp","card":"./assets/site-images/dish-15f6d20a67beb2de-640.webp","large":"./assets/site-images/dish-15f6d20a67beb2de-960.webp","width":960,"tiny":"./assets/site-images/dish-15f6d20a67beb2de-160.webp"}};
  const photoQueue=window.XiuhuaPhotoQueue;
  for (const card of cards) {
    const item=photos[card.dataset.id];
-   if (item) photoQueue.watch(card.querySelector('.dish-photo'),item,card.querySelector('.dish-name').textContent);
+   if (item) photoQueue.watch(card.querySelector('.dish-photo'),item,card.dataset.title);
  }
  $('dishDialog').addEventListener('close',()=>photoQueue.remove($('dialogImage')));
  let current='';
@@ -1988,7 +2158,7 @@ function addCrabBanquet(rail, specials) {
        label.className='special-label';
        label.textContent='Фирменное блюдо';
        const name=document.createElement('strong');
-       name.textContent=title || card.querySelector('.dish-name').textContent.split(' (')[0];
+       name.textContent=title || card.dataset.title.split(' (')[0];
        if (name.textContent.length>17) name.className='special-long';
        const chinese=document.createElement('small');
        chinese.lang='zh-CN';
@@ -2504,7 +2674,8 @@ function mountSpecials(root) {
    });
  }
  const terms=cards.map(card=>[
-   card.querySelector('.dish-name').textContent,card.querySelector('.dish-description').textContent,
+   card.dataset.title,card.dataset.chinese,card.querySelector('.dish-name').textContent,
+   card.querySelector('.dish-subtitle')?.textContent || '',card.querySelector('.dish-description').textContent,
    ...JSON.parse(card.dataset.imageKeys)
  ].join(' ').normalize('NFC').toLocaleLowerCase());
  function applyFilters(){
@@ -2598,9 +2769,9 @@ function mountSpecials(root) {
  let previousFocus=null;
  function openDish(card){
    previousFocus=document.activeElement;
-   const title=card.querySelector('.dish-name').textContent;
+   const title=card.dataset.title;
    $('dialogTitle').textContent=title;
-   $('dialogChinese').textContent=card.querySelector('.dish-description').textContent;
+   $('dialogChinese').textContent=card.dataset.chinese;
    renderPrice(card,$('dialogPrice'));
    photoQueue.watch($('dialogImage'),photos[card.dataset.id],title,card.querySelector('.dish-photo img'));
    if(typeof dialog.showModal==='function') dialog.showModal();
